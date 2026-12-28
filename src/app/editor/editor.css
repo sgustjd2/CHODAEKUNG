@@ -343,6 +343,7 @@
   .m-btn { width: 32px; height: 32px; border-radius: 8px; background: var(--paper-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; flex-shrink: 0; }
   .m-btn svg { width: 14px; height: 14px; }
   .m-btn.primary { background: var(--ink); color: var(--paper); border-color: transparent; }
+  .m-btn.m-pub { width: auto; padding: 0 14px; font-family: var(--font-ko); font-size: 13px; font-weight: 800; }
   .m-top .m-title { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
   .m-top .m-title .n { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .m-top .m-title .s { display: flex; align-items: center; gap: 4px; font-family: var(--font-en); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #3F5A3B; font-weight: 700; }

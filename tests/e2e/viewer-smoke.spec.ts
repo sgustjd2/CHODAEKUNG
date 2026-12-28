@@ -78,7 +78,15 @@ test("date cards count down to the event, and drop the countdown after it", asyn
   await page.goto("/i/cozy-home");
   await expect(page.locator(".c-date-pill .en")).toHaveText("D-3");
   await expect(page.locator(".c-countdown .n")).toHaveText(["03", "06", "00"]);
+  // jisoo-minjun also has a D-day section: one countdown, not the same numbers twice
   await page.goto("/i/jisoo-minjun");
+  await expect(page.locator(".dday-n")).toHaveText(["44", "03", "00", "00"]);
+  await expect(page.locator(".iv-countdown")).toHaveCount(0);
+  const noDday = structuredClone(getInvitation("jisoo-minjun"));
+  noDday.slug = "no-dday";
+  noDday.sections = noDday.sections.filter((s) => s.type !== "dday");
+  await page.addInitScript((v) => localStorage.setItem("chodaekung:editor:v1:no-dday", v), JSON.stringify({ draft: noDday }));
+  await page.goto("/preview?slug=no-dday");
   await expect(page.locator(".iv-countdown .n")).toHaveText(["44", "03", "00", "00"]);
   await page.goto("/i/dev-meetup");
   await expect(page.locator(".d-sec-head .badge", { hasText: "D-" })).toHaveText("D-10");

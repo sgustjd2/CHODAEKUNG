@@ -100,11 +100,7 @@ export function MobileEditor({ api }: { api: EditorApi }) {
             <circle cx="12" cy="12" r="3" />
           </svg>
         </button>
-        <button className="m-btn primary" type="button" aria-label="발행" onClick={api.openPublish}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" />
-          </svg>
-        </button>
+        <button className="m-btn primary m-pub" type="button" aria-label="발행" onClick={api.openPublish}>발행</button>
       </div>
 
       <div className="m-preview" style={previewStyle}>

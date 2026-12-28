@@ -81,6 +81,8 @@ export function InvitationViewer({
   templateDefaults?: Invitation | null;
 }) {
   const set = themeRegistry[invitation.theme] ?? themeRegistry.romantic!;
+  // A D-day section counts down on its own, so the date card leaves its countdown out.
+  const hasDday = invitation.sections.some((s) => s.type === "dday");
   // Reveal animation plays on the public page and full preview; the in-editor phone preview (contained) stays static.
   const reveal = invitation.reveal ?? "none";
   const animate = !contained && reveal !== "none";
@@ -156,7 +158,7 @@ export function InvitationViewer({
             <DdaySection content={s.content as DdayContent} target={invitation.eventStart} />
           ) : s.type === "countdown" || s.type === "date" ? (
             // Same: the countdown blocks and the date cards' D-day tick from the invitation's eventStart.
-            Renderer ? <Renderer content={s.content} index={i} target={invitation.eventStart} /> : null
+            Renderer ? <Renderer content={s.type === "date" && hasDday ? { ...(s.content as object), countdown: undefined } : s.content} index={i} target={invitation.eventStart} /> : null
           ) : s.type === "guestbook" ? (
             // Guestbook needs the slug (DB reads/writes) + preview flag, which the registry render can't pass.
             <GuestbookSection content={s.content as GuestbookContent} slug={invitation.slug} preview={preview || contained} />

@@ -23,6 +23,16 @@ test.describe("templates (/templates)", () => {
     expect(errors, `runtime errors:\n${errors.join("\n")}`).toEqual([]);
   });
 
+  test("a phone shows two templates per row without sideways scrolling", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      const [a, b] = await page.locator("#cat-wedding .tpl").evaluateAll((els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top));
+      expect(a, `${width}px`).toBe(b);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px`).toBeLessThanOrEqual(width);
+    }
+  });
+
   test("the advertised template count matches the gallery", async ({ page }) => {
     await page.goto("/templates", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".tpl")).toHaveCount(TEMPLATE_COUNT);
