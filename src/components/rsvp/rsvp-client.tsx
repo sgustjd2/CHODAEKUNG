@@ -264,14 +264,14 @@ export function RsvpClient() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                   <circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
                 </svg>
-                <input placeholder="이름 검색" value={q} onChange={(e) => setQ(e.target.value)} />
+                <input placeholder="이름 검색" aria-label="이름 검색" value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
               <Button variant="primary" size="sm" onClick={exportCsv}>CSV 다운로드</Button>
             </div>
           </div>
           <div className="filter-chips">
             {CHIP_DEFS.map((c) => (
-              <button key={c.key} className={`fc${chip === c.key ? " active" : ""}`} onClick={() => setChip(c.key)}>
+              <button key={c.key} className={`fc${chip === c.key ? " active" : ""}`} aria-pressed={chip === c.key} onClick={() => setChip(c.key)}>
                 {c.label} <span className="c">{countFor(c.key)}</span>
               </button>
             ))}
@@ -291,7 +291,7 @@ export function RsvpClient() {
               <tbody>
                 {pageRows.map((r, i) => (
                   <tr key={`${r.name}-${i}`}>
-                    <td><input type="checkbox" /></td>
+                    <td><input type="checkbox" aria-label={`${r.name} 선택`} /></td>
                     <td className="name">{r.name}</td>
                     <td><span className={`badge-tag ${r.response}`}><span className="d" />{RESP_LABEL[r.response]}</span></td>
                     <td>{r.plus}</td>

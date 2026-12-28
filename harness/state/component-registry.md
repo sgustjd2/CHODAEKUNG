@@ -16,6 +16,7 @@ classes so fidelity stays with the approved tokens; reuse these before creating 
 
 | Design source | Code component | Notes | Status |
 |---|---|---|---|
+| 03 gallery — search/sort + grid | `src/components/templates/template-gallery.tsx` | client; owns query, sort, favorites; renders category nav (empty ones dimmed), search row, category sections, empty-result status; `children` (custom event banner) hides while a query has results | done |
 | 03 gallery — template card | `src/components/templates/template-card.tsx` | client; favorite toggle (heart fill/outline), optional img filter, badge free/pro/new | done |
 | 03 gallery — category quick-nav | `src/components/templates/category-nav.tsx` | client; scroll-spy active state + smooth scroll (-80 offset) | done |
 | Per-field text style (derived; not in mockups) | `src/components/editor/text-style-controls.tsx` (+ `src/lib/invitation/text-style.ts`) | client; size/color/font/bold/italic per Editable field → `section.style.text[path]`. Rendered by `<Editable>` via `TextStyleContext` (editor + public). Two surfaces sharing one selection: inspector "문구 스타일" panel + preview floating toolbar (`.ts-float`). | done |

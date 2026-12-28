@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -93,6 +93,23 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Closing from inside the menu hands focus back to its "⋯" button, so keyboard users don't land on <body>.
+  const closeMenu = (inside: Element) => {
+    inside.closest(".inv-menu-root")?.querySelector<HTMLElement>(".inv-menu")?.focus();
+    setMenuSlug(null);
+  };
+
+  // A click or tap anywhere else closes the menu. (Not a fixed backdrop: the card's hover transform
+  // becomes its containing block, so it shrank to the card and the card jittered under the pointer.)
+  useEffect(() => {
+    if (!menuSlug) return;
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element).closest(".inv-menu-root")) setMenuSlug(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [menuSlug]);
+
   const onCopyLink = (slug: string) => {
     try {
       navigator.clipboard?.writeText(`${window.location.origin}/i/${slug}`);
@@ -104,7 +121,6 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
   };
 
   const onDuplicate = async (slug: string) => {
-    setMenuSlug(null);
     setBusy(true);
     const res = await duplicateInvitationAction(slug);
     setBusy(false);
@@ -112,7 +128,6 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
     else alert(res.error || "복제에 실패했어요.");
   };
   const onDelete = async (slug: string, title: string) => {
-    setMenuSlug(null);
     if (!window.confirm(`"${title}" 초대장을 삭제할까요?\n응답(RSVP)도 함께 삭제되며 되돌릴 수 없어요.`)) return;
     setBusy(true);
     const res = await deleteInvitationAction(slug);
@@ -251,7 +266,7 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
         <div className="toolbar">
           <div className="tabs">
             {TABS.map((t) => (
-              <button key={t.key} className={`tab-btn${tab === t.key ? " active" : ""}`} onClick={() => setTab(t.key)}>
+              <button key={t.key} className={`tab-btn${tab === t.key ? " active" : ""}`} aria-pressed={tab === t.key} onClick={() => setTab(t.key)}>
                 {t.label} <span className="c">{counts[t.key] ?? 0}</span>
               </button>
             ))}
@@ -262,7 +277,7 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-4-4" />
               </svg>
-              <input placeholder="초대장 검색" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input placeholder="초대장 검색" aria-label="초대장 검색" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
           </div>
         </div>
@@ -278,7 +293,7 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
             const preview = c.slug ? `/i/${c.slug}` : "#";
             const editHref = c.slug ? `/editor?slug=${c.slug}` : "/editor";
             return (
-              <div className="inv-card" key={c.title}>
+              <div className="inv-card" key={c.slug ?? c.title}>
                 <div className="inv-cover">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={photoUrl(c.img)} alt="" loading="lazy" decoding="async" />
@@ -286,20 +301,28 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
                     {c.status === "published" ? "● Published" : c.status === "unlisted" ? "Unlisted" : c.status === "draft" ? "Draft" : "Past"}
                   </div>
                   {c.slug && (
-                    <>
-                      <button className="inv-menu" aria-label="더보기" disabled={busy} onClick={() => setMenuSlug(menuSlug === c.slug ? null : c.slug!)}>⋯</button>
+                    <div
+                      className="inv-menu-root"
+                      style={{ display: "contents" }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && menuSlug === c.slug) closeMenu(e.target as Element);
+                      }}
+                      // Tabbing out closes it. A null relatedTarget is ignored: Safari/iOS don't focus a tapped
+                      // button, and closing then would swallow the tap (the pointerdown effect above handles outside taps).
+                      onBlur={(e) => {
+                        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenuSlug((s) => (s === c.slug ? null : s));
+                      }}
+                    >
+                      <button className="inv-menu" aria-label={`${c.title} 더보기`} aria-expanded={menuSlug === c.slug} disabled={busy} onClick={() => setMenuSlug(menuSlug === c.slug ? null : c.slug!)}>⋯</button>
                       {menuSlug === c.slug && (
-                        <>
-                          <div onClick={() => setMenuSlug(null)} style={{ position: "fixed", inset: 0, zIndex: 40 }} />
-                          <div style={{ position: "absolute", top: 40, right: 10, zIndex: 41, minWidth: 136, display: "flex", flexDirection: "column", gap: 1, padding: 6, background: "#fff", border: "1px solid var(--line)", borderRadius: 12, boxShadow: "0 12px 32px rgba(26,26,46,0.16)" }}>
-                            <button style={menuItem} disabled={c.status === "draft"} onClick={() => onCopyLink(c.slug!)}>{copiedSlug === c.slug ? "복사됨!" : "링크 복사"}</button>
-                            <button style={menuItem} onClick={() => onDuplicate(c.slug!)}>복제</button>
-                            <Link style={menuItem} href={`/rsvp?slug=${c.slug}`}>응답 보기</Link>
-                            <button style={{ ...menuItem, color: "var(--wax-onpage)" }} onClick={() => onDelete(c.slug!, c.title)}>삭제</button>
-                          </div>
-                        </>
+                        <div style={{ position: "absolute", top: 40, right: 10, zIndex: 41, minWidth: 136, display: "flex", flexDirection: "column", gap: 1, padding: 6, background: "#fff", border: "1px solid var(--line)", borderRadius: 12, boxShadow: "0 12px 32px rgba(26,26,46,0.16)" }}>
+                          <button style={menuItem} autoFocus={c.status !== "draft"} disabled={c.status === "draft"} onClick={() => onCopyLink(c.slug!)}>{copiedSlug === c.slug ? "복사됨!" : "링크 복사"}</button>
+                          <button style={menuItem} autoFocus={c.status === "draft"} onClick={(e) => { closeMenu(e.currentTarget); onDuplicate(c.slug!); }}>복제</button>
+                          <Link style={menuItem} href={`/rsvp?slug=${c.slug}`}>응답 보기</Link>
+                          <button style={{ ...menuItem, color: "var(--wax-onpage)" }} onClick={(e) => { closeMenu(e.currentTarget); onDelete(c.slug!, c.title); }}>삭제</button>
+                        </div>
                       )}
-                    </>
+                    </div>
                   )}
                 </div>
                 <div className="inv-info">
