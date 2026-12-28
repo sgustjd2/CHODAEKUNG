@@ -368,7 +368,8 @@ export function PublishDialog({
             <section className="pub-examples" aria-labelledby="pub-examples-t">
               <div className="r-title" id="pub-examples-t">아직 예시 그대로인 곳이 있어요</div>
               <p className="r-desc">
-                그대로 발행하면 손님에게 그대로 보여요. 미리보기의 회색 글씨를 눌러 고칠 수 있어요.
+                그대로 발행하면 손님에게 그대로 보여요.
+                {examples.photos > 0 ? " 글자는 미리보기의 회색 글씨를 눌러, 사진은 ‘내용’ 탭에서 바꿀 수 있어요." : " 미리보기의 회색 글씨를 눌러 고칠 수 있어요."}
                 {examples.dropped > 0 && ` 손대지 않은 목록 항목 ${examples.dropped}개는 빠져요.`}
               </p>
               <ul>

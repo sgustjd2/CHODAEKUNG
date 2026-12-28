@@ -129,3 +129,12 @@ test("the publish dialog lists what still reads as the template's example", asyn
   await expect(box).not.toContainText("강남 번개모임"); // what the creator typed is theirs
   await expect(box).toContainText(/목록 항목 \d+개는 빠져요/);
 });
+
+test("the publish dialog says when the template's photos are still in use", async ({ page }) => {
+  await page.goto("/editor?template=jisoo-minjun");
+  await page.locator(".ed-mobile .iv-example").first().waitFor({ state: "attached" });
+  await page.locator('.ed-mobile button[aria-label="발행"]').click();
+  const box = page.locator(".pub-examples");
+  await expect(box).toContainText("예시 사진 5장");
+  await expect(box).toContainText("‘내용’ 탭에서");
+});

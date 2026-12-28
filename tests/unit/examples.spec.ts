@@ -36,10 +36,33 @@ test("an untouched item is dropped, a partly edited one is kept and its old valu
 
 test("edited everywhere, or not seeded from an example → nothing to report", () => {
   const mine = inv("우리 메뉴", "a");
-  expect(splitExamples(mine, null, paths)).toEqual({ data: mine, dropped: 0, left: [] });
+  expect(splitExamples(mine, null, paths)).toEqual({ data: mine, dropped: 0, photos: 0, left: [] });
   const changed = inv("우리 메뉴", "a");
   const defaults = inv("메뉴", "b");
   const s = defaults.sections[0];
   if (s.type === "menu") s.content = { ...s.content, eyebrow: "Menu", cards: [] };
-  expect(splitExamples(changed, defaults, paths)).toEqual({ data: changed, dropped: 0, left: [] });
+  expect(splitExamples(changed, defaults, paths)).toEqual({ data: changed, dropped: 0, photos: 0, left: [] });
+});
+
+const withPhotos = (theme: Invitation["theme"], cover: string): Invitation => ({
+  slug: "new",
+  theme,
+  shareCta: "x",
+  sections: [
+    { id: "cover", type: "cover", content: { image: cover, eyebrow: "", dateLabel: "" } },
+    { id: "loc", type: "location", content: { eyebrow: "", title: [], body: [], photo: "cute_housewarming", mapButtons: [] } },
+    { id: "gal", type: "gallery", content: { eyebrow: "", title: [], images: [{ src: "hero_flatlay" }, { src: "https://x.test/mine.jpg" }] } },
+  ],
+});
+const found = (inv: Invitation, defaults: Invitation | null) => splitExamples(inv, defaults, new Map()).left.map((x) => [x.secId, ...x.values]);
+
+test("example photos are reported where the page shows them", () => {
+  const template = withPhotos("romantic", "romantic_wedding");
+  // the romantic venue draws no photo
+  expect(found(template, template)).toEqual([["cover", "예시 사진"], ["gal", "예시 사진 1장"]]);
+  // another preset was picked, or an own photo uploaded
+  expect(found(withPhotos("romantic", "hero_flatlay"), template)).toEqual([["gal", "예시 사진 1장"]]);
+  expect(found(withPhotos("romantic", "https://x.test/me.jpg"), template)).toEqual([["gal", "예시 사진 1장"]]);
+  // cute: text cover, venue photo shown. No baseline needed for gallery and venue.
+  expect(found(withPhotos("cute", "romantic_wedding"), null)).toEqual([["loc", "예시 사진"], ["gal", "예시 사진 1장"]]);
 });

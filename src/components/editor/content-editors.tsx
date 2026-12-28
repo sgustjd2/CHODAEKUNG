@@ -4,7 +4,7 @@ import { useState } from "react";
 import { COVER_CROP_ASPECT, COVER_LAYOUTS, coverImagePatch, coverPhotosFor, linesToText, plainTitle, textToLines } from "./editor-shared";
 import { ImageCropper } from "./image-cropper";
 import { AddressSearch } from "@/components/ui/address-search";
-import { photoUrl } from "@/lib/photo";
+import { locationShowsPhoto, photoUrl } from "@/lib/photo";
 import { uploadPhoto } from "@/lib/db/upload";
 import { listMyMediaAction } from "@/lib/invitation/actions";
 import { canAddGalleryPhoto, FREE_LIMITS } from "@/lib/invitation/entitlements";
@@ -158,7 +158,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
             label="+ 주소 찾기"
             onSelect={(a) => patch(location.id, { body: textToLines([linesToText(location.content.body).trim(), a].filter(Boolean).join("\n")) })}
           />
-          {(draft.theme === "cute" || draft.theme === "editorial") && (
+          {locationShowsPhoto(draft.theme) && (
             <>
               {location.content.photo && (
                 <div className="insp-photos">

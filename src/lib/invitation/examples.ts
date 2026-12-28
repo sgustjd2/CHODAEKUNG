@@ -1,5 +1,6 @@
+import { coverShowsPhoto, locationShowsPhoto } from "../photo";
 import { flattenText, getAtPath } from "./path";
-import type { Invitation, Section, SectionType } from "./types";
+import type { CoverContent, Invitation, Section, SectionType, ThemeId } from "./types";
 
 /** Not worth a reminder: decoration, and `party` (the published page replaces it with real RSVP counts). */
 const DECORATIVE = /^(eyebrow|brand|seal|connector|calendar|vsWord|costEb|party)(\.|$)/;
@@ -9,9 +10,23 @@ export type ExampleReport = {
   data: Invitation;
   /** How many such items were removed. */
   dropped: number;
+  /** How many photos on the page are the example's. */
+  photos: number;
   /** Values that will be published still reading as the example, per section, in page order. */
   left: { secId: string; type: SectionType; values: string[] }[];
 };
+
+const bundled = (src?: string) => !!src && !/^https?:\/\//.test(src);
+
+/** The example photos `sec` puts on the page. Gallery and venue photos can only be uploaded, so a bundled
+ * one is the example's, even in a section added later. The cover offers bundled presets to pick from, so
+ * there it also has to be the one the template came with. */
+function examplePhotos(theme: ThemeId, sec: Section, def: Section["content"] | undefined): number {
+  if (sec.type === "gallery") return sec.content.images.filter((im) => bundled(im.src)).length;
+  if (sec.type === "location") return locationShowsPhoto(theme) && bundled(sec.content.photo) ? 1 : 0;
+  if (sec.type !== "cover" || !coverShowsPhoto(theme, sec.content.layout)) return 0;
+  return bundled(sec.content.image) && sec.content.image === (def as CoverContent | undefined)?.image ? 1 : 0;
+}
 
 const plain = (v: unknown): string => {
   if (typeof v === "string") return v;
@@ -28,13 +43,12 @@ const plain = (v: unknown): string => {
  * reported instead.
  */
 export function splitExamples(inv: Invitation, defaults: Invitation | null, paths: Map<string, Set<string>>): ExampleReport {
-  const report: ExampleReport = { data: inv, dropped: 0, left: [] };
-  if (!defaults) return report;
-  const defBy = new Map(defaults.sections.map((s) => [s.id, s.content]));
+  const report: ExampleReport = { data: inv, dropped: 0, photos: 0, left: [] };
+  const defBy = new Map(defaults?.sections.map((s) => [s.id, s.content]));
   const sections = inv.sections.map((sec) => {
     const def = defBy.get(sec.id);
-    const own = [...(paths.get(sec.id) ?? [])];
-    if (!def || own.length === 0) return sec;
+    // nothing to compare text with in a section the example never had
+    const own = def ? [...(paths.get(sec.id) ?? [])] : [];
     const isPristine = (p: string) => {
       const d = flattenText(getAtPath(def, p));
       return d !== "" && flattenText(getAtPath(sec.content, p)) === d;
@@ -47,6 +61,9 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
       .filter((p) => !DECORATIVE.test(p) && !gone.has(itemOf(p) ?? "") && isPristine(p))
       .map((p) => plain(getAtPath(sec.content, p)).replace(/\s+/g, " ").trim())
       .filter(Boolean);
+    const photos = examplePhotos(inv.theme, sec, def);
+    report.photos += photos;
+    if (photos) values.unshift(sec.type === "gallery" ? `예시 사진 ${photos}장` : "예시 사진"); // first: the line is cut off at the end
     if (values.length) report.left.push({ secId: sec.id, type: sec.type, values: [...new Set(values)] });
 
     let content = sec.content as Record<string, unknown>;
