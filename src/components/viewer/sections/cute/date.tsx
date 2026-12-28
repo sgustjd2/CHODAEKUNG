@@ -1,33 +1,17 @@
 import { CCard } from "./c-card";
 import { Editable } from "../../editable";
+import { DdayPill, LiveCells } from "../../live-countdown";
 import type { DateContent } from "@/lib/invitation/types";
 
-export function CuteDate({ content }: { content: DateContent }) {
-  const cd = content.countdown;
-  const pad = (n: number) => String(n).padStart(2, "0");
+export function CuteDate({ content, target }: { content: DateContent; target?: string }) {
   return (
     <CCard eb={content.eyebrow} ebVariant="butter" title={content.title}>
       {content.pill && (
-        <div className="c-date-pill">
-          <span className="en"><Editable path="pill.en">{content.pill.en}</Editable></span> <Editable path="pill.text">{content.pill.text}</Editable>
-        </div>
+        <DdayPill target={target}>
+          <Editable path="pill.text">{content.pill.text}</Editable>
+        </DdayPill>
       )}
-      {cd && (
-        <div className="c-countdown">
-          <div className="c-cd">
-            <div className="n">{pad(cd.days)}</div>
-            <div className="l">Days</div>
-          </div>
-          <div className="c-cd">
-            <div className="n">{pad(cd.hrs)}</div>
-            <div className="l">Hrs</div>
-          </div>
-          <div className="c-cd">
-            <div className="n">{pad(cd.min)}</div>
-            <div className="l">Min</div>
-          </div>
-        </div>
-      )}
+      {content.countdown && <LiveCells target={target} kind="c" />}
     </CCard>
   );
 }

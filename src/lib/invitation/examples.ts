@@ -3,7 +3,7 @@ import { flattenText, getAtPath } from "./path";
 import type { CoverContent, Invitation, Section, SectionType, ThemeId } from "./types";
 
 /** Not worth a reminder: decoration, and `party` (the published page replaces it with real RSVP counts). */
-const DECORATIVE = /^(eyebrow|brand|seal|connector|calendar|vsWord|costEb|party)(\.|$)/;
+const DECORATIVE = /^(eyebrow|brand|seal|connector|calendar|vsWord|costEb|party|pill)(\.|$)/;
 
 export type ExampleReport = {
   /** What gets published: the invitation without the list items nobody touched. */

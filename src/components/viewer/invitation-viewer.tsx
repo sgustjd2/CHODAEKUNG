@@ -151,8 +151,8 @@ export function InvitationViewer({
           ) : s.type === "dday" ? (
             // Live countdown needs the invitation's canonical datetime, which the registry render can't pass.
             <DdaySection content={s.content as DdayContent} target={invitation.eventStart} />
-          ) : s.type === "countdown" ? (
-            // Same: the battle/gaming countdown ticks from the invitation's eventStart.
+          ) : s.type === "countdown" || s.type === "date" ? (
+            // Same: the countdown blocks and the date cards' D-day tick from the invitation's eventStart.
             Renderer ? <Renderer content={s.content} index={i} target={invitation.eventStart} /> : null
           ) : s.type === "guestbook" ? (
             // Guestbook needs the slug (DB reads/writes) + preview flag, which the registry render can't pass.

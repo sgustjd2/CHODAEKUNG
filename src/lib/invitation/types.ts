@@ -89,7 +89,7 @@ export type DateContent = {
   bigDate?: [string, string];
   /** Editorial key/value grid (minimal); `en` renders in the latin/numeric face. */
   dataGrid?: { k: string; en?: string; v?: string }[];
-  /** Dark date pill (cute), e.g. {en:"D-42", text:"· 남았어요"}. */
+  /** Dark date pill (cute). The "D-n" shown is computed from eventStart; `text` is the label after it. */
   pill?: { en: string; text: string };
   /** Sub-label under the big date (developer: "SUN · 19:00 KST"). */
   subLabel?: string;

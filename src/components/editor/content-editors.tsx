@@ -181,12 +181,8 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           <h5>날짜 · 시간</h5>
           <Field label="Eyebrow" value={date.content.eyebrow} onChange={(v) => patch(date.id, { eyebrow: v } satisfies Partial<DateContent>)} />
           <Field label="제목" value={plainTitle(date.content.title)} onChange={(v) => patch(date.id, { title: [[v]] } satisfies Partial<DateContent>)} />
-          {date.content.countdown && (
-            <Field
-              label="D-day (남은 일수)"
-              value={String(date.content.countdown.days)}
-              onChange={(v) => patch(date.id, { countdown: { ...date.content.countdown!, days: Math.max(0, Number(v) || 0) } })}
-            />
+          {(date.content.countdown || date.content.pill) && (
+            <p style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", lineHeight: 1.5 }}>D-day와 남은 시간은 아래 ‘행사 일시’로 계산돼요. 비워두면 표시되지 않아요.</p>
           )}
         </div>
       )}

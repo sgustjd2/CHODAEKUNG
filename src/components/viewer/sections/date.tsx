@@ -1,19 +1,10 @@
 import { Rich } from "../rich-text";
 import { Editable } from "../editable";
+import { LiveCells } from "../live-countdown";
 import type { DateContent } from "@/lib/invitation/types";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-export function DateSection({ content }: { content: DateContent }) {
+export function DateSection({ content, target }: { content: DateContent; target?: string }) {
   const { eyebrow, title, calendar, countdown, tint } = content;
-  const cd = countdown
-    ? [
-        { n: String(countdown.days), l: "Days" },
-        { n: pad(countdown.hrs), l: "Hrs" },
-        { n: pad(countdown.min), l: "Min" },
-        { n: pad(countdown.sec), l: "Sec" },
-      ]
-    : [];
   return (
     <div className={`iv-section${tint ? " iv-tint" : ""}`}>
       <div className="iv-eb"><Editable path="eyebrow">{eyebrow}</Editable></div>
@@ -37,16 +28,7 @@ export function DateSection({ content }: { content: DateContent }) {
         </div>
       )}
 
-      {cd.length > 0 && (
-        <div className="iv-countdown">
-          {cd.map((c) => (
-            <div className="iv-cd" key={c.l}>
-              <div className="n">{c.n}</div>
-              <div className="l">{c.l}</div>
-            </div>
-          ))}
-        </div>
-      )}
+      {countdown && <LiveCells target={target} kind="iv" seconds />}
     </div>
   );
 }

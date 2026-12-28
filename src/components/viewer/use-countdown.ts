@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 
 export type CountdownDiff = { d: number; h: number; m: number; s: number };
 
+/** `target` (ISO datetime, or a bare date) as a Date; null when there is none or it doesn't parse. */
+export function targetTime(target?: string): Date | null {
+  if (!target) return null;
+  const d = new Date(target.includes("T") ? target : `${target}T00:00`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /**
  * Live countdown to `target` (ISO datetime, or a bare date). Returns null until the first client
  * tick — so the server render and first client render match (no hydration mismatch) — then updates
@@ -11,8 +18,8 @@ export type CountdownDiff = { d: number; h: number; m: number; s: number };
  * target, so callers can fall back to their template values.
  */
 export function useCountdown(target?: string): CountdownDiff | null {
-  const targetDate = target ? new Date(target.includes("T") ? target : `${target}T00:00`) : null;
-  const valid = !!targetDate && !Number.isNaN(targetDate.getTime());
+  const targetDate = targetTime(target);
+  const valid = !!targetDate;
   const [diff, setDiff] = useState<CountdownDiff | null>(null);
 
   useEffect(() => {

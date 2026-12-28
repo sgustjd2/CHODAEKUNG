@@ -1,11 +1,11 @@
 import { DSection } from "./d-section";
 import { Editable } from "../../editable";
+import { DdayBadge } from "../../live-countdown";
 import type { DateContent } from "@/lib/invitation/types";
 
-export function DevDate({ content }: { content: DateContent }) {
-  const badge = content.countdown ? `D-${content.countdown.days}` : undefined;
+export function DevDate({ content, target }: { content: DateContent; target?: string }) {
   return (
-    <DSection name={content.eyebrow} badge={badge}>
+    <DSection name={content.eyebrow} badge={content.countdown && <DdayBadge target={target} />}>
       {content.bigDate && (
         <div className="d-countdown-ascii">
           <div className="n">

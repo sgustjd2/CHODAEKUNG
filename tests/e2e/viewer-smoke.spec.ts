@@ -71,3 +71,20 @@ test("no attendance section → the share bar has no RSVP button", async ({ page
   await expect(page.locator(".share-pill button").first()).toBeVisible(); // 카톡 · 링크 stay
   await expect(page.locator(".share-pill .primary")).toHaveCount(0);
 });
+
+test("date cards count down to the event, and drop the countdown after it", async ({ page }) => {
+  // cozy-home starts 2027-04-04 15:00, jisoo-minjun 05-15 12:00, dev-meetup 04-11 19:00
+  await page.clock.setFixedTime(new Date("2027-04-01T09:00:00"));
+  await page.goto("/i/cozy-home");
+  await expect(page.locator(".c-date-pill .en")).toHaveText("D-3");
+  await expect(page.locator(".c-countdown .n")).toHaveText(["03", "06", "00"]);
+  await page.goto("/i/jisoo-minjun");
+  await expect(page.locator(".iv-countdown .n")).toHaveText(["44", "03", "00", "00"]);
+  await page.goto("/i/dev-meetup");
+  await expect(page.locator(".d-sec-head .badge", { hasText: "D-" })).toHaveText("D-10");
+
+  await page.clock.setFixedTime(new Date("2027-06-01T09:00:00"));
+  await page.goto("/i/cozy-home");
+  await expect(page.locator(".share-pill")).toBeVisible();
+  await expect(page.locator(".c-date-pill, .c-countdown")).toHaveCount(0);
+});
