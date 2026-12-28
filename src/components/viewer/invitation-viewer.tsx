@@ -229,7 +229,13 @@ export function InvitationViewer({
         share={invitationMeta(invitation)}
         eventStart={invitation.eventStart}
         eventLocation={eventLocationOf(invitation)}
-        hasAttendees={invitation.sections.some((s) => s.type === "attendees")}
+        publicName={
+          invitation.sections.some((s) => s.type === "attendees")
+            ? "full"
+            : invitation.sections.some((s) => s.type === "details" && s.content.party)
+              ? "initial"
+              : undefined
+        }
         capacity={invitation.capacity}
       />
       {!contained && !preview && <ViewPing slug={invitation.slug} />}

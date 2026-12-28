@@ -206,3 +206,13 @@ test("the envelope opening is opt-in, clears itself, and a tap skips it", async 
   await page.reload();
   await expect(page.locator(".iv-open")).toBeHidden();
 });
+
+test("guests are told how their name shows before they answer", async ({ page }) => {
+  for (const [slug, notice] of [["jisoo-minjun", "이름이 초대장 참석자 명단에"], ["jibdeuli", "이름 첫 글자가 초대장 참여 인원에"]]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/i/${slug}`);
+    await waitForHydration(page, ".share-pill button.primary");
+    await page.locator(".share-pill button.primary").click();
+    await expect(page.getByText(notice)).toBeVisible();
+  }
+});

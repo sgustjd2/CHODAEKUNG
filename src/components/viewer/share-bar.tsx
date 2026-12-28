@@ -26,7 +26,7 @@ export function ShareBar({
   share,
   eventStart,
   eventLocation,
-  hasAttendees,
+  publicName,
   capacity,
 }: {
   slug: string;
@@ -42,7 +42,8 @@ export function ShareBar({
   eventStart?: string;
   eventLocation?: string;
   /** The invitation has a public attendee roster → pre-fill the name for signed-in guests + warn it's shown. */
-  hasAttendees?: boolean;
+  /** How a 참석 answer shows to other visitors, so the form can say so. */
+  publicName?: "full" | "initial";
   /** Attendee cap (정원). When the confirmed headcount reaches it, the RSVP CTA shows 마감 and blocks new 참석. */
   capacity?: number;
 }) {
@@ -321,9 +322,9 @@ export function ShareBar({
                   <span>전하고 싶은 말 (선택)</span>
                   <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="축하 메시지나 전달 사항을 남겨주세요" rows={2} maxLength={LIMITS.rsvpMessage} />
                 </label>
-                {hasAttendees && (
+                {publicName && (
                   <div style={{ fontSize: 12, color: "var(--muted, #8a8a95)", lineHeight: 1.5, marginBottom: 4 }}>
-                    ‘참석’을 선택하면 이름이 초대장 참석자 명단에 표시돼요.
+                    ‘참석’을 선택하면 {publicName === "full" ? "이름이 초대장 참석자 명단에" : "이름 첫 글자가 초대장 참여 인원에"} 표시돼요.
                   </div>
                 )}
                 {blockedByFull && <div className="rsvp-err" role="alert">정원이 가득 차 새로 참석할 수 없어요. ‘불참·미정’은 응답할 수 있어요.</div>}
