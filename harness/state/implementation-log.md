@@ -1085,7 +1085,7 @@ tsc 0, 전체 e2e+unit 103 passed(회귀 없음), `next build --webpack` 통과.
 
 **검증:** unit `validate.spec`(경계값·음수/소수/문자열 인원·경로 탈출 등) + 동기화 테스트(THEME_IDS ↔ 렌더러 레지스트리, 마이그레이션 수치 ↔ LIMITS). 전체 229 passed.
 
-**⚠ 사용자 작업 필요:** `0007_input_limits.sql`을 Supabase SQL Editor에서 실행해야 REST 직접 insert 경로가 막힘(앱 경로 검증은 배포 즉시 적용).
+**✅ 적용 완료(2026-12-28):** `0007_input_limits.sql`을 SQL Editor에서 실행. `pg_constraint`에 두 제약 확인, 공개 키 REST insert(guests=-1, 201자 방명록)가 23514로 거절, 시험 행 없음.
 
 ## 2026-09-23 (26) — 로그인 `?next=` 오픈 리다이렉트 수정
 
