@@ -7,6 +7,8 @@ import { QrCode, downloadQrPng } from "@/components/ui/qr-code";
 import { ensureKakao, kakaoEnabled } from "@/lib/kakao";
 import { photoUrl } from "@/lib/photo";
 import { publishInvitationAction } from "@/lib/invitation/actions";
+import { metaFor } from "@/components/editor/editor-shared";
+import type { ExampleReport } from "@/lib/invitation/examples";
 import type { Invitation, Line } from "@/lib/invitation/types";
 
 function lineText(lines: Line[] | undefined): string {
@@ -39,7 +41,7 @@ export function PublishDialog({
   open,
   onClose,
   invitation,
-  prepareData,
+  prepare,
   title,
   editToken,
   onPublished,
@@ -47,9 +49,9 @@ export function PublishDialog({
   open: boolean;
   onClose: () => void;
   invitation: Invitation;
-  /** Optional transform run at publish time to produce the data actually stored (e.g. drop untouched
-   * template examples). Falls back to `invitation`. Only affects what's saved, not the dialog preview. */
-  prepareData?: () => Invitation;
+  /** Checks the draft for untouched template examples: `data` is what gets stored (not what the dialog
+   * previews; falls back to `invitation`), the rest is shown before publishing. */
+  prepare?: () => ExampleReport;
   title: string;
   editToken?: string;
   onPublished?: (r: { slug: string; editToken: string; url: string }) => void;
@@ -61,12 +63,19 @@ export function PublishDialog({
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [examples, setExamples] = useState<ExampleReport | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
+
+  // Read once per opening: the draft can't change behind the dialog.
+  useEffect(() => {
+    if (open) setExamples(prepare?.() ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   // A11y (CLAUDE.md §10): while open, move focus into the dialog, trap Tab, close on Escape,
   // and restore focus to whatever opened it on close.
@@ -166,7 +175,7 @@ export function PublishDialog({
     setBusy(true);
     setMsg(null);
     const visibility = vis === "public" ? "published" : vis === "unlisted" ? "unlisted" : "draft";
-    const data = prepareData ? prepareData() : invitation;
+    const data = prepare ? prepare().data : invitation;
     // Re-publish targets the already-created slug (with its token), never the draft/sample slug.
     const res = await publishInvitationAction({ slug: publishedSlug ?? invitation.slug, title, theme: invitation.theme, data, visibility, editToken });
     setBusy(false);
@@ -355,6 +364,24 @@ export function PublishDialog({
               {msg.text}
             </div>
           )}
+          {examples && examples.left.length > 0 && (
+            <section className="pub-examples" aria-labelledby="pub-examples-t">
+              <div className="r-title" id="pub-examples-t">아직 예시 그대로인 곳이 있어요</div>
+              <p className="r-desc">
+                그대로 발행하면 손님에게 그대로 보여요. 미리보기의 회색 글씨를 눌러 고칠 수 있어요.
+                {examples.dropped > 0 && ` 손대지 않은 목록 항목 ${examples.dropped}개는 빠져요.`}
+              </p>
+              <ul>
+                {examples.left.map((x) => (
+                  <li key={x.secId}>
+                    <b>{metaFor(x.type).label}</b>
+                    <span>{x.values.join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <div className="pub-foot">
             <Button variant="ghost" style={{ flex: 1 }} onClick={onClose}>{publishedSlug ? "닫기" : "에디터로 돌아가기"}</Button>
             <Button variant="wax" style={{ flex: 1.5 }} onClick={publish} disabled={busy}>

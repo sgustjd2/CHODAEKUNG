@@ -9,6 +9,7 @@ import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { InvitationViewer } from "@/components/viewer/invitation-viewer";
 import { PublishDialog } from "@/components/editor/publish-dialog";
+import { splitExamples } from "@/lib/invitation/examples";
 import { MobileEditor, type EditorApi } from "@/components/editor/mobile-editor";
 import { ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
 import { TextStyleControls } from "@/components/editor/text-style-controls";
@@ -19,7 +20,7 @@ import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation } from "@/lib/invitation/samples";
 import { invitationMeta } from "@/lib/invitation/meta";
 import { monthGrid } from "@/lib/invitation/month-grid";
-import { getAtPath, flattenText, lineToText } from "@/lib/invitation/path";
+import { getAtPath, lineToText } from "@/lib/invitation/path";
 import { getInvitationForEditAction } from "@/lib/invitation/actions";
 import type { Invitation, Section, SectionType, TextStyle, ThemeId } from "@/lib/invitation/types";
 
@@ -609,64 +610,18 @@ export function EditorClient() {
     window.open(`/preview?slug=${encodeURIComponent(slug)}`, "_blank", "noopener");
   };
 
-  // Build the copy to publish: drop the template's example DATA the user never touched (shown as gray
-  // hints in the editor). The editable fields are read from the preview's data-edit markers (the
-  // authoritative set). A field is "untouched" if its value still equals the template default. We
-  // remove whole untouched *items* from list fields (badges, info rows, schedule steps, …) rather than
-  // blanking leaves — so no empty cards/pills ship — and keep any item the user edited even partially.
-  const cleanForPublish = (): Invitation => {
-    if (!templateDefaults) return visibleDraft;
-    const defBy = new Map(templateDefaults.sections.map((s) => [s.id, s.content]));
-    const pathsBySec = new Map<string, Set<string>>();
+  // The template examples still in the draft (shown as gray hints), read against the preview's data-edit
+  // markers: what to publish, and what would ship unchanged.
+  const checkExamples = () => {
+    const paths = new Map<string, Set<string>>();
     document.querySelectorAll<HTMLElement>("[data-sec-id] [data-edit]").forEach((el) => {
       const secId = el.closest<HTMLElement>("[data-sec-id]")?.dataset.secId;
       const path = el.dataset.edit;
       if (!secId || !path) return;
-      if (!pathsBySec.has(secId)) pathsBySec.set(secId, new Set());
-      pathsBySec.get(secId)!.add(path);
+      if (!paths.has(secId)) paths.set(secId, new Set());
+      paths.get(secId)!.add(path);
     });
-    let out = visibleDraft;
-    for (const [secId, pathSet] of pathsBySec) {
-      const defContent = defBy.get(secId);
-      const sec = out.sections.find((s) => s.id === secId);
-      if (!defContent || !sec) continue;
-      const isPristine = (p: string) => {
-        const d = flattenText(getAtPath(defContent, p));
-        return d !== "" && flattenText(getAtPath(sec.content, p)) === d;
-      };
-      // Group the section's editable paths by their top-level list item ("badges.0", "info.2").
-      const groups = new Map<string, string[]>();
-      for (const p of pathSet) {
-        const m = p.match(/^([^.]+)\.(\d+)(?:\.|$)/);
-        if (m) {
-          const key = `${m[1]}.${m[2]}`;
-          if (!groups.has(key)) groups.set(key, []);
-          groups.get(key)!.push(p);
-        }
-      }
-      // An item is a droppable example when every editable leaf under it is still pristine.
-      const dropIdx = new Map<string, Set<number>>();
-      for (const [key, ps] of groups) {
-        if (!ps.every(isPristine)) continue;
-        const [arr, idx] = key.split(".");
-        if (!dropIdx.has(arr)) dropIdx.set(arr, new Set());
-        dropIdx.get(arr)!.add(Number(idx));
-      }
-      if (dropIdx.size === 0) continue;
-      let content = sec.content as Record<string, unknown>;
-      let changed = false;
-      for (const [arr, idxs] of dropIdx) {
-        const cur = content[arr];
-        if (!Array.isArray(cur)) continue;
-        const kept = cur.filter((_, i) => !idxs.has(i));
-        if (kept.length !== cur.length) {
-          content = { ...content, [arr]: kept };
-          changed = true;
-        }
-      }
-      if (changed) out = { ...out, sections: out.sections.map((s) => (s.id === secId ? ({ ...s, content } as Section) : s)) };
-    }
-    return out;
+    return splitExamples(visibleDraft, templateDefaults, paths);
   };
 
   const api: EditorApi = {
@@ -1276,7 +1231,7 @@ export function EditorClient() {
         open={pubOpen}
         onClose={() => setPubOpen(false)}
         invitation={visibleDraft}
-        prepareData={cleanForPublish}
+        prepare={checkExamples}
         title={title}
         editToken={editToken}
         onPublished={(r) => {

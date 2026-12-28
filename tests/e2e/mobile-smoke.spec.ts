@@ -118,3 +118,12 @@ test("the wizard's cover photo box is wired to an upload", async ({ page }) => {
   // With no storage to reach, the upload's own error is the proof that choosing a file does something.
   await expect(page.locator(".u-error")).toBeVisible();
 });
+
+test("the publish dialog lists what still reads as the template's example", async ({ page }) => {
+  await createFromWizard(page);
+  await page.locator('.ed-mobile button[aria-label="발행"]').click();
+  const box = page.locator(".pub-examples");
+  await expect(box).toContainText("이렇게 놀아요"); // an untouched example heading
+  await expect(box).not.toContainText("강남 번개모임"); // what the creator typed is theirs
+  await expect(box).toContainText(/목록 항목 \d+개는 빠져요/);
+});
