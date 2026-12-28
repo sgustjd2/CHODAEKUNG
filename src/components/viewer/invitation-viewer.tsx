@@ -205,6 +205,8 @@ export function InvitationViewer({
           // Public page: only wrap in a style provider when this section actually carries field styles.
           const styled = textStyles ? <TextStyleContext.Provider value={textStyles}>{node}</TextStyleContext.Provider> : node;
           const inner = secVars ? <div className="iv-secvars" style={secVars}>{styled}</div> : styled;
+          // The cover is on screen from the start: its intro is CSS, not the scroll reveal.
+          if (animate && s.type === "cover") return <div key={s.id} className="iv-intro">{inner}</div>;
           return animate ? (
             <Reveal key={s.id} anim={reveal} index={i}>
               {inner}

@@ -10,7 +10,7 @@ import { timelineSamples } from "./sample-timeline";
 import { gamingSamples } from "./sample-gaming";
 
 /** Placeholder store until a real data layer exists. */
-export const sampleInvitations: Record<string, Invitation> = {
+const samples: Record<string, Invitation> = {
   [romanticSample.slug]: romanticSample,
   [minimalSample.slug]: minimalSample,
   [cuteSample.slug]: cuteSample,
@@ -22,10 +22,15 @@ export const sampleInvitations: Record<string, Invitation> = {
   ...Object.fromEntries(gamingSamples.map((s) => [s.slug, s])),
 };
 
+/** Invitations started from a template or a blank canvas have motion on; saved ones keep their choice. */
+export const sampleInvitations: Record<string, Invitation> = Object.fromEntries(
+  Object.entries(samples).map(([slug, s]) => [slug, { reveal: "fade-up", ...s }]),
+);
+
 /** Look up by slug; falls back to the romantic sample so any demo link renders.
  * Used by the editor for template/slug seeding (always wants *something*). */
 export function getInvitation(slug: string): Invitation {
-  return sampleInvitations[slug] ?? romanticSample;
+  return sampleInvitations[slug] ?? sampleInvitations[romanticSample.slug];
 }
 
 /** Strict lookup: a curated sample, or null. Used by the public viewer so an
@@ -213,5 +218,5 @@ export function blankInvitation(theme: ThemeId = "romantic", wanted?: string[]):
   }
   const cover = sections.find((s) => s.type === "cover");
   if (cover && cover.type === "cover") cover.content.image = THEME_COVER[theme] ?? "romantic_wedding";
-  return { slug: "new", theme, shareCta: "참석 여부 전하기", sections };
+  return { slug: "new", theme, shareCta: "참석 여부 전하기", reveal: "fade-up", sections };
 }

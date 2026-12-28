@@ -164,3 +164,21 @@ test("changing 행사 일시 carries into the cover and date card", async ({ pag
   await expect(editor.locator(".iv-section .iv-title").filter({ hasText: "2027. 09. 04" })).toContainText("11:30");
   await expect(editor.locator(".iv-cal-head")).toHaveText("Sep 2027");
 });
+
+test("the cover plays an intro when motion is on, and not when the device asks for less", async ({ page }) => {
+  await page.goto("/i/jisoo-minjun");
+  const intro = () => page.evaluate(() => document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter((n) => n?.startsWith("iv-")));
+  await expect.poll(intro).toContain("iv-drift");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(intro).toEqual([]);
+});
+
+test("the gaming cover keeps its photo behind the title", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // measure the layout, not a zoom in progress
+  await page.goto("/i/lol-quick");
+  const cover = (await page.locator(".g-cover").boundingBox())!;
+  const photo = (await page.locator(".g-bg").boundingBox())!;
+  const title = (await page.locator(".g-title").boundingBox())!;
+  expect(Math.round(photo.height)).toBe(Math.round(cover.height));
+  expect(title.y + title.height).toBeLessThanOrEqual(cover.y + cover.height);
+});

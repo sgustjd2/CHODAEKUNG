@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * The remaining public marketing/legal pages (in the sitemap): /guide and /privacy. Render, no
  * runtime errors, key links, and no critical *or serious* WCAG A/AA violations — their brand-palette

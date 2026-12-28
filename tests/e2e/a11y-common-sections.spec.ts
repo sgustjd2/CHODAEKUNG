@@ -3,6 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { blankInvitation, sampleInvitations } from "@/lib/invitation/samples";
 import type { ThemeId } from "@/lib/invitation/types";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * The shared sections (account / guestbook / attendees / d-day) can be added to ANY theme, but the
  * bundled samples only carry them on light themes — so the page-level gate (a11y.spec) never saw them

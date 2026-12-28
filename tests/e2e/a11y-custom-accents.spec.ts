@@ -3,6 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { blankInvitation, sampleInvitations } from "@/lib/invitation/samples";
 import type { ThemeId } from "@/lib/invitation/types";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * A user-chosen accent (editor palette / wizard) on every theme: all accent tokens are derived from it
  * (accentVars), so (1) accent text actually takes the accent's hue — it used to stay the default coral on

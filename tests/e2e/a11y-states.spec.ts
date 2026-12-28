@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * a11y for states the page-load scan (a11y.spec) never sees: the /login signup mode, and HOVER on the
  * white-text coral buttons. The hover fill used to be --wax-deep, which is actually LIGHTER than

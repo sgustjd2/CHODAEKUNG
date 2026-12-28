@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * Automated accessibility scan (axe-core) of the public pages, on the iPhone profile.
  *

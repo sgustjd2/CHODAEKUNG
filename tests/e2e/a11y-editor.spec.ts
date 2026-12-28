@@ -2,6 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { waitForHydration } from "./hydration";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * a11y gate for the authoring side (critical + serious WCAG A/AA = 0): the mobile editor and each bottom
  * sheet, every desktop inspector tab, and the publish dialog. The invitation preview inside the editor is

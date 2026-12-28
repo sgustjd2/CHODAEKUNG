@@ -4,6 +4,9 @@ import { blankInvitation, blankSection, exampleSection, sampleInvitations } from
 import { themeRegistry } from "@/components/viewer/section-registry";
 import type { Section, SectionType, ThemeId } from "@/lib/invitation/types";
 
+// Contrast is judged on the settled page: a fade in progress is not a violation (§4.4 reduced motion).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 /**
  * Every section a theme can render — each as its example AND as the blank shell the editor creates — plus
  * every generic cover layout and the shared sections, on every theme, with the default palette and a pale

@@ -145,7 +145,7 @@ export default async function LandingPage() {
             <div>
               <div className="fc-label">Draft · Saved</div>
               <div className="fc-title">지수 · 민준</div>
-              <div className="fc-sub">2026.05.24 · Sat 12:00</div>
+              <div className="fc-sub">2027.05.15 · Sat 12:00</div>
             </div>
           </div>
           <div className="float-card bottom-right">
@@ -300,7 +300,7 @@ export default async function LandingPage() {
                   <div className="kc-img" />
                   <div className="kc-body">
                     <div className="kc-title">지수 · 민준의 결혼식에 초대합니다</div>
-                    <div className="kc-sub">2026.05.24 · Sat · Seongsu Garden</div>
+                    <div className="kc-sub">2027.05.15 · Sat · Seongsu Garden</div>
                   </div>
                   <div className="kc-cta">
                     <span>초대장 보기</span>

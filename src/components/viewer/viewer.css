@@ -52,6 +52,36 @@
   .iv-reveal { transition: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
+/* Cover intro (public viewer, when motion is on). CSS only, so it plays before hydration. It moves with
+   the individual translate/scale properties and fills `backwards`, so an element's own transform,
+   opacity and animation are exactly as before once it ends. */
+@keyframes iv-rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes iv-settle { from { scale: 1.07; } }
+@keyframes iv-drift { to { translate: 0 40px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .iv-intro { overflow: clip; }
+  .iv-intro :nth-child(1) { --iv-d: 0.1s; }
+  .iv-intro :nth-child(2) { --iv-d: 0.2s; }
+  .iv-intro :nth-child(3) { --iv-d: 0.3s; }
+  .iv-intro :nth-child(4) { --iv-d: 0.4s; }
+  .iv-intro :nth-child(n + 5) { --iv-d: 0.5s; }
+  .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) { animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) > *:not(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body, .g-bg, .gcover-photo),
+  .iv-intro :is(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body) > *,
+  .t-developer .iv-intro > * { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--iv-d, 0.1s) backwards; }
+  .iv-intro :is(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body) > * { animation-delay: calc(var(--iv-d, 0.1s) + 0.2s); }
+  /* the mascot keeps bouncing after it arrives */
+  .iv.t-cute .iv-intro .c-cover > .c-momo { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards, c-bounce 2.5s ease-in-out 1s infinite; }
+  /* parallax: the cover trails the page a little as it scrolls away */
+  @supports (animation-timeline: scroll()) {
+    .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) {
+      animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, iv-drift 1ms linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0px 100vh;
+    }
+  }
+}
+
 /* Inline WYSIWYG editing affordance — the .iv-editable class is only rendered in the editor preview
    (public viewer renders plain text), so this never affects the published page. */
 .iv-editable { cursor: text; border-radius: 4px; outline: none; transition: background 0.12s, box-shadow 0.12s; }
@@ -697,7 +727,7 @@
   .g-cover { height: 620px; position: relative; overflow: hidden; padding: 32px 24px 28px; display: flex; flex-direction: column; justify-content: space-between; }
   .g-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
   .g-cover::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 30% 30%, rgba(233,178,217,0.35) 0%, transparent 40%), radial-gradient(ellipse at 70% 80%, rgba(147,178,245,0.35) 0%, transparent 40%), linear-gradient(180deg, rgba(20,16,30,0.3) 0%, rgba(20,16,30,0.5) 50%, rgba(20,16,30,0.95) 100%); }
-  .g-cover > * { position: relative; z-index: 2; }
+  .g-cover > :not(.g-bg) { position: relative; z-index: 2; }
   .g-cover-top { display: flex; justify-content: space-between; align-items: flex-start; }
   .g-tag { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; font-family: var(--font-en); font-size: calc(10px * var(--iv-fs, 1)); font-weight: 800; letter-spacing: calc(0.28em + var(--iv-ls, 0em)); text-transform: uppercase; color: var(--paper); }
   .g-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #E9D9F1; box-shadow: 0 0 8px rgba(233,217,241,0.8); animation: g-pulse 2s infinite; }  .g-time-tag { text-align: right; font-family: var(--font-en); font-size: calc(11px * var(--iv-fs, 1)); color: rgba(255,255,255,0.85); letter-spacing: calc(0.16em + var(--iv-ls, 0em)); font-weight: 700; }

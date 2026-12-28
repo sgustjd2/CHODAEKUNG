@@ -1175,7 +1175,7 @@ export function EditorClient() {
                   ))}
                 </div>
                 <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
-                  스크롤하며 섹션이 나타날 때 재생돼요. 발행된 초대장에서 확인할 수 있어요(편집 미리보기는 정지 상태).
+                  커버는 열자마자, 나머지 섹션은 스크롤하며 나타나요. 발행된 초대장에서 확인할 수 있어요(편집 미리보기는 정지 상태).
                   기기에서 &ldquo;동작 최소화&rdquo;를 켜면 자동으로 꺼져요.
                 </p>
               </div>
