@@ -8,6 +8,7 @@ import { AccountMenu } from "@/components/landing/account-menu";
 import { hasSession } from "@/lib/db/supabase-server";
 import { getAdminUser } from "@/lib/db/admin";
 import { TEMPLATE_COUNT } from "@/lib/template-count";
+import { templateHref } from "@/lib/template-samples";
 import "./landing.css";
 
 const templates: { img: string; cat: string; name: ReactNode }[] = [
@@ -180,14 +181,14 @@ export default async function LandingPage() {
           </div>
           <div className="templates-row">
             {templates.map((t) => (
-              <div className="tpl-card" key={t.img}>
+              <Link className="tpl-card" key={t.img} href={templateHref(t.img)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/assets/photos/${t.img}.jpg`} alt="" loading="lazy" decoding="async" />
                 <div className="over">
                   <div className="tpl-cat">{t.cat}</div>
                   <div className="tpl-name">{t.name}</div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
           <div style={{ textAlign: "center", marginTop: 40 }}>

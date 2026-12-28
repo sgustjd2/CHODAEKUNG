@@ -41,7 +41,7 @@ const INSPECTOR_ORDER: SectionType[] = [
 ];
 
 /** Basics handed over from the /new wizard (one-shot, via sessionStorage). */
-type WizardSeed = { title?: string; subtitle?: string; date?: string; time?: string; location?: string; eventName?: string; theme?: ThemeId; accent?: string; eventStart?: string };
+type WizardSeed = { title?: string; subtitle?: string; date?: string; time?: string; location?: string; cover?: string; eventName?: string; theme?: ThemeId; accent?: string; eventStart?: string };
 function readWizardSeed(): WizardSeed | null {
   try {
     const raw = sessionStorage.getItem("chodaekung:wizard");
@@ -67,6 +67,7 @@ function applyWizardSeed(inv: Invitation, w: WizardSeed) {
   const cover = inv.sections.find((s) => s.type === "cover") as Extract<Section, { type: "cover" }> | undefined;
   if (cover) {
     const c = cover.content;
+    if (w.cover) Object.assign(c, coverImagePatch(inv.theme, c.layout, w.cover));
     const t = w.title?.trim();
     if (t) {
       if (Array.isArray(c.names) && c.names.length) c.names = [t];

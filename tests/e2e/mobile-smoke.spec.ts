@@ -107,3 +107,14 @@ test("publish dialog opens on mobile and 발행하기 is reachable", async ({ pa
   expect(box).not.toBeNull();
   expect(box!.y + box!.height).toBeLessThanOrEqual(vh + 1);
 });
+
+test("the wizard's cover photo box is wired to an upload", async ({ page }) => {
+  await page.route("**/storage/v1/**", (r) => r.abort()); // never write to a real bucket from a test
+  await page.goto("/new", { waitUntil: "domcontentloaded" });
+  await waitForHydration(page, ".event-card");
+  await page.getByText("동호회 모임", { exact: true }).click();
+  await next(page, page.getByPlaceholder("예: 지수 · 민준의 결혼식"));
+  await page.getByLabel("대표 사진 선택").setInputFiles("public/assets/photos/cute_housewarming.jpg");
+  // With no storage to reach, the upload's own error is the proof that choosing a file does something.
+  await expect(page.locator(".u-error")).toBeVisible();
+});

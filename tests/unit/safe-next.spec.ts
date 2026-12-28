@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { safeNextPath } from "@/lib/safe-next";
+import { loginUrlFor, safeNextPath } from "@/lib/safe-next";
 
 /** `?next=` after login must never leave our origin. Node's URL is the same WHATWG parser browsers (and
  * so router.push) use, so these cases are exactly what a victim's browser would do. */
@@ -32,4 +32,11 @@ test("other off-origin / non-http forms → fallback", () => {
   for (const payload of ["//evil.com", "https://evil.com/x", " //evil.com", "javascript:alert(1)", "data:text/html,hi", "\\\\evil.com"]) {
     expect(safeNextPath(payload), JSON.stringify(payload)).toBe("/dashboard");
   }
+});
+
+test("the login redirect keeps the query, so a template picked before signing up survives", () => {
+  const back = (url: string) => safeNextPath(new URL(url, "https://x.example").searchParams.get("next"));
+  expect(back(loginUrlFor("/editor", { template: "jisoo-minjun" }))).toBe("/editor?template=jisoo-minjun");
+  expect(back(loginUrlFor("/editor", { slug: "a b&c", extra: ["1", "2"], none: undefined }))).toBe("/editor?slug=a+b%26c");
+  expect(back(loginUrlFor("/editor"))).toBe("/editor");
 });

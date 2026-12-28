@@ -54,4 +54,14 @@ test.describe("landing (/)", () => {
       expect(Math.max(...rightEdges), `${width}px: rightmost hero element`).toBeLessThanOrEqual(width + 1); // sub-pixel rounding
     }
   });
+
+  test("each template card opens the editor seeded from that template", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const cards = page.locator(".templates-row a.tpl-card");
+    await expect(cards).toHaveCount(5);
+    for (let n = 0; n < 5; n++) await expect(cards.nth(n)).toHaveAttribute("href", /^\/editor\?template=/);
+    await cards.first().click();
+    await expect(page).toHaveURL(/\/editor/);
+    await expect(page.locator(".ed-mobile")).toBeVisible();
+  });
 });

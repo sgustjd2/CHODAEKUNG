@@ -16,3 +16,10 @@ export function safeNextPath(raw: string | null | undefined, fallback = "/dashbo
     return fallback;
   }
 }
+
+/** The /login URL that brings the visitor back to `path` *with its query* — the template or invitation
+ * picked before signing up has to still be there afterwards. */
+export function loginUrlFor(path: string, params: Record<string, string | string[] | undefined> = {}): string {
+  const qs = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : []))).toString();
+  return `/login?next=${encodeURIComponent(qs ? `${path}?${qs}` : path)}`;
+}

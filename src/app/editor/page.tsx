@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { EditorClient } from "@/components/editor/editor-client";
 import { getCurrentUser, authConfigured } from "@/lib/db/supabase-server";
 import "@/components/viewer/viewer.css";
+import { loginUrlFor } from "@/lib/safe-next";
 import "./editor.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // Editing/creating requires an account (invitations belong to the creator's dashboard).
-export default async function EditorPage() {
-  if (authConfigured && !(await getCurrentUser())) redirect("/login?next=/editor");
+export default async function EditorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (authConfigured && !(await getCurrentUser())) redirect(loginUrlFor("/editor", await searchParams));
   return <EditorClient />;
 }

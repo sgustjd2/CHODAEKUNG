@@ -266,10 +266,14 @@
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 640px; margin: 0 auto; }
   .form-grid .full { grid-column: 1 / -1; }
   .upload-drop {
-    display: flex; gap: 8px; align-items: center; padding: 20px;
+    position: relative; display: flex; gap: 8px; align-items: center; padding: 20px;
     border: 1.5px dashed var(--line-strong); border-radius: var(--r-md);
     background: var(--paper-2); cursor: pointer; justify-content: center; flex-direction: column;
   }
+  .upload-drop .u-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .upload-drop:focus-within { outline: 2px solid var(--wax); outline-offset: 2px; }
+  .upload-drop .u-preview { max-height: 180px; max-width: 100%; border-radius: var(--r-sm); object-fit: cover; }
+  .u-error { margin-top: 8px; font-size: 13px; color: var(--wax-onpage); }
   .upload-drop .u-hint { font-size: 13px; color: var(--fg-2); font-weight: 600; }
   .upload-drop .u-hint span { color: var(--wax-onpage); text-decoration: underline; }
   .upload-drop .u-meta { font-family: var(--font-en); font-size: 10px; color: var(--ink-3); letter-spacing: 0.1em; }

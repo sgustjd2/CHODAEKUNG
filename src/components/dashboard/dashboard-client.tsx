@@ -291,7 +291,8 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
           </Link>
 
           {filtered.map((c) => {
-            const preview = c.slug ? `/i/${c.slug}` : "#";
+            // A draft has no public page (/i/ is a 404 until published).
+            const preview = c.slug ? (c.status === "draft" ? `/preview?slug=${c.slug}` : `/i/${c.slug}`) : "#";
             const editHref = c.slug ? `/editor?slug=${c.slug}` : "/editor";
             return (
               <div className="inv-card" key={c.slug ?? c.title}>

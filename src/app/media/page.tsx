@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/db/supabase-server";
 import { MediaClient } from "@/components/media/media-client";
+import { loginUrlFor } from "@/lib/safe-next";
 import "./media.css";
 
 export const metadata: Metadata = {
@@ -11,6 +12,6 @@ export const metadata: Metadata = {
 
 export default async function MediaPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(loginUrlFor("/media"));
   return <MediaClient />;
 }

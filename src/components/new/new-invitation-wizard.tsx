@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { Logo } from "@/components/ui/logo";
 import { AddressSearch } from "@/components/ui/address-search";
 import type { ThemeId } from "@/lib/invitation/types";
+import { uploadPhoto } from "@/lib/db/upload";
 
 type EventDef = { id: string; icon: string; name: string; hint: string };
 type EventGroup = { key: string; label: string; sub: string; icon: string; items: EventDef[] };
@@ -192,6 +193,18 @@ export function NewInvitationWizard() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [location, setLocation] = useState("");
+  const [cover, setCover] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const onPhoto = async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    setUploadError("");
+    const res = await uploadPhoto(file);
+    setUploading(false);
+    if ("url" in res) setCover(res.url);
+    else setUploadError(res.error);
+  };
 
   const panelRef = useRef<HTMLDivElement>(null);
   const customOpen = event === "custom";
@@ -251,7 +264,7 @@ export function NewInvitationWizard() {
     try {
       sessionStorage.setItem(
         "chodaekung:wizard",
-        JSON.stringify({ title, subtitle, date, time, location, eventName, theme: blank ? blankTheme : undefined, accent: moodStyle?.accent, eventStart }),
+        JSON.stringify({ title, subtitle, date, time, location, cover, eventName, theme: blank ? blankTheme : undefined, accent: moodStyle?.accent, eventStart }),
       );
     } catch {
       /* ignore */
@@ -509,15 +522,39 @@ export function NewInvitationWizard() {
             </div>
             <div className="full">
               <label className="input-label">대표 사진 (선택 · 나중에 업로드 가능)</label>
-              <div className="upload-drop">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--muted)" }}>
-                  <path d="M12 15V3M8 7l4-4 4 4M20 17l0 4H4l0-4" />
-                </svg>
+              <label
+                className="upload-drop"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  void onPhoto(e.dataTransfer.files[0]);
+                }}
+              >
+                <input
+                  type="file"
+                  className="u-file"
+                  aria-label="대표 사진 선택"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    void onPhoto(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                {cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={cover} alt="선택한 대표 사진" className="u-preview" />
+                ) : (
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--muted)" }} aria-hidden="true">
+                    <path d="M12 15V3M8 7l4-4 4 4M20 17l0 4H4l0-4" />
+                  </svg>
+                )}
                 <div className="u-hint">
-                  이미지를 드래그하거나 <span>파일 선택</span>
+                  {uploading ? "올리는 중…" : cover ? <>바꾸려면 <span>다시 선택</span></> : <>이미지를 드래그하거나 <span>파일 선택</span></>}
                 </div>
-                <div className="u-meta">JPG · PNG · HEIC · MAX 8MB</div>
-              </div>
+                <div className="u-meta">JPG · PNG · WEBP</div>
+              </label>
+              {uploadError && <p className="u-error" role="alert">{uploadError}</p>}
             </div>
           </div>
         </div>
@@ -594,7 +631,7 @@ export function NewInvitationWizard() {
             <Button variant="primary" onClick={() => go(step + 1)}>다음 →</Button>
           )}
           {step === TOTAL && (
-            <button type="button" onClick={startEditor} className="btn btn-wax">
+            <button type="button" onClick={startEditor} disabled={uploading} className="btn btn-wax">
               에디터로 이동 →
             </button>
           )}

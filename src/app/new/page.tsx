@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NewInvitationWizard } from "@/components/new/new-invitation-wizard";
 import { getCurrentUser, authConfigured } from "@/lib/db/supabase-server";
+import { loginUrlFor } from "@/lib/safe-next";
 import "./wizard.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 // Creating an invitation requires an account (so it's saved to the creator's dashboard).
-export default async function NewInvitationPage() {
-  if (authConfigured && !(await getCurrentUser())) redirect("/login?next=/new");
+export default async function NewInvitationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (authConfigured && !(await getCurrentUser())) redirect(loginUrlFor("/new", await searchParams));
   return <NewInvitationWizard />;
 }
