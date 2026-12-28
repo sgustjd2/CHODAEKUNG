@@ -280,7 +280,6 @@ export function RsvpClient() {
             <table>
               <thead>
                 <tr>
-                  <th style={{ width: 40 }} />
                   <th>이름</th>
                   <th>응답</th>
                   <th>동반</th>
@@ -291,7 +290,6 @@ export function RsvpClient() {
               <tbody>
                 {pageRows.map((r, i) => (
                   <tr key={`${r.name}-${i}`}>
-                    <td><input type="checkbox" aria-label={`${r.name} 선택`} /></td>
                     <td className="name">{r.name}</td>
                     <td><span className={`badge-tag ${r.response}`}><span className="d" />{RESP_LABEL[r.response]}</span></td>
                     <td>{r.plus}</td>
@@ -300,7 +298,7 @@ export function RsvpClient() {
                   </tr>
                 ))}
                 {filtered.length === 0 && (
-                  <tr><td colSpan={6} style={{ textAlign: "center", color: "var(--fg-3)", padding: "32px" }}>{total === 0 ? "아직 응답이 없어요." : "검색 결과가 없어요."}</td></tr>
+                  <tr><td colSpan={5} style={{ textAlign: "center", color: "var(--fg-3)", padding: "32px" }}>{total === 0 ? "아직 응답이 없어요." : "검색 결과가 없어요."}</td></tr>
                 )}
               </tbody>
             </table>

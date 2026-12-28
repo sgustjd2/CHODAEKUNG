@@ -7,11 +7,12 @@ import { TemplateGallery, type Category } from "@/components/templates/template-
 import { AccountMenu } from "@/components/landing/account-menu";
 import { hasSession } from "@/lib/db/supabase-server";
 import { getAdminUser } from "@/lib/db/admin";
+import { TEMPLATE_COUNT } from "@/lib/template-count";
 import "./templates.css";
 
 export const metadata: Metadata = {
   title: "템플릿 · 초대쿵",
-  description: "결혼식부터 롤 파티까지 — 8개 카테고리 80여 종 초대장 템플릿을 둘러보세요.",
+  description: `결혼식부터 롤 파티까지 — 8개 카테고리 ${TEMPLATE_COUNT}종 초대장 템플릿을 둘러보세요.`,
 };
 
 const categories: Category[] = [

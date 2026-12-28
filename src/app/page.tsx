@@ -7,6 +7,7 @@ import { MobileNav } from "@/components/landing/mobile-nav";
 import { AccountMenu } from "@/components/landing/account-menu";
 import { hasSession } from "@/lib/db/supabase-server";
 import { getAdminUser } from "@/lib/db/admin";
+import { TEMPLATE_COUNT } from "@/lib/template-count";
 import "./landing.css";
 
 const templates: { img: string; cat: string; name: ReactNode }[] = [
@@ -21,8 +22,8 @@ const steps: { num: string; title: string; body: string; meta: string }[] = [
   {
     num: "01.",
     title: "템플릿 선택",
-    body: "이벤트 유형과 스타일에 맞는 템플릿을 고르세요. 80종 중 하나를 선택하면 초대장의 뼈대가 자동으로 준비됩니다.",
-    meta: "Wedding · Birthday · Party · +80",
+    body: `이벤트 유형과 스타일에 맞는 템플릿을 고르세요. ${TEMPLATE_COUNT}종 중 하나를 선택하면 초대장의 뼈대가 자동으로 준비됩니다.`,
+    meta: `Wedding · Birthday · Party · ${TEMPLATE_COUNT}종`,
   },
   {
     num: "02.",
@@ -131,7 +132,7 @@ export default async function LandingPage() {
             </div>
             <div>
               <div className="k">템플릿</div>
-              <div className="v">80+</div>
+              <div className="v">{TEMPLATE_COUNT}종</div>
             </div>
             <div>
               <div className="k">지금 만들어진</div>
@@ -178,7 +179,7 @@ export default async function LandingPage() {
               초대장
             </h2>
             <p className="sec-desc">
-              80개 이상의 무료·프리미엄 템플릿. 이벤트 유형과 취향에 맞춰 선택하세요.
+              {TEMPLATE_COUNT}종의 무료·프리미엄 템플릿. 이벤트 유형과 취향에 맞춰 선택하세요.
             </p>
           </div>
           <div className="templates-row">

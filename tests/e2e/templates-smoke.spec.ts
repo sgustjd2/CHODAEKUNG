@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { waitForHydration } from "./hydration";
+import { TEMPLATE_COUNT } from "@/lib/template-count";
 
 /**
  * Templates gallery (/templates) — public browse page. Renders the 8-category gallery with cards
@@ -20,6 +21,13 @@ test.describe("templates (/templates)", () => {
     await expect(page.locator(".tpl").first()).toBeVisible(); // template cards
     await expect(page.locator(".search input")).toBeVisible();
     expect(errors, `runtime errors:\n${errors.join("\n")}`).toEqual([]);
+  });
+
+  test("the advertised template count matches the gallery", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".tpl")).toHaveCount(TEMPLATE_COUNT);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".hero-meta")).toContainText(`${TEMPLATE_COUNT}종`);
   });
 
   test("category quick-nav chips meet the 44px touch-target minimum", async ({ page }) => {

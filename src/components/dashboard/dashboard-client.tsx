@@ -10,6 +10,7 @@ import { photoUrl } from "@/lib/photo";
 import { createBrowserSupabase } from "@/lib/db/supabase-browser";
 import { duplicateInvitationAction, deleteInvitationAction } from "@/lib/invitation/actions";
 import type { MyInvitation } from "@/lib/invitation/store";
+import { TEMPLATE_COUNT } from "@/lib/template-count";
 
 type Status = "published" | "unlisted" | "draft" | "past";
 type Card = {
@@ -286,7 +287,7 @@ export function DashboardClient({ userEmail, displayName, myInvitations }: { use
           <Link className="inv-empty" href="/new">
             <Icon name="momo-run" viewBox="0 0 240 240" />
             <div className="et">새 <em>초대장</em> 시작</div>
-            <div className="es">80종의 템플릿에서 시작하거나 빈 캔버스로 만들어보세요.</div>
+            <div className="es">{TEMPLATE_COUNT}종의 템플릿에서 시작하거나 빈 캔버스로 만들어보세요.</div>
           </Link>
 
           {filtered.map((c) => {
