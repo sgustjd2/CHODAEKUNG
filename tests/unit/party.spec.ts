@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { partyFromRsvp } from "../../src/components/viewer/party";
+import { publicNames } from "../../src/lib/invitation/public-names";
 
 /**
  * The participant block reflects real RSVPs — this locks the derivation the live page uses
@@ -48,4 +49,12 @@ test.describe("partyFromRsvp — RSVP → participant block", () => {
   test("blank/whitespace name → placeholder avatar, never empty", () => {
     expect(partyFromRsvp(["  "], 1).avatars).toEqual([{ label: "?", tone: 1 }]);
   });
+});
+
+test("the server hands visitors only what the invitation shows", () => {
+  const names = ["김지수", "김민준"];
+  const of = (section: object) => ({ sections: [section] }) as unknown as Parameters<typeof publicNames>[0];
+  expect(publicNames(of({ type: "attendees", content: {} }), names)).toEqual(names);
+  expect(publicNames(of({ type: "details", content: { party: {} } }), names)).toEqual(["김", "김"]); // two people stay two
+  expect(publicNames(of({ type: "details", content: {} }), names)).toEqual([]);
 });

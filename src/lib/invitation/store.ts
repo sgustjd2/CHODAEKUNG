@@ -2,6 +2,7 @@ import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { getSampleOrNull } from "./samples";
 import type { Invitation, ThemeId } from "./types";
 import { validateGuestbook, validateRsvp } from "./validate";
+import { publicNames } from "./public-names";
 
 /**
  * Invitation data layer. When Supabase is configured, reads/writes the DB; otherwise falls back to
@@ -39,11 +40,12 @@ export async function submitGuestbookEntry(slug: string, entry: { name: string; 
   return error ? writeFailed("guestbook insert", error) : { ok: true };
 }
 
-/** Public: names of people who RSVP'd 참석 to a live invitation (for the on-invite attendee roster).
- * Only the name is exposed here — the full RSVP (guests/message) stays owner-only. */
-export async function listAttendees(slug: string): Promise<{ name: string }[]> {
+/** Public: who RSVP'd 참석 to a live invitation, cut down to what that invitation shows (see publicNames).
+ * Guests/message stay owner-only. */
+export async function listAttendees(slug: string): Promise<string[]> {
   if (!isDbEnabled()) return [];
-  if (!(await isLiveInvitation(slug))) return [];
+  const { data: inv } = await getServiceClient().from("invitations").select("visibility, data").eq("slug", slug).maybeSingle();
+  if (!inv || (inv.visibility !== "published" && inv.visibility !== "unlisted")) return [];
   const { data, error } = await getServiceClient()
     .from("rsvps")
     .select("name, response, created_at")
@@ -55,14 +57,14 @@ export async function listAttendees(slug: string): Promise<{ name: string }[]> {
   // so the first one seen per name is their latest answer — dedupe by name and keep a person
   // only while their most recent response is 참석 (a later 불참/미정 drops them from the roster).
   const seen = new Set<string>();
-  const attending: { name: string }[] = [];
+  const attending: string[] = [];
   for (const r of data ?? []) {
     const name = r.name?.trim();
     if (!name || seen.has(name)) continue;
     seen.add(name);
-    if (r.response === "참석") attending.push({ name });
+    if (r.response === "참석") attending.push(name);
   }
-  return attending;
+  return publicNames(inv.data as Invitation, attending); // cut after de-duping by full name
 }
 
 /** Public: read a live invitation's guestbook messages (newest first). */

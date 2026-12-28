@@ -86,7 +86,7 @@ export async function listGuestbookAction(slug: string) {
 
 /** Public: names of confirmed attendees (참석) for the on-invite roster. */
 export async function listAttendeesAction(slug: string) {
-  return { ok: true as const, names: (await listAttendees(slug)).map((a) => a.name) };
+  return { ok: true as const, names: await listAttendees(slug) };
 }
 
 /** Public: confirmed-attendee headcount, for the 정원(capacity) 마감 display in the RSVP bar. */
