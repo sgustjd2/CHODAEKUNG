@@ -20,6 +20,7 @@ export function ShareBar({
   slug,
   shareCta,
   options,
+  collects,
   preview,
   contained,
   share,
@@ -31,6 +32,8 @@ export function ShareBar({
   slug: string;
   shareCta: string;
   options: string[];
+  /** False → the page has no attendance section, so no RSVP button. */
+  collects: boolean;
   preview?: boolean;
   /** In the editor preview — RSVP-section buttons must NOT open the modal (you're editing, not RSVPing). */
   contained?: boolean;
@@ -257,9 +260,11 @@ export function ShareBar({
             <Icon name="ic-clock" /> 캘린더
           </button>
         )}
-        <button type="button" className="primary" disabled={full && !responded} onClick={(e) => { triggerRef.current = e.currentTarget; setState("idle"); setOpen(true); }}>
-          {full && !responded ? "마감" : responded ? "응답 수정" : shareCta}
-        </button>
+        {collects && (
+          <button type="button" className="primary" disabled={full && !responded} onClick={(e) => { triggerRef.current = e.currentTarget; setState("idle"); setOpen(true); }}>
+            {full && !responded ? "마감" : responded ? "응답 수정" : shareCta}
+          </button>
+        )}
       </div>
 
       {open && (

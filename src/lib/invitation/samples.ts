@@ -207,6 +207,10 @@ export function blankInvitation(theme: ThemeId = "romantic", wanted?: string[]):
   const types = wanted ? chosenTypes(safe, wanted) : THEME_DEFAULT_SECTIONS[safe];
   // Theme-appropriate example content (from the theme's sample) rather than empty fields.
   const sections = types.map((t) => exampleSection(t, theme));
+  // Attendance unchecked (and no attendee list): drop the participant block too, it could never fill.
+  if (wanted && !types.some((t) => t === "rsvp" || t === "accept" || t === "attendees")) {
+    for (const s of sections) if (s.type === "details") delete s.content.party;
+  }
   const cover = sections.find((s) => s.type === "cover");
   if (cover && cover.type === "cover") cover.content.image = THEME_COVER[theme] ?? "romantic_wedding";
   return { slug: "new", theme, shareCta: "참석 여부 전하기", sections };

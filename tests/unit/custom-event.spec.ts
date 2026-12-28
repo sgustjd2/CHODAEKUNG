@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { blankInvitation } from "@/lib/invitation/samples";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { SECTION_CHOICES, type SectionChoice } from "@/lib/custom-event";
+import { collectsRsvp } from "@/lib/invitation/rsvp-open";
 import type { SectionType, ThemeId } from "@/lib/invitation/types";
 
 /** The "필요한 섹션" checkboxes of the custom-event modal → the blank invitation's sections. */
@@ -34,4 +35,13 @@ test("unchecked choices leave the set; without choices the theme's set is unchan
   expect(types("romantic", [])).toEqual(["cover", "message", "ending"]);
   expect(types("cute", ["time", "place", "attend"])).toEqual(["cover", "date", "location", "rsvp", "ending"]);
   expect(types("romantic")).toEqual(["cover", "message", "date", "location", "gallery", "schedule", "rsvp", "ending"]);
+});
+
+test("without an attendance section nothing collects RSVPs, so the share bar drops its button", () => {
+  for (const theme of THEMES) {
+    expect(collectsRsvp(blankInvitation(theme, ["time", "place"]).sections), theme).toBe(false);
+    expect(collectsRsvp(blankInvitation(theme, ["attend"]).sections), theme).toBe(true);
+    expect(collectsRsvp(blankInvitation(theme).sections), theme).toBe(true);
+  }
+  expect(collectsRsvp(blankInvitation("timeline").sections.filter((s) => s.type === "details")), "participant block").toBe(true);
 });

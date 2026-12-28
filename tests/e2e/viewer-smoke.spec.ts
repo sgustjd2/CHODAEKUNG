@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { blankInvitation } from "@/lib/invitation/samples";
 
 /**
  * Public invitation viewer (/i/<slug>) — the share-driven page guests actually see. With no backend
@@ -61,4 +62,12 @@ test("RSVP modal opens and is interactive", async ({ page }) => {
 
   await modal.locator(".rsvp-modal-close").click();
   await expect(modal).toBeHidden();
+});
+
+test("no attendance section → the share bar has no RSVP button", async ({ page }) => {
+  const draft = { ...blankInvitation("romantic", ["time", "place"]), slug: "no-rsvp" };
+  await page.addInitScript((v) => localStorage.setItem("chodaekung:editor:v1:no-rsvp", v), JSON.stringify({ draft }));
+  await page.goto("/preview?slug=no-rsvp", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".share-pill button").first()).toBeVisible(); // 카톡 · 링크 stay
+  await expect(page.locator(".share-pill .primary")).toHaveCount(0);
 });

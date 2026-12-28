@@ -15,6 +15,7 @@ import { FontLink } from "./font-link";
 import { LightboxRoot } from "./lightbox";
 import { fontById } from "@/lib/invitation/fonts";
 import { accentVars } from "@/lib/invitation/contrast";
+import { collectsRsvp } from "@/lib/invitation/rsvp-open";
 
 /** The surface a custom accent's TEXT sits on, per theme — what accentVars() makes it legible against.
  * Dark themes: their base --iv-bg. Light themes: the tightest common text surface (tinted section, cute's
@@ -218,6 +219,7 @@ export function InvitationViewer({
         slug={invitation.slug}
         shareCta={invitation.shareCta}
         options={rsvpOptions(invitation)}
+        collects={collectsRsvp(invitation.sections)}
         preview={preview}
         contained={contained}
         share={invitationMeta(invitation)}
