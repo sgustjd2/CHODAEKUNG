@@ -1,7 +1,7 @@
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { getSampleOrNull } from "./samples";
 import type { Invitation, ThemeId } from "./types";
-import { validateGuestbook, validateRsvp } from "./validate";
+import { canManage, validateGuestbook, validateRsvp } from "./validate";
 import { publicNames } from "./public-names";
 
 /**
@@ -119,7 +119,7 @@ export async function isInvitationIndexable(slug: string): Promise<boolean> {
 
 /**
  * Create or update an invitation. New slug → creates and returns a fresh `editToken`.
- * Existing slug → requires the matching `editToken` (link-based ownership).
+ * Existing slug → requires `canManage`: the owning account, or the `editToken` if it has no account.
  */
 export async function upsertInvitation(rec: {
   slug: string;
@@ -135,9 +135,7 @@ export async function upsertInvitation(rec: {
 
   const { data: existing } = await db.from("invitations").select("edit_token, owner_id").eq("slug", rec.slug).maybeSingle();
   if (existing) {
-    const isOwner = rec.ownerId != null && rec.ownerId === existing.owner_id;
-    const hasToken = rec.editToken != null && rec.editToken === existing.edit_token;
-    if (!isOwner && !hasToken) return { ok: false, error: "이 초대장을 편집할 권한이 없어요" };
+    if (!canManage(existing, rec.ownerId, rec.editToken)) return { ok: false, error: "이 초대장을 편집할 권한이 없어요" };
     const patch: Record<string, unknown> = { title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, updated_at: new Date().toISOString() };
     if (rec.ownerId && !existing.owner_id) patch.owner_id = rec.ownerId; // claim ownership on first authed publish
     const { error } = await db.from("invitations").update(patch).eq("slug", rec.slug);
@@ -294,12 +292,12 @@ async function fetchRsvpRows(slug: string): Promise<{ ok: true; rows: RsvpRow[] 
   return { ok: true, rows };
 }
 
-/** Owner-only RSVP list via the invitation's editToken (link-based ownership). */
+/** RSVP list via the editToken — only for invitations published without an account. */
 export async function listRsvps(slug: string, editToken: string): Promise<{ ok: true; rows: RsvpRow[] } | { ok: false; error: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 아직 설정되지 않았어요" };
-  const { data: inv } = await getServiceClient().from("invitations").select("edit_token").eq("slug", slug).maybeSingle();
+  const { data: inv } = await getServiceClient().from("invitations").select("edit_token, owner_id").eq("slug", slug).maybeSingle();
   if (!inv) return { ok: false, error: "초대장을 찾을 수 없어요" };
-  if (inv.edit_token !== editToken) return { ok: false, error: "권한이 없어요" };
+  if (!canManage(inv, undefined, editToken)) return { ok: false, error: "권한이 없어요" };
   return fetchRsvpRows(slug);
 }
 

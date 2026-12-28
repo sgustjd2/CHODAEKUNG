@@ -1270,3 +1270,11 @@ tsc 0, 전체 e2e+unit 103 passed(회귀 없음), `next build --webpack` 통과.
 
 - `listAttendees`가 `publicNames`를 거쳐 반환: 명단 섹션은 이름, 참여 인원 표시는 첫 글자, 그 밖에는 없음. 답장 창 안내도 같은 판단(`publicNameMode`)을 쓴다.
 - 처리방침의 "전달될 수 있습니다" 문장 삭제.
+
+## 2026-12-28 (47) — 초대장 수정·RSVP 조회 권한을 좁히고 직접 읽기 차단 (사용자 승인)
+
+- 원인: RLS 정책은 행만 거르고 열은 거르지 않아, "public read live invitations"가 공개 키에 `edit_token`·`owner_id`까지 내주고 있었다.
+- 운영 DB: 그 정책 삭제(0008), 모든 `edit_token` 재발급. 적용 뒤 공개 키로 0건 확인.
+- 서버: `canManage` — 계정이 있는 초대장은 그 계정만 수정·RSVP 조회, 비밀 값은 계정 없이 발행한 초대장에만 통한다.
+- 0001을 다시 실행해도 정책이 되살아나지 않게 고쳤다.
+- 남은 것: 공개 키로 `invite-photos` 목록 조회가 가능하다(0004의 select 정책). 아직 손대지 않았다.

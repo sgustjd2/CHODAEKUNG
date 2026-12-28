@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath } from "@/lib/invitation/validate";
+import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath, canManage } from "@/lib/invitation/validate";
 import { themeRegistry } from "@/components/viewer/section-registry";
 
 /** The public-write boundary (guest RSVP, guestbook, anonymous publish, media delete). These are server
@@ -92,5 +92,21 @@ test.describe("limits stay in sync", () => {
     expect(rsvps).toContain(`guests between 0 and ${LIMITS.rsvpGuests}`);
     expect(guestbook).toContain(`char_length(name) <= ${LIMITS.guestbookName}`);
     expect(guestbook).toContain(`char_length(message) <= ${LIMITS.guestbookMessage}`);
+  });
+});
+
+test.describe("canManage", () => {
+  const owned = { owner_id: "u1", edit_token: "t" };
+  const noAccount = { owner_id: null, edit_token: "t" };
+  test("an account's invitation opens only for that account, even with the right token", () => {
+    expect(canManage(owned, "u1")).toBe(true);
+    expect(canManage(owned, undefined, "t")).toBe(false);
+    expect(canManage(owned, "u2", "t")).toBe(false);
+  });
+  test("an invitation with no account opens with its token only", () => {
+    expect(canManage(noAccount, undefined, "t")).toBe(true);
+    expect(canManage(noAccount, "u2", "t")).toBe(true);
+    expect(canManage(noAccount, "u2")).toBe(false);
+    expect(canManage(noAccount, undefined, "wrong")).toBe(false);
   });
 });

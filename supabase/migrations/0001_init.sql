@@ -3,8 +3,8 @@
 --
 -- Ownership model (MVP): no login. Each invitation has a secret `edit_token`; whoever holds it
 -- may edit. All writes go through the Next.js server using the service role (which bypasses RLS)
--- and verifies the token. Public share pages read published/unlisted rows. Auth (Kakao) can be
--- layered on later by adding an owner column + policies.
+-- and verifies the token (share pages are rendered by that server too). Account ownership was
+-- added in 0002 and then takes precedence over the token.
 
 create extension if not exists "pgcrypto";
 
@@ -35,12 +35,9 @@ create index if not exists rsvps_slug_idx on public.rsvps (invitation_slug, crea
 alter table public.invitations enable row level security;
 alter table public.rsvps enable row level security;
 
--- Anyone may read a live (published/unlisted) invitation — these are the shareable pages.
+-- No public read policy (see 0008): a row policy exposes every column, edit_token included.
+-- Share pages are rendered by the Next server, which reads with the service role.
 drop policy if exists "public read live invitations" on public.invitations;
-create policy "public read live invitations"
-  on public.invitations for select
-  to anon, authenticated
-  using (visibility in ('published', 'unlisted'));
 
 -- Anyone may submit an RSVP to a live invitation (guests are anonymous).
 drop policy if exists "anyone can rsvp to a live invitation" on public.rsvps;

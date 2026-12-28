@@ -78,6 +78,13 @@ export function validatePublish(input: { title?: unknown; theme?: unknown; visib
   return { ok: true, value: { title, theme: input.theme as ThemeId, visibility: input.visibility as Visibility } };
 }
 
+/** Who may edit an invitation or read its replies. One published from an account opens only for that
+ * account; the link token manages only invitations published without one. */
+export function canManage(row: { owner_id: string | null; edit_token: string }, userId?: string, editToken?: string): boolean {
+  if (row.owner_id) return userId === row.owner_id;
+  return editToken != null && editToken === row.edit_token;
+}
+
 /** A media path the signed-in user may delete: exactly `u/<their id>/<file>` — no traversal, no subfolder. */
 export function isOwnMediaPath(path: unknown, userId: string): boolean {
   if (typeof path !== "string") return false;
