@@ -79,6 +79,9 @@ import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
 
+// Theme-agnostic optional modules
+import { CostModule, GalleryModule, MenuModule, NoticeModule } from "./sections/modules";
+
 // Gaming renderers
 import { GamingCover } from "./sections/gaming/cover";
 import { GamingInfo } from "./sections/gaming/info";
@@ -198,13 +201,18 @@ const gaming: ThemeSet = {
 // could still override, and so it appears at the end of each theme's section palette.
 const common: ThemeSet = { account: AccountSection, dday: DdaySection, guestbook: GuestbookSection, attendees: AttendeesSection };
 
+// Optional modules for themes without their own version.
+const modules: ThemeSet = { menu: MenuModule, cost: CostModule, notice: NoticeModule, gallery: GalleryModule };
+// Spread the theme twice: first so its flow leads the add-section list, last so its renderers win.
+const full = (set: ThemeSet): ThemeSet => ({ ...set, ...modules, ...set, ...common });
+
 export const themeRegistry: Partial<Record<ThemeId, ThemeSet>> = {
-  romantic: { ...romantic, ...common },
-  minimal: { ...minimal, ...common },
-  cute: { ...cute, ...common },
-  editorial: { ...editorial, ...common },
-  developer: { ...developer, ...common },
-  battle: { ...battle, ...common },
-  timeline: { ...timeline, ...common },
-  gaming: { ...gaming, ...common },
+  romantic: full(romantic),
+  minimal: full(minimal),
+  cute: full(cute),
+  editorial: full(editorial),
+  developer: full(developer),
+  battle: full(battle),
+  timeline: full(timeline),
+  gaming: full(gaming),
 };

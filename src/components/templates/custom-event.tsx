@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { MOODS, SECTION_CHOICES, type SectionChoice } from "@/lib/custom-event";
 
 const SUGGESTIONS = [
   "캠핑장 봄맞이 모임",
@@ -13,28 +14,6 @@ const SUGGESTIONS = [
   "독서 모임",
   "와인 테이스팅",
   "쿠킹 클래스",
-];
-
-const MOODS: { id: string; label: string; swatch: string }[] = [
-  { id: "warm", label: "따뜻하게", swatch: "var(--wax-soft)" },
-  { id: "minimal", label: "미니멀", swatch: "var(--paper-3)" },
-  { id: "playful", label: "재미있게", swatch: "var(--peach-soft)" },
-  { id: "nature", label: "자연스럽게", swatch: "var(--sage-light)" },
-  { id: "fresh", label: "산뜻하게", swatch: "var(--sky-soft)" },
-  { id: "elegant", label: "우아하게", swatch: "var(--lilac-soft)" },
-  { id: "celebratory", label: "축하하게", swatch: "var(--gold-light)" },
-  { id: "bold", label: "강렬하게", swatch: "var(--ink)" },
-];
-
-const SECTIONS: { label: string; checked?: boolean }[] = [
-  { label: "시간·일정", checked: true },
-  { label: "장소·지도", checked: true },
-  { label: "메뉴·준비물" },
-  { label: "비용·정산" },
-  { label: "참석 여부", checked: true },
-  { label: "참가자 명단" },
-  { label: "갤러리·사진" },
-  { label: "규칙·안내" },
 ];
 
 const TEMPLATE_MAP: Record<string, string> = {
@@ -53,6 +32,7 @@ export function CustomEvent() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [moods, setMoods] = useState<string[]>([]);
+  const [sections, setSections] = useState<SectionChoice[]>(() => SECTION_CHOICES.filter((s) => s.checked).map((s) => s.id));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -68,7 +48,7 @@ export function CustomEvent() {
   const showPreview = name.trim() !== "" || moods.length > 0;
   const primary = moods[0] ? TEMPLATE_MAP[moods[0]] : "따뜻하고 포근한";
   const create = () =>
-    router.push(`/new?event=${encodeURIComponent(name.trim() || "내 이벤트")}`);
+    router.push(`/new?${new URLSearchParams({ event: name.trim() || "내 이벤트", mood: moods.join(","), sections: sections.join(",") })}`);
 
   return (
     <>
@@ -167,9 +147,13 @@ export function CustomEvent() {
               필요한 섹션 <span style={{ color: "var(--muted)" }}>(있으면 체크)</span>
             </label>
             <div className="ce-sec-grid">
-              {SECTIONS.map((s) => (
-                <label className="ce-sec" key={s.label}>
-                  <input type="checkbox" defaultChecked={s.checked} />
+              {SECTION_CHOICES.map((s) => (
+                <label className="ce-sec" key={s.id}>
+                  <input
+                    type="checkbox"
+                    checked={sections.includes(s.id)}
+                    onChange={(e) => setSections((cur) => (e.target.checked ? [...cur, s.id] : cur.filter((x) => x !== s.id)))}
+                  />
                   <span>{s.label}</span>
                 </label>
               ))}

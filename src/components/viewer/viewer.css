@@ -1101,6 +1101,18 @@
 :is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) :is(.acc-title, .dday-title, .gb-title, .att-title) { color: rgba(255, 255, 255, 0.92); }
 :is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) :is(.acc-note, .gb-note, .att-note, .att-empty, .gb-empty) { color: rgba(255, 255, 255, 0.62); }
 
+/* Optional modules (sections/modules.tsx), on top of the .acc-* look. */
+.mod-title { margin-bottom: 20px; }
+.mod-card { flex-direction: column; align-items: stretch; gap: 8px; }
+.mod-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: calc(13px * var(--iv-fs, 1)); color: var(--ink); }
+.mod-center { align-items: center; text-align: center; }
+.mod-total { font-family: var(--font-en); font-size: calc(32px * var(--iv-fs, 1)); font-weight: 800; color: var(--ink); }
+.mod-notice { justify-content: flex-start; }
+.mod-notice svg { flex-shrink: 0; color: var(--ink-3); }
+.mod-card .acc-bank, .mod-notice .acc-bank { word-break: keep-all; overflow-wrap: anywhere; }
+.mod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 400px; margin: 0 auto; }
+.mod-grid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 6px; }
+
 /* Gallery lightbox — tap a photo to view it full-screen (see lightbox.tsx). */
 .iv-lb-src { cursor: zoom-in; }
 .iv-lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; padding: 24px; }

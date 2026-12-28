@@ -1,4 +1,5 @@
 import type { Invitation, Section, SectionType, ThemeId } from "./types";
+import type { SectionChoice } from "../custom-event";
 import { romanticSample } from "./sample-romantic";
 import { minimalSample } from "./sample-minimal";
 import { cuteSample } from "./sample-cute";
@@ -110,6 +111,9 @@ export function blankSection(type: SectionType): Section {
   }
 }
 
+/** Optional modules any theme can use: without a sample of its own, a theme borrows another's example. */
+const BORROWABLE: SectionType[] = ["menu", "cost", "notice"];
+
 /** The first section of `type` across ALL of a theme's bundled samples (in registry order). Searching
  * only the first sample left types that another sample demonstrates (timeline cost/route/dayPlan,
  * gaming tierChart/champions) as empty shells when added from the editor. */
@@ -119,7 +123,8 @@ function exampleSource(type: SectionType, theme: ThemeId): Section | undefined {
     const hit = s.sections.find((x) => x.type === type);
     if (hit) return hit;
   }
-  return undefined;
+  if (!BORROWABLE.includes(type)) return undefined;
+  return Object.values(sampleInvitations).flatMap((s) => s.sections).find((x) => x.type === type);
 }
 
 /**
@@ -129,6 +134,8 @@ function exampleSource(type: SectionType, theme: ThemeId): Section | undefined {
  */
 export function exampleSection(type: SectionType, theme: ThemeId): Section {
   const src = exampleSource(type, theme);
+  // Someone else's photos would be worse than none, so a borrowed gallery is just its heading.
+  if (!src && type === "gallery") return { ...blankSection(type), content: { eyebrow: "Gallery", title: [["사진"]], images: [] } } as Section;
   if (!src) return blankSection(type);
   const id = `${type}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   return { ...structuredClone(src), id } as Section;
@@ -157,13 +164,47 @@ const THEME_COVER: Record<ThemeId, string> = {
   developer: "developer_terminal",
 };
 
+/** The section types each "필요한 섹션" choice stands for: unchecked → they leave the theme's set. */
+const CHOICE_TYPES: Record<SectionChoice, SectionType[]> = {
+  time: ["date", "schedule", "timeline", "countdown"],
+  place: ["location"],
+  menu: ["menu"],
+  cost: ["cost"],
+  attend: ["rsvp", "accept"],
+  roster: ["roster", "attendees"],
+  gallery: ["gallery"],
+  rules: ["rules", "notice"],
+};
+
+/** The theme's section set, trimmed and extended to the custom-event choices. */
+function chosenTypes(theme: ThemeId, wanted: string[]): SectionType[] {
+  const dropped = Object.entries(CHOICE_TYPES).flatMap(([choice, types]) => (wanted.includes(choice) ? [] : types));
+  const types = THEME_DEFAULT_SECTIONS[theme].filter((t) => !dropped.includes(t));
+  // What to add when a checked choice has nothing in the set. time/place/attend are in every theme's own set.
+  const extra: Partial<Record<SectionChoice, SectionType>> = {
+    menu: "menu",
+    cost: "cost",
+    gallery: "gallery",
+    rules: theme === "battle" || theme === "gaming" ? "rules" : "notice",
+    roster: theme === "battle" ? "roster" : "attendees",
+  };
+  for (const [choice, type] of Object.entries(extra) as [SectionChoice, SectionType][]) {
+    if (!wanted.includes(choice) || types.some((t) => CHOICE_TYPES[choice].includes(t))) continue;
+    // Modules sit before the RSVP, the attendee list after it; the ending always closes.
+    const before = types.findIndex((t) => (choice === "roster" ? t === "ending" : t === "rsvp" || t === "accept" || t === "ending"));
+    types.splice(before < 0 ? types.length : before, 0, type);
+  }
+  return types;
+}
+
 /**
  * A blank invitation for the "new" flow — the theme's natural section set with empty text,
  * so a new invitation opens ready to fill (not pre-filled with a sample) and matches the
  * chosen theme (its own sections + a theme-appropriate cover photo).
  */
-export function blankInvitation(theme: ThemeId = "romantic"): Invitation {
-  const types = THEME_DEFAULT_SECTIONS[theme] ?? THEME_DEFAULT_SECTIONS.romantic;
+export function blankInvitation(theme: ThemeId = "romantic", wanted?: string[]): Invitation {
+  const safe = theme in THEME_DEFAULT_SECTIONS ? theme : "romantic";
+  const types = wanted ? chosenTypes(safe, wanted) : THEME_DEFAULT_SECTIONS[safe];
   // Theme-appropriate example content (from the theme's sample) rather than empty fields.
   const sections = types.map((t) => exampleSection(t, theme));
   const cover = sections.find((s) => s.type === "cover");

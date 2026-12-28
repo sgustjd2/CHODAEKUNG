@@ -41,7 +41,7 @@ const INSPECTOR_ORDER: SectionType[] = [
 ];
 
 /** Basics handed over from the /new wizard (one-shot, via sessionStorage). */
-type WizardSeed = { title?: string; subtitle?: string; date?: string; time?: string; location?: string; cover?: string; eventName?: string; theme?: ThemeId; accent?: string; eventStart?: string };
+type WizardSeed = { title?: string; subtitle?: string; date?: string; time?: string; location?: string; cover?: string; sections?: string[]; eventName?: string; theme?: ThemeId; accent?: string; eventStart?: string };
 function readWizardSeed(): WizardSeed | null {
   try {
     const raw = sessionStorage.getItem("chodaekung:wizard");
@@ -329,10 +329,12 @@ export function EditorClient() {
     const s = slugParam || "new";
     // No ?slug= means a brand-new invitation → start blank, not a filled sample.
     // Blank start uses the wizard's mood theme when provided, else the default blank.
-    let d = slugParam ? getInvitation(slugParam) : blankInvitation(wiz?.theme);
+    let d = slugParam ? getInvitation(slugParam) : blankInvitation(wiz?.theme, wiz?.sections);
     // Wizard "처음부터" (blank) start: seed the typed title fresh; don't restore a prior "new" draft.
     const freshFromWizard = !slugParam && !!wiz;
     if (freshFromWizard) {
+      // Same as a ?template= start: untouched examples read as gray hints and drop out on publish.
+      setTemplateDefaults(structuredClone(d));
       applyWizardSeed(d, wiz!); // sets eventStart from the wizard too
       fillBlankDateSection(d, wiz!); // blank canvas only — populate the empty date section
       if (wiz!.accent) d.accent = wiz!.accent;

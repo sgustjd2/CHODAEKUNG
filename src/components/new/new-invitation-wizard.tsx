@@ -10,6 +10,7 @@ import { Logo } from "@/components/ui/logo";
 import { AddressSearch } from "@/components/ui/address-search";
 import type { ThemeId } from "@/lib/invitation/types";
 import { uploadPhoto } from "@/lib/db/upload";
+import { MOODS } from "@/lib/custom-event";
 
 type EventDef = { id: string; icon: string; name: string; hint: string };
 type EventGroup = { key: string; label: string; sub: string; icon: string; items: EventDef[] };
@@ -128,19 +129,12 @@ const CUSTOM_ICONS = [
   "ic-book", "ic-glass", "ic-food", "ic-camera", "ic-briefcase", "ic-target",
 ];
 
-const CUSTOM_MOODS: { id: string; label: string; swatch: string }[] = [
-  { id: "warm", label: "따뜻하게", swatch: "var(--wax-soft)" },
-  { id: "playful", label: "재미있게", swatch: "var(--peach-soft)" },
-  { id: "nature", label: "자연스럽게", swatch: "var(--sage-light)" },
-  { id: "fresh", label: "산뜻하게", swatch: "var(--sky-soft)" },
-  { id: "elegant", label: "우아하게", swatch: "var(--lilac-soft)" },
-  { id: "celebratory", label: "축하하게", swatch: "var(--gold-light)" },
-];
-
 // Custom-event mood → the theme + accent the blank editor starts with, so the mood choice
 // actually shapes the invitation instead of being discarded.
-const MOOD_THEME: Record<string, { theme: string; accent: string }> = {
+const MOOD_THEME: Record<string, { theme: string; accent?: string }> = {
   warm: { theme: "romantic", accent: "#E38B8B" },
+  minimal: { theme: "minimal", accent: "#A0A8B8" },
+  bold: { theme: "battle" },
   playful: { theme: "cute", accent: "#F5D896" },
   nature: { theme: "timeline", accent: "#B5CAB2" },
   fresh: { theme: "minimal", accent: "#A0A8B8" },
@@ -186,6 +180,8 @@ export function NewInvitationWizard() {
   const [customName, setCustomName] = useState("");
   const [customIcon, setCustomIcon] = useState("ic-sparkle");
   const [customMoods, setCustomMoods] = useState<string[]>([]);
+  // "필요한 섹션" from the /templates modal; undefined = keep the theme's own section set.
+  const [wanted, setWanted] = useState<string[]>();
   const [template, setTemplate] = useState("rec");
 
   const [title, setTitle] = useState("");
@@ -209,13 +205,15 @@ export function NewInvitationWizard() {
   const panelRef = useRef<HTMLDivElement>(null);
   const customOpen = event === "custom";
 
-  // Prefill from ?event= (read directly on mount; robust across nav types)
+  // Prefill from the custom-event modal's query (read directly on mount; robust across nav types)
   useEffect(() => {
-    const ev = new URLSearchParams(window.location.search).get("event");
-    if (ev) {
-      setCustomName(ev);
-      setEvent("custom");
-    }
+    const params = new URLSearchParams(window.location.search);
+    const ev = params.get("event");
+    if (!ev) return;
+    setCustomName(ev);
+    setEvent("custom");
+    setCustomMoods((params.get("mood") ?? "").split(",").filter((id) => id in MOOD_THEME));
+    setWanted(params.get("sections")?.split(",").filter(Boolean));
   }, []);
 
   // Scroll to custom panel when it opens
@@ -264,7 +262,7 @@ export function NewInvitationWizard() {
     try {
       sessionStorage.setItem(
         "chodaekung:wizard",
-        JSON.stringify({ title, subtitle, date, time, location, cover, eventName, theme: blank ? blankTheme : undefined, accent: moodStyle?.accent, eventStart }),
+        JSON.stringify({ title, subtitle, date, time, location, cover, sections: event === "custom" ? wanted : undefined, eventName, theme: blank ? blankTheme : undefined, accent: moodStyle?.accent, eventStart }),
       );
     } catch {
       /* ignore */
@@ -460,7 +458,7 @@ export function NewInvitationWizard() {
                   이벤트 성격 <span style={{ color: "var(--muted)", fontWeight: 500 }}>(선택)</span>
                 </label>
                 <div className="cep-mood-row">
-                  {CUSTOM_MOODS.map((m) => (
+                  {MOODS.map((m) => (
                     <button
                       key={m.id}
                       type="button"

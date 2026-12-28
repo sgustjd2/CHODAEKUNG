@@ -96,4 +96,28 @@ test.describe("templates (/templates)", () => {
     await expect(heart).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/\/templates$/);
   });
+
+  test("the custom-event modal's mood and sections reach the editor", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page, ".ceb-btn");
+    await page.locator(".ceb-btn").click();
+    await page.locator("#ceName").fill("캠핑장 봄맞이");
+    await page.getByRole("button", { name: "강렬하게" }).click(); // → battle theme
+    await page.getByRole("checkbox", { name: "메뉴·준비물" }).check();
+    await page.getByRole("checkbox", { name: "장소·지도" }).uncheck();
+    await page.getByRole("button", { name: /이 이벤트로 시작/ }).click();
+
+    await expect(page.locator(".cep-mood.active")).toHaveText("강렬하게");
+    for (const n of [2, 3, 4]) {
+      await page.getByRole("button", { name: /다음/ }).click();
+      await expect(page.locator(".progress-text")).toContainText(`Step ${n} `);
+    }
+    await page.getByRole("button", { name: /에디터로 이동/ }).click();
+
+    const sections = page.locator(".ed-mobile [data-sec-id]");
+    await expect(page.locator('.ed-mobile [data-sec-id^="menu-"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.ed-mobile [data-sec-id^="versus-"]')).toHaveCount(1); // the battle theme's own flow
+    await expect(sections.filter({ has: page.locator('[data-edit^="cards."]') }).locator(".iv-example").first()).toBeVisible(); // borrowed example = hint
+    await expect(page.locator('.ed-mobile [data-sec-id^="location-"]')).toHaveCount(0);
+  });
 });
