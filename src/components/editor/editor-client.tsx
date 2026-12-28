@@ -14,7 +14,7 @@ import { MobileEditor, type EditorApi } from "@/components/editor/mobile-editor"
 import { ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
 import { TextStyleControls } from "@/components/editor/text-style-controls";
 import { mergeTextStyle } from "@/lib/invitation/text-style";
-import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
+import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation } from "@/lib/invitation/samples";
@@ -1159,6 +1159,25 @@ export function EditorClient() {
                   </p>
                 </div>
               </>
+            )}
+            {tab === "anim" && (
+              <div className="insp-group">
+                <h5>오프닝</h5>
+                <div className="radio-group">
+                  {OPENINGS.map((o) => (
+                    <button
+                      key={o.id}
+                      className={`radio-btn${(draft.opening ?? "none") === o.id ? " active" : ""}`}
+                      onClick={() => setDraft((d) => ({ ...d, opening: o.id === "none" ? undefined : o.id }))}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+                <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
+                  초대장을 열면 봉투가 열리며 시작해요. 화면을 누르면 바로 넘어가요.
+                </p>
+              </div>
             )}
             {tab === "anim" && (
               <div className="insp-group">

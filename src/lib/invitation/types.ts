@@ -373,6 +373,8 @@ export type Invitation = {
   bgColor?: string;
   /** Reveal animation played as each section scrolls into view (public page only). */
   reveal?: RevealAnim;
+  /** Opening shown over the invitation when it is first opened. Off unless the creator turns it on. */
+  opening?: "envelope";
   /** Shared-frame layout (width + backdrop); does not touch per-theme section styling. */
   layout?: LayoutConfig;
   /** Canonical event start for "add to calendar" — ISO `YYYY-MM-DD` (all-day) or `YYYY-MM-DDTHH:mm`.

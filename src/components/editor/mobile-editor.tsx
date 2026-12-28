@@ -7,7 +7,7 @@ import { InvitationViewer } from "@/components/viewer/invitation-viewer";
 import { ContentEditors, PhotoUpload } from "./content-editors";
 import { TextStyleControls } from "./text-style-controls";
 import { TypeMenu } from "./type-menu";
-import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
+import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { syncEventDate } from "@/lib/invitation/event-date";
 import type { Invitation, Section, SectionType, TextStyle } from "@/lib/invitation/types";
@@ -572,6 +572,22 @@ function AnimPanel({ api }: { api: EditorApi }) {
             </button>
           ))}
         </div>
+      </div>
+      <div className="m-group">
+        <h6>오프닝</h6>
+        <div className="m-radios">
+          {OPENINGS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className={`m-radio${(draft.opening ?? "none") === o.id ? " active" : ""}`}
+              onClick={() => setDraft((d) => ({ ...d, opening: o.id === "none" ? undefined : o.id }))}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <p className="m-note" style={{ marginTop: 8 }}>초대장을 열면 봉투가 열리며 시작해요. 화면을 누르면 바로 넘어가요.</p>
       </div>
       <div className="m-group">
         <h6>등장 애니메이션</h6>

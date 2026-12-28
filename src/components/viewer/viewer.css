@@ -65,22 +65,44 @@
   .iv-intro :nth-child(3) { --iv-d: 0.3s; }
   .iv-intro :nth-child(4) { --iv-d: 0.4s; }
   .iv-intro :nth-child(n + 5) { --iv-d: 0.5s; }
-  .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) { animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .iv:has(> .iv-open) { --iv-after: 1.9s; }
+  .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) { animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--iv-after, 0s) backwards; }
   .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) > *:not(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body, .g-bg, .gcover-photo),
   .iv-intro :is(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body) > *,
-  .t-developer .iv-intro > * { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--iv-d, 0.1s) backwards; }
-  .iv-intro :is(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body) > * { animation-delay: calc(var(--iv-d, 0.1s) + 0.2s); }
+  .t-developer .iv-intro > * { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--iv-after, 0s) + var(--iv-d, 0.1s)) backwards; }
+  .iv-intro :is(.iv-cover-bot, .ivb-cover-bot, .e-cover-bot, .g-cover-bot, .gcover-body) > * { animation-delay: calc(var(--iv-after, 0s) + var(--iv-d, 0.1s) + 0.2s); }
   /* the mascot keeps bouncing after it arrives */
-  .iv.t-cute .iv-intro .c-cover > .c-momo { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards, c-bounce 2.5s ease-in-out 1s infinite; }
+  .iv.t-cute .iv-intro .c-cover > .c-momo { animation: iv-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--iv-after, 0s) backwards, c-bounce 2.5s ease-in-out calc(var(--iv-after, 0s) + 1s) infinite; }
   /* parallax: the cover trails the page a little as it scrolls away */
   @supports (animation-timeline: scroll()) {
     .iv-intro :is(.iv-cover, .ivm-cover, .c-cover, .e-cover, .ivb-cover, .tl-cover, .g-cover, .gcover) {
-      animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards, iv-drift 1ms linear both;
+      animation: iv-settle 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--iv-after, 0s) backwards, iv-drift 1ms linear both;
       animation-timeline: auto, scroll(root);
       animation-range: normal, 0px 100vh;
     }
   }
 }
+
+/* Envelope opening (invitation.opening): covers the screen, opens, then hides itself. Hidden entirely
+   for people who ask for reduced motion. */
+.iv-open { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .iv-open { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 0; padding: 24px; cursor: pointer; background: #FBF7F1; color: #2A2A3E; font-family: var(--font-ko); text-align: center; word-break: keep-all; animation: iv-open-out 0.45s ease 2s forwards; }
+  .iv:is(.t-developer, .t-battle, .t-gaming) > .iv-open { background: #14101E; color: #FBF7F1; }
+  .iv-open svg { width: 200px; margin-bottom: 8px; animation: iv-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .iv-open .seal { transform-origin: 100px 133px; animation: iv-open-seal 0.25s ease-in 0.6s forwards; }
+  .iv-open .flap { transform-origin: 100px 90px; animation: iv-open-flap 0.2s ease-in 0.85s forwards; }
+  .iv-open .flap-back { transform-origin: 100px 90px; animation: iv-open-flap-back 0.25s ease-out 1.05s backwards; }
+  .iv-open .letter { animation: iv-open-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards; }
+  .iv-open-msg { font-size: 13px; font-weight: 600; opacity: 0.75; animation: iv-rise 0.6s ease 0.15s backwards; }
+  .iv-open-title { font-size: 20px; font-weight: 800; max-width: 20em; animation: iv-rise 0.6s ease 0.25s backwards; }
+  .iv-open-hint { font-size: 12px; margin-top: 18px; opacity: 0.6; }
+}
+@keyframes iv-open-seal { to { transform: scale(0); } }
+@keyframes iv-open-flap { to { transform: scaleY(0); } }
+@keyframes iv-open-flap-back { from { transform: scaleY(0); } }
+@keyframes iv-open-letter { to { transform: translateY(-62px); } }
+@keyframes iv-open-out { to { opacity: 0; visibility: hidden; } }
 
 /* Inline WYSIWYG editing affordance — the .iv-editable class is only rendered in the editor preview
    (public viewer renders plain text), so this never affects the published page. */

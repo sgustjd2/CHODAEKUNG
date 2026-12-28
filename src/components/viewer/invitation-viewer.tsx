@@ -11,6 +11,7 @@ import { ShareBar } from "./share-bar";
 import { ViewPing } from "./view-ping";
 import { Reveal } from "./reveal";
 import { EditContext, TextStyleContext } from "./editable";
+import { EnvelopeOpening } from "./envelope-opening";
 import { FontLink } from "./font-link";
 import { LightboxRoot } from "./lightbox";
 import { fontById } from "@/lib/invitation/fonts";
@@ -141,6 +142,7 @@ export function InvitationViewer({
           <style>{`.iv-reveal{opacity:1!important;transform:none!important;filter:none!important}`}</style>
         </noscript>
       )}
+      {!contained && invitation.opening === "envelope" && <EnvelopeOpening title={invitationMeta(invitation).title} />}
       <Doc className="iv-doc">
         {invitation.sections.map((s, i) => {
           // Cover with a non-theme layout uses the shared GenericCover; everything else the theme renderer.

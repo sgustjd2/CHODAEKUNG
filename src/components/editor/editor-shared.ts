@@ -140,6 +140,11 @@ export const COVER_LAYOUTS: { id: CoverLayout; label: string }[] = [
   { id: "text", label: "미니멀" },
 ];
 
+export const OPENINGS: { id: "none" | "envelope"; label: string }[] = [
+  { id: "none", label: "없음" },
+  { id: "envelope", label: "봉투 열기" },
+];
+
 export const REVEALS: { id: RevealAnim; label: string }[] = [
   { id: "none", label: "없음" },
   { id: "fade", label: "Fade" },

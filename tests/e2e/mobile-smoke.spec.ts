@@ -182,3 +182,27 @@ test("the gaming cover keeps its photo behind the title", async ({ page }) => {
   expect(Math.round(photo.height)).toBe(Math.round(cover.height));
   expect(title.y + title.height).toBeLessThanOrEqual(cover.y + cover.height);
 });
+
+test("the envelope opening is opt-in, clears itself, and a tap skips it", async ({ page }) => {
+  await page.goto("/editor?template=jisoo-minjun");
+  const editor = page.locator(".ed-mobile");
+  await editor.locator(".iv-example").first().waitFor({ state: "attached" });
+  await editor.locator(".m-tab", { hasText: "효과" }).click();
+  await editor.getByRole("button", { name: "봉투 열기" }).click();
+  await expect(page.locator(".iv-open")).toHaveCount(0); // never over the editing preview
+  await page.waitForFunction(() => localStorage.getItem("chodaekung:editor:v1:new")?.includes('"opening":"envelope"'));
+
+  await page.goto("/preview?slug=new");
+  await expect(page.locator(".iv-open")).toBeVisible();
+  await expect(page.locator(".iv-open")).toBeHidden({ timeout: 10_000 }); // on its own
+
+  await page.reload();
+  await waitForHydration(page, ".iv-open");
+  await page.addStyleTag({ content: ".iv-open { animation-play-state: paused !important; }" });
+  await page.getByRole("button", { name: "오프닝 건너뛰기" }).click();
+  await expect(page.locator(".iv-open")).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator(".iv-open")).toBeHidden();
+});
