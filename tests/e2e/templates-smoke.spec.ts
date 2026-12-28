@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForHydration } from "./hydration";
 
 /**
  * Templates gallery (/templates) — public browse page. Renders the 8-category gallery with cards
@@ -38,5 +39,53 @@ test.describe("templates (/templates)", () => {
     await page.locator(".tpl").first().click();
     await expect(page).toHaveURL(/\/editor(\?|$)/);
     await expect(page.locator(".ed-mobile")).toBeVisible(); // editor shell on the iPhone profile
+  });
+
+  test("search filters cards, and every example in the placeholder finds something", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page, ".search input");
+    const cards = page.locator(".tpl");
+    const all = await cards.count();
+    const input = page.locator(".search input");
+    const examples = (await input.getAttribute("placeholder"))!.split("예: ")[1].split(", ");
+    for (const q of [...examples, "청첩장"]) {
+      await input.fill(q);
+      expect(await cards.count(), q).toBeGreaterThan(0);
+      expect(await cards.count(), q).toBeLessThan(all);
+    }
+    const banner = page.getByText("여기에 없는 이벤트도");
+    await expect(banner).toBeHidden(); // results first
+    await expect(page.locator(".cat-nav a")).toHaveCount(8); // chips stay, so the box doesn't jump
+    await expect(page.locator(".cat-nav a[aria-disabled]")).not.toHaveCount(0);
+    await input.fill("zzzz");
+    await expect(cards).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText("맞는 템플릿이 없어요");
+    await expect(banner).toBeVisible(); // "make your own" is the way out of an empty result
+    await input.fill("");
+    await expect(cards).toHaveCount(all);
+    await expect(page.locator(".search")).toHaveCSS("outline-style", "solid"); // focused box shows a ring
+  });
+
+  test("sort reorders cards within a category", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page, ".sort select");
+    const names = page.locator("#cat-wedding .tpl .name");
+    const curated = await names.allTextContents();
+    await page.locator(".sort select").selectOption("이름순");
+    await expect(names).toHaveText([...curated].sort((a, b) => a.localeCompare(b, "ko")));
+    await page.locator(".sort select").selectOption("최신순");
+    await expect(page.locator("#cat-wedding .tpl .badge").first()).toHaveText("신규");
+    await page.locator(".sort select").selectOption("인기순");
+    await expect(names).toHaveText(curated);
+  });
+
+  test("Enter on a card's heart toggles it instead of opening the editor", async ({ page }) => {
+    await page.goto("/templates", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page, ".tpl .fav");
+    const heart = page.locator(".tpl .fav").nth(1);
+    await expect(heart).toHaveAttribute("aria-pressed", "false");
+    await heart.press("Enter");
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/\/templates$/);
   });
 });

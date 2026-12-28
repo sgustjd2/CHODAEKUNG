@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 
-export type CategoryNavItem = { id: string; label: string; iconName: string };
+export type CategoryNavItem = { id: string; label: string; iconName: string; empty?: boolean };
 
 export function CategoryNav({ items }: { items: CategoryNavItem[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
@@ -37,7 +37,8 @@ export function CategoryNav({ items }: { items: CategoryNavItem[] }) {
         <a
           key={it.id}
           href={`#${it.id}`}
-          className={active === it.id ? "active" : undefined}
+          className={active === it.id && !it.empty ? "active" : undefined}
+          aria-disabled={it.empty || undefined}
           onClick={(e) => scrollTo(e, it.id)}
         >
           <span className="ic-wrap">

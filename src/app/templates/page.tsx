@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
-import { Icon } from "@/components/ui/icon";
-import { CategoryNav } from "@/components/templates/category-nav";
 import { CustomEvent } from "@/components/templates/custom-event";
-import { TemplateCard, type Template } from "@/components/templates/template-card";
+import { TemplateGallery, type Category } from "@/components/templates/template-gallery";
 import { AccountMenu } from "@/components/landing/account-menu";
 import { hasSession } from "@/lib/db/supabase-server";
 import { getAdminUser } from "@/lib/db/admin";
@@ -17,17 +14,6 @@ export const metadata: Metadata = {
   description: "결혼식부터 롤 파티까지 — 8개 카테고리 80여 종 초대장 템플릿을 둘러보세요.",
 };
 
-type Category = {
-  id: string;
-  navLabel: string;
-  iconName: string;
-  iconClass: string;
-  eb: string;
-  title: ReactNode;
-  desc: string;
-  templates: Template[];
-};
-
 const categories: Category[] = [
   {
     id: "cat-wedding",
@@ -36,6 +22,7 @@ const categories: Category[] = [
     iconClass: "c-wedding",
     eb: "카테고리 01",
     title: <>결혼 · <em>기념일</em></>,
+    keywords: "청첩장 결혼식 웨딩",
     desc: "두 사람의 시작, 그리고 매년 돌아오는 소중한 순간. 로맨틱, 미니멀, 파인 아트까지 다양한 감성.",
     templates: [
       { img: "romantic_wedding", badge: { text: "무료", kind: "free" }, catTag: "로맨틱 웨딩", name: <>들꽃 <em>웨딩</em></>, meta: ["세리프체", "로즈 · 아이보리"], fav: true },
@@ -121,7 +108,7 @@ const categories: Category[] = [
     templates: [
       { img: "tmpl_running", badge: { text: "신규", kind: "new" }, catTag: "러닝 크루", name: <>모닝 <em>런</em></>, meta: ["페이스 · 거리", "코스 지도"] },
       { img: "tmpl_hiking", badge: { text: "무료", kind: "free" }, catTag: "등산 모임", name: <>함께 <em>등산</em></>, meta: ["난이도", "준비물"] },
-      { img: "tmpl_camping", badge: { text: "프로", kind: "pro" }, catTag: "캠핑 · 차박", name: <>별 <em>아래</em></>, meta: ["사이트 정보", "담당표"] },
+      { img: "tmpl_camping", keywords: "캠핑장", badge: { text: "프로", kind: "pro" }, catTag: "캠핑 · 차박", name: <>별 <em>아래</em></>, meta: ["사이트 정보", "담당표"] },
       { img: "tmpl_picnic", badge: { text: "인기", kind: "new" }, catTag: "피크닉", name: <>화창한 <em>피크닉</em></>, meta: ["가져올 것", "공원 위치"] },
       { img: "tmpl_travel", badge: { text: "MT · 여행", kind: "pro" }, catTag: "MT · 여행", name: <>함께 <em>여행</em></>, meta: ["일별 일정", "비용 정산"], fav: true },
     ],
@@ -158,8 +145,6 @@ const categories: Category[] = [
     ],
   },
 ];
-
-const navItems = categories.map((c) => ({ id: c.id, label: c.navLabel, iconName: c.iconName }));
 
 export default async function TemplateGalleryPage() {
   const authed = await hasSession();
@@ -204,53 +189,10 @@ export default async function TemplateGalleryPage() {
         </p>
       </div>
 
-      {/* CATEGORY QUICK NAV (client: scroll-spy + smooth scroll) */}
-      <CategoryNav items={navItems} />
-
-      {/* SEARCH */}
-      <div className="search-wrap">
-        <div className="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-4-4" />
-          </svg>
-          <input type="text" placeholder="템플릿 검색 · 예: 미니멀 웨딩, 조기축구, 캠핑장" />
-        </div>
-        <div className="sort">
-          정렬
-          <select defaultValue="인기순" aria-label="템플릿 정렬 기준">
-            <option>인기순</option>
-            <option>최신순</option>
-            <option>이름순</option>
-          </select>
-        </div>
-      </div>
-
-      {/* CUSTOM EVENT (client: banner + modal) */}
-      <CustomEvent />
-
-      {/* CATEGORY SECTIONS */}
-      {categories.map((c) => (
-        <section className="cat-section" id={c.id} key={c.id}>
-          <div className="cat-header">
-            <div className="cat-header-left">
-              <div className={`cat-icon ${c.iconClass}`}>
-                <Icon name={c.iconName} />
-              </div>
-              <div>
-                <div className="cat-eb">{c.eb}</div>
-                <h2 className="cat-title">{c.title}</h2>
-                <p className="cat-desc">{c.desc}</p>
-              </div>
-            </div>
-          </div>
-          <div className="grid">
-            {c.templates.map((t, i) => (
-              <TemplateCard key={`${c.id}-${i}`} {...t} />
-            ))}
-          </div>
-        </section>
-      ))}
+      <TemplateGallery categories={categories}>
+        {/* CUSTOM EVENT (client: banner + modal) */}
+        <CustomEvent />
+      </TemplateGallery>
 
       {/* BOTTOM CTA */}
       <div className="bottom-cta">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { useRouter } from "next/navigation";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
@@ -12,6 +12,8 @@ export type Template = {
   name: ReactNode;
   meta: string[];
   fav?: boolean;
+  /** Extra search words that the visible copy doesn't contain. */
+  keywords?: string;
 };
 
 // Each template thumbnail maps to the built theme sample it starts from (by cover image → theme).
@@ -31,9 +33,8 @@ const SAMPLE_BY_IMG: Record<string, string> = {
   editorial_party: "after-hours", tmpl_yearend: "after-hours", tmpl_yearend_v2: "after-hours", tmpl_bridalshower: "after-hours", tmpl_seminar: "after-hours",
 };
 
-export function TemplateCard({ img, imgFilter, badge, catTag, name, meta, fav = false }: Template) {
+export function TemplateCard({ img, imgFilter, badge, catTag, name, meta, fav = false, onToggleFav }: Template & { onToggleFav: () => void }) {
   const router = useRouter();
-  const [active, setActive] = useState(fav);
   const imgStyle: CSSProperties | undefined = imgFilter ? { filter: imgFilter } : undefined;
   const tpl = SAMPLE_BY_IMG[img];
   const href = tpl ? `/editor?template=${tpl}` : "/new";
@@ -54,18 +55,19 @@ export function TemplateCard({ img, imgFilter, badge, catTag, name, meta, fav = 
         )}
         <button
           type="button"
-          className={["fav", active ? "active" : ""].filter(Boolean).join(" ")}
-          aria-pressed={active}
-          aria-label={active ? "즐겨찾기 해제" : "즐겨찾기"}
-          onClick={(e) => { e.stopPropagation(); setActive((v) => !v); }}
+          className={["fav", fav ? "active" : ""].filter(Boolean).join(" ")}
+          aria-pressed={fav}
+          aria-label={fav ? "즐겨찾기 해제" : "즐겨찾기"}
+          onClick={(e) => { e.stopPropagation(); onToggleFav(); }}
+          onKeyDown={(e) => e.stopPropagation()}
         >
           <svg
             viewBox="0 0 24 24"
-            fill={active ? "currentColor" : "none"}
-            stroke={active ? "none" : "currentColor"}
+            fill={fav ? "currentColor" : "none"}
+            stroke={fav ? "none" : "currentColor"}
             strokeWidth={2}
           >
-            <use href={`/assets/moi-symbols.svg#${active ? "ic-heart-fill" : "ic-heart"}`} />
+            <use href={`/assets/moi-symbols.svg#${fav ? "ic-heart-fill" : "ic-heart"}`} />
           </svg>
         </button>
       </div>

@@ -40,3 +40,9 @@
   outline: 2px solid var(--wax, #e38b8b);
   outline-offset: 2px;
 }
+/* The search boxes (templates, dashboard, RSVP) draw their own border and strip the input's ring,
+   so ring the box instead. */
+:where(.search, .search-mini):focus-within {
+  outline: 2px solid var(--wax, #e38b8b);
+  outline-offset: 2px;
+}

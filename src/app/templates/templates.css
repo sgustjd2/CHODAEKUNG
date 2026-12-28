@@ -79,6 +79,7 @@
   .cat-nav a .ic { width: 16px; height: 16px; }
 
   /* Search */
+  .cat-nav a[aria-disabled] { opacity: 0.4; pointer-events: none; }
   .search-wrap {
     max-width: 1360px; margin: 0 auto;
     padding: 20px 32px 0;
@@ -332,6 +333,11 @@
   }
 
   /* Category section */
+  .tpl-empty:not(:empty) {
+    max-width: 1360px; margin: 0 auto;
+    padding: 48px 20px 8px;
+    text-align: center; color: var(--ink-3); font-size: 15px;
+  }
   .cat-section {
     max-width: 1360px; margin: 0 auto;
     padding: 64px 32px 32px;
