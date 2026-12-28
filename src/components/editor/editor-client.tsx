@@ -59,6 +59,8 @@ function readWizardSeed(): WizardSeed | null {
 // Cover badge icons that mean "place" vs "time" — used to steer the wizard venue/date into the
 // right chip (timeline/meetup covers carry the venue + date as badges, not a dateLabel).
 const PLACE_BADGE_ICONS = ["ic-pin", "ic-mountain", "ic-map", "ic-location"];
+const copyIdFor = (id: string) => `${id}-copy-${Date.now().toString(36)}`;
+
 // Details `info` row keys that mean "venue" (case-insensitive), so a wizard venue lands there too.
 const VENUE_INFO_KEYS = ["where", "location", "place", "venue", "장소", "위치"];
 function applyWizardSeed(inv: Invitation, w: WizardSeed) {
@@ -279,7 +281,7 @@ export function EditorClient() {
   // Snapshot of the invitation as first loaded, so "되돌리기" reverts to *this* invitation's starting
   // point — not getInvitation(slug)/blankInvitation(), which fall back to the romantic sample for any
   // non-bundled slug and turned a 맞짱 (or any real invitation) into the wedding template.
-  const initialRef = useRef<{ draft: Invitation; title: string; hidden: string[] } | null>(null);
+  const initialRef = useRef<{ draft: Invitation; title: string; hidden: string[]; defaults: Invitation | null } | null>(null);
   const [slug, setSlug] = useState(romanticSample.slug);
   const [editToken, setEditToken] = useState<string | undefined>(undefined);
   const [hydrated, setHydrated] = useState(false);
@@ -305,7 +307,8 @@ export function EditorClient() {
       base.slug = "new";
       // Baseline = the template's own example content (before the wizard fills anything), so a field
       // the user/wizard hasn't changed still reads as a gray hint; wizard-filled fields are "real".
-      setTemplateDefaults(structuredClone(base));
+      const defaults = structuredClone(base);
+      setTemplateDefaults(defaults);
       if (wiz) {
         applyWizardSeed(base, wiz);
         if (wiz.accent) base.accent = wiz.accent;
@@ -315,7 +318,7 @@ export function EditorClient() {
       setSelectedId(base.sections[0]?.id ?? "");
       setTitle(initTitle);
       setSlug("new");
-      initialRef.current = { draft: structuredClone(base), title: initTitle, hidden: [] };
+      initialRef.current = { draft: structuredClone(base), title: initTitle, hidden: [], defaults };
       try {
         const t = localStorage.getItem(tokenKeyFor("new"));
         if (t) localStorage.removeItem(tokenKeyFor("new")); // a fresh template start owns no prior token
@@ -333,9 +336,10 @@ export function EditorClient() {
     let d = slugParam ? getInvitation(slugParam) : blankInvitation(wiz?.theme, wiz?.sections);
     // Wizard "처음부터" (blank) start: seed the typed title fresh; don't restore a prior "new" draft.
     const freshFromWizard = !slugParam && !!wiz;
+    let defaults: Invitation | null = null;
     if (freshFromWizard) {
       // Same as a ?template= start: untouched examples read as gray hints and drop out on publish.
-      setTemplateDefaults(structuredClone(d));
+      defaults = structuredClone(d);
       applyWizardSeed(d, wiz!); // sets eventStart from the wizard too
       fillBlankDateSection(d, wiz!); // blank canvas only — populate the empty date section
       if (wiz!.accent) d.accent = wiz!.accent;
@@ -353,7 +357,7 @@ export function EditorClient() {
           if (Array.isArray(saved.hidden)) { setHidden(new Set(saved.hidden)); loadedHidden = saved.hidden; }
           // Restore the template baseline so untouched example fields stay gray hints (and drop on
           // publish) after a refresh — without it the hints hardened into permanent solid content.
-          if (saved.templateDefaults) setTemplateDefaults(saved.templateDefaults);
+          if (saved.templateDefaults) defaults = saved.templateDefaults;
           // Migrate a legacy top-level saved accent into the draft (new saves keep it in draft.accent).
           if (saved.accent != null && d.accent == null) d.accent = saved.accent;
         }
@@ -385,7 +389,8 @@ export function EditorClient() {
     setSelectedId(d.sections[0]?.id ?? "");
     setTitle(initTitle);
     setSlug(s);
-    initialRef.current = { draft: structuredClone(d), title: initTitle, hidden: loadedHidden };
+    setTemplateDefaults(defaults);
+    initialRef.current = { draft: structuredClone(d), title: initTitle, hidden: loadedHidden, defaults };
     setHydrated(true);
     })();
   }, []);
@@ -537,16 +542,25 @@ export function EditorClient() {
     setDraft((d) => ({ ...d, sections: d.sections.filter((s) => s.id !== id) }));
     if (selectedId === id) setSelectedId(draft.sections.find((s) => s.id !== id)?.id ?? "");
   };
-  const duplicate = (id: string) =>
+  // A section that arrives pre-filled (added, retyped, duplicated) joins the example baseline, so it reads
+  // as gray hints and is dropped / reported at publish like the template's own.
+  const joinExamples = (sec: Section) =>
+    setTemplateDefaults((t) => ({ ...(t ?? draft), sections: [...(t?.sections.filter((s) => s.id !== sec.id) ?? []), structuredClone(sec)] }));
+  const duplicate = (id: string) => {
+    const copyId = copyIdFor(id);
     setDraft((d) => {
       const i = d.sections.findIndex((s) => s.id === id);
       if (i < 0) return d;
       const clone = structuredClone(d.sections[i]);
-      clone.id = `${clone.id}-copy-${Date.now().toString(36)}`;
+      clone.id = copyId;
       const s = [...d.sections];
       s.splice(i + 1, 0, clone);
       return { ...d, sections: s };
     });
+    // a copy of an example is still an example
+    const def = templateDefaults?.sections.find((s) => s.id === id);
+    if (def) joinExamples({ ...def, id: copyId });
+  };
   // Insert a new section right after the selected one (so it lands where the user is working), never
   // after the ending — the closing stays last; falls back to just-before-ending, else the end. Selects
   // the new section so the user sees where it went.
@@ -561,13 +575,17 @@ export function EditorClient() {
       sections.splice(at, 0, sec);
       return { ...d, sections };
     });
+    joinExamples(sec);
     setSelectedId(sec.id);
   };
 
   // Change an existing section's type in place (keeps its id/position; content resets to a
   // theme-appropriate example for the new type).
-  const changeSectionType = (id: string, type: SectionType) =>
-    setDraft((d) => ({ ...d, sections: d.sections.map((s) => (s.id === id ? ({ ...exampleSection(type, d.theme), id } as Section) : s)) }));
+  const changeSectionType = (id: string, type: SectionType) => {
+    const sec = { ...exampleSection(type, draft.theme), id } as Section;
+    setDraft((d) => ({ ...d, sections: d.sections.map((s) => (s.id === id ? sec : s)) }));
+    joinExamples(sec);
+  };
 
   // Change event type after creation: re-apply the chosen event's template (theme + sections),
   // keeping the current slug. Replaces content, so confirm first.
@@ -575,6 +593,7 @@ export function EditorClient() {
     if (typeof window !== "undefined" && !window.confirm("현재 초대장 내용이 선택한 이벤트 템플릿으로 교체돼요. 계속할까요?")) return;
     const base = structuredClone(getInvitation(sampleSlug));
     base.slug = slug;
+    setTemplateDefaults(structuredClone(base));
     setDraft(base);
     setSelectedId(base.sections[0]?.id ?? "");
     setTitle(defaultTitleFor(base));
@@ -1200,6 +1219,7 @@ export function EditorClient() {
                   setSelectedId(init.draft.sections[0]?.id ?? "");
                   setTitle(init.title);
                   setHidden(new Set(init.hidden));
+                  setTemplateDefaults(init.defaults);
                 }
                 setResetArmed(false);
               }}

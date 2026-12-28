@@ -138,3 +138,17 @@ test("the publish dialog says when the template's photos are still in use", asyn
   await expect(box).toContainText("예시 사진 5장");
   await expect(box).toContainText("‘내용’ 탭에서");
 });
+
+test("a section added while editing is an example too", async ({ page }) => {
+  await page.goto("/editor?template=beongae");
+  const editor = page.locator(".ed-mobile");
+  await editor.locator(".iv-example").first().waitFor({ state: "attached" });
+  await editor.locator(".m-tab", { hasText: "섹션" }).click();
+  await editor.getByRole("button", { name: "+ 섹션 추가" }).click();
+  await editor.locator(".m-sec-pick button", { hasText: "안내" }).click();
+  // gray hint in the preview, like the template's own sections
+  await expect(editor.locator('[data-sec-id^="notice-"] .iv-example').first()).toBeAttached();
+  await editor.locator(".m-backdrop.open").click({ position: { x: 10, y: 10 } }); // close the sheet
+  await editor.locator('button[aria-label="발행"]').click();
+  await expect(page.locator(".pub-examples li", { hasText: "안내" })).toContainText("알아두면 좋아요");
+});
