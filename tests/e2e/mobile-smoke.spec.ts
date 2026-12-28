@@ -153,3 +153,14 @@ test("a section added while editing is an example too", async ({ page }) => {
   await editor.locator('button[aria-label="발행"]').click();
   await expect(page.locator(".pub-examples li", { hasText: "안내" })).toContainText("알아두면 좋아요");
 });
+
+test("changing 행사 일시 carries into the cover and date card", async ({ page }) => {
+  await page.goto("/editor?template=jisoo-minjun");
+  const editor = page.locator(".ed-mobile");
+  await editor.locator(".iv-example").first().waitFor({ state: "attached" });
+  await editor.locator(".m-tab", { hasText: "내용" }).click();
+  await editor.getByLabel("행사 일시").fill("2027-09-04T11:30");
+  await expect(editor.locator('[data-edit="dateLabel"]').first()).toHaveText("2027 · 09 · 04 · SAT");
+  await expect(editor.locator(".iv-section .iv-title").filter({ hasText: "2027. 09. 04" })).toContainText("11:30");
+  await expect(editor.locator(".iv-cal-head")).toHaveText("Sep 2027");
+});

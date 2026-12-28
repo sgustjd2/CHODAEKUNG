@@ -4,7 +4,7 @@ export const minimalSample: Invitation = {
   slug: "appa-60",
   theme: "minimal",
   shareCta: "참석 답장",
-  eventStart: "2027-06-15T12:00",
+  eventStart: "2027-06-15T18:30",
   sections: [
     {
       id: "cover",
@@ -40,7 +40,7 @@ export const minimalSample: Invitation = {
         tint: true,
         bigDate: ["06", "15"],
         dataGrid: [
-          { k: "Day", en: "MON", v: " · 월요일" },
+          { k: "Day", en: "TUE", v: " · 화요일" },
           { k: "Time", en: "18:30", v: " KST" },
           { k: "D-Day", en: "D-114" },
           { k: "Dress", v: "Semi-formal" },

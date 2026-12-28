@@ -19,3 +19,22 @@ export function flattenText(v: unknown): string {
   if (Array.isArray(v)) return (v as (string | Line)[]).map(lineToText).join("\n");
   return "";
 }
+
+/** Immutably set a value at a dot-path, cloning each container along the way (numeric segment → array
+ * index, else object key). Used by inline editing to write nested fields (badges.0.label, info.2.v,
+ * party.countLabel, items.0.title) without mutating the previous draft. */
+export function setAtPath<T extends Record<string, unknown>>(root: T, path: string, value: unknown): T {
+  const parts = path.split(".");
+  const clone = (v: unknown): Record<string, unknown> | unknown[] => (Array.isArray(v) ? [...v] : { ...(v as Record<string, unknown> | undefined) });
+  const out = clone(root) as Record<string, unknown>;
+  let cur: Record<string, unknown> | unknown[] = out;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const key: string | number = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
+    const child = clone((cur as Record<string, unknown>)[key as string]);
+    (cur as Record<string, unknown>)[key as string] = child;
+    cur = child;
+  }
+  const last = parts[parts.length - 1];
+  (cur as Record<string, unknown>)[/^\d+$/.test(last) ? Number(last) : last] = value;
+  return out as T;
+}

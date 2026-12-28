@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { syncCoverDate } from "@/components/editor/editor-shared";
+import { ownDates, syncEventDate } from "@/lib/invitation/event-date";
 import { splitExamples } from "@/lib/invitation/examples";
+import { getInvitation, sampleInvitations } from "@/lib/invitation/samples";
 import type { Invitation } from "@/lib/invitation/types";
 
 /** Untouched template examples at publish time: list items drop out, single values are reported. */
@@ -73,4 +76,47 @@ test("the event time is reported while it is still the template's", () => {
   expect(splitExamples(at("2027-05-15T12:00"), template, new Map()).eventStart).toBe("2027-05-15T12:00");
   expect(splitExamples(at("2027-09-04T11:00"), template, new Map()).eventStart).toBeUndefined();
   expect(splitExamples(at("2027-05-15T12:00"), null, new Map()).eventStart).toBeUndefined();
+});
+
+const texts = (inv: Invitation) =>
+  Object.fromEntries(inv.sections.filter((s) => s.type === "cover" || s.type === "date" || s.type === "details").map((s) => [s.type, JSON.stringify(s.content)]));
+
+test("changing 행사 일시 rewrites the date texts in each template's own style", () => {
+  const wedding = syncEventDate(structuredClone(getInvitation("jisoo-minjun")), "2027-09-04T11:30");
+  expect(texts(wedding).cover).toContain("2027 · 09 · 04 · SAT");
+  expect(texts(wedding).date).toContain('"2027. 09. 04"');
+  expect(texts(wedding).date).toContain('"11:30"');
+  // twice in a row, and across a field left empty half way through typing
+  const again = syncEventDate(syncEventDate(wedding, ""), "2027-10-10T18:00");
+  expect(texts(again).cover).toContain("2027 · 10 · 10 · SUN");
+  expect(texts(again).date).toContain("Sunday");
+
+  const birthday = syncEventDate(structuredClone(getInvitation("appa-60")), "2027-09-04T11:00");
+  expect(texts(birthday).cover).toContain("9월 4일 · 오전 11시");
+  expect(texts(birthday).date).toContain('["09","04"]');
+  expect(texts(birthday).date).toContain("토요일");
+
+  // every template with an event time: nothing in the date fields still says the old date
+  for (const inv of Object.values(sampleInvitations).filter((s) => s.eventStart)) {
+    const [y, m, d] = inv.eventStart!.slice(0, 10).split("-");
+    const after = Object.values(texts(syncCoverDate(syncEventDate(structuredClone(inv), "2029-11-21T08:07"), "2029-11-21T08:07"))).join(" ");
+    for (const old of [`${y} · ${m} · ${d}`, `${y}. ${m}. ${d}`, `${y}-${m}-${d}`, `${+m}월 ${+d}일`]) expect(after, inv.slug).not.toContain(old);
+  }
+});
+
+test("hand-written date texts are left alone", () => {
+  const inv = structuredClone(getInvitation("jisoo-minjun"));
+  const cover = inv.sections.find((s) => s.type === "cover")!;
+  if (cover.type === "cover") cover.content.dateLabel = "5월의 어느 토요일";
+  expect(texts(syncEventDate(inv, "2027-09-04T11:00")).cover).toContain("5월의 어느 토요일");
+});
+
+test("once the date is the creator's, its texts stop counting as the example", () => {
+  const template = structuredClone(getInvitation("dev-meetup")); // 2027-04-11 is a Sunday
+  const moved = syncEventDate(structuredClone(template), "2027-04-18T19:00"); // another Sunday, same time
+  const paths = new Map(moved.sections.filter((s) => s.type === "date").map((s) => [s.id, new Set(["dataGrid.0.v", "dataGrid.1.v", "bigDate.0", "bigDate.1"])]));
+  const report = splitExamples(moved, ownDates(template, moved), paths);
+  expect(report.dropped).toBe(0); // "Sunday", "19:00" and the unchanged month are still correct
+  expect(report.left.filter((x) => x.type === "date")).toEqual([]);
+  expect(ownDates(template, template)).toBe(template);
 });

@@ -9,6 +9,7 @@ import { TextStyleControls } from "./text-style-controls";
 import { TypeMenu } from "./type-menu";
 import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
+import { syncEventDate } from "@/lib/invitation/event-date";
 import type { Invitation, Section, SectionType, TextStyle } from "@/lib/invitation/types";
 
 /** Shared editor state/actions, owned by EditorClient and consumed by both layouts. */
@@ -177,7 +178,7 @@ function ContentPanel({ api }: { api: EditorApi }) {
             type="datetime-local"
             aria-label="행사 일시"
             value={api.draft.eventStart ?? ""}
-            onChange={(e) => { const iso = e.target.value || undefined; api.setDraft((d) => syncCoverDate({ ...d, eventStart: iso }, iso)); }}
+            onChange={(e) => { const iso = e.target.value || undefined; api.setDraft((d) => syncCoverDate(syncEventDate(d, iso), iso)); }}
           />
           <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
             카운트다운·“캘린더에 추가”의 기준이에요. 배틀·게이밍 테마는 커버 날짜도 이 일시를 따라가요.

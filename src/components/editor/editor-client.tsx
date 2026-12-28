@@ -20,7 +20,8 @@ import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation } from "@/lib/invitation/samples";
 import { invitationMeta } from "@/lib/invitation/meta";
 import { calendarFor } from "@/lib/invitation/month-grid";
-import { getAtPath, lineToText } from "@/lib/invitation/path";
+import { getAtPath, lineToText, setAtPath } from "@/lib/invitation/path";
+import { ownDates, syncEventDate } from "@/lib/invitation/event-date";
 import { getInvitationForEditAction } from "@/lib/invitation/actions";
 import type { Invitation, Section, SectionType, TextStyle, ThemeId } from "@/lib/invitation/types";
 
@@ -121,25 +122,6 @@ function applyWizardSeed(inv: Invitation, w: WizardSeed) {
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/** Immutably set a value at a dot-path, cloning each container along the way (numeric segment → array
- * index, else object key). Used by inline editing to write nested fields (badges.0.label, info.2.v,
- * party.countLabel, items.0.title) without mutating the previous draft. */
-function setAtPath<T extends Record<string, unknown>>(root: T, path: string, value: unknown): T {
-  const parts = path.split(".");
-  const clone = (v: unknown): Record<string, unknown> | unknown[] => (Array.isArray(v) ? [...v] : { ...(v as Record<string, unknown> | undefined) });
-  const out = clone(root) as Record<string, unknown>;
-  let cur: Record<string, unknown> | unknown[] = out;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const key: string | number = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
-    const child = clone((cur as Record<string, unknown>)[key as string]);
-    (cur as Record<string, unknown>)[key as string] = child;
-    cur = child;
-  }
-  const last = parts[parts.length - 1];
-  (cur as Record<string, unknown>)[/^\d+$/.test(last) ? Number(last) : last] = value;
-  return out as T;
-}
 
 /** Blank-start ONLY: fill the (empty) date section from the wizard date, across the fields the
  * themes actually render — title (romantic/cute), bigDate + dataGrid (minimal/developer), and the
@@ -307,6 +289,7 @@ export function EditorClient() {
       if (wiz) {
         applyWizardSeed(base, wiz);
         if (wiz.accent) base.accent = wiz.accent;
+        if (base.eventStart !== defaults.eventStart) Object.assign(base, syncEventDate(base, base.eventStart));
       }
       const initTitle = wiz?.title?.trim() || defaultTitleFor(base);
       setDraft(base);
@@ -625,6 +608,9 @@ export function EditorClient() {
     window.open(`/preview?slug=${encodeURIComponent(slug)}`, "_blank", "noopener");
   };
 
+  // what still counts as "the example" (the date texts stop once the creator sets a date)
+  const examples = ownDates(templateDefaults, draft);
+
   // The template examples still in the draft (shown as gray hints), read against the preview's data-edit
   // markers: what to publish, and what would ship unchanged.
   const checkExamples = () => {
@@ -636,7 +622,7 @@ export function EditorClient() {
       if (!paths.has(secId)) paths.set(secId, new Set());
       paths.get(secId)!.add(path);
     });
-    return splitExamples(visibleDraft, templateDefaults, paths);
+    return splitExamples(visibleDraft, examples, paths);
   };
 
   const api: EditorApi = {
@@ -681,7 +667,7 @@ export function EditorClient() {
     move,
     dragIndex,
     cover,
-    templateDefaults,
+    templateDefaults: examples,
     openPublish: () => setPubOpen(true),
     openPreview,
     applyTemplate,
@@ -813,7 +799,7 @@ export function EditorClient() {
             <div className="notch" />
             <div className="screen">
               <div className="phone-scroll" style={previewStyle}>
-                <InvitationViewer invitation={visibleDraft} contained onEdit={handleInlineEdit} onSelectSection={selectFromPreview} onSelectField={(secId, path) => setSelectedField({ secId, path })} selectedId={selectedId} templateDefaults={templateDefaults} />
+                <InvitationViewer invitation={visibleDraft} contained onEdit={handleInlineEdit} onSelectSection={selectFromPreview} onSelectField={(secId, path) => setSelectedField({ secId, path })} selectedId={selectedId} templateDefaults={examples} />
               </div>
             </div>
           </div>
@@ -867,7 +853,7 @@ export function EditorClient() {
                       type="datetime-local"
                       aria-label="행사 일시"
                       value={draft.eventStart ?? ""}
-                      onChange={(e) => { const iso = e.target.value || undefined; setDraft((d) => syncCoverDate({ ...d, eventStart: iso }, iso)); }}
+                      onChange={(e) => { const iso = e.target.value || undefined; setDraft((d) => syncCoverDate(syncEventDate(d, iso), iso)); }}
                     />
                     <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
                       카운트다운·“캘린더에 추가”의 기준이에요. 배틀·게이밍 테마는 커버 날짜도 이 일시를 따라가요.
