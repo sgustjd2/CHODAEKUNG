@@ -99,6 +99,8 @@ test("publish dialog opens on mobile and 발행하기 is reachable", async ({ pa
   await expect(overlay).toBeVisible();
 
   // scroll the modal to its footer; the publish button must sit within the viewport height.
+  // the mobile top bar has its own .m-title; its flex column must not reach the dialog heading
+  await expect(page.locator(".pub-modal .m-title")).toHaveCSS("display", "block");
   await page.locator(".pub-modal").evaluate((m) => (m.scrollTop = m.scrollHeight));
   const foot = page.getByRole("button", { name: /발행하기/ });
   await expect(foot).toBeVisible();

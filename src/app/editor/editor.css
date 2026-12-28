@@ -343,10 +343,10 @@
   .m-btn { width: 32px; height: 32px; border-radius: 8px; background: var(--paper-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer; flex-shrink: 0; }
   .m-btn svg { width: 14px; height: 14px; }
   .m-btn.primary { background: var(--ink); color: var(--paper); border-color: transparent; }
-  .m-title { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .m-title .n { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-  .m-title .s { display: flex; align-items: center; gap: 4px; font-family: var(--font-en); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #3F5A3B; font-weight: 700; }
-  .m-title .s .d { width: 5px; height: 5px; border-radius: 50%; background: var(--sage-deep); animation: pulse-dot 2s infinite; }
+  .m-top .m-title { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .m-top .m-title .n { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  .m-top .m-title .s { display: flex; align-items: center; gap: 4px; font-family: var(--font-en); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #3F5A3B; font-weight: 700; }
+  .m-top .m-title .s .d { width: 5px; height: 5px; border-radius: 50%; background: var(--sage-deep); animation: pulse-dot 2s infinite; }
 
   .m-preview { flex: 1; overflow-y: auto; background: var(--card); -webkit-overflow-scrolling: touch; }
   .m-preview::-webkit-scrollbar { display: none; }
