@@ -10,6 +10,8 @@ export type ExampleReport = {
   data: Invitation;
   /** How many such items were removed. */
   dropped: number;
+  /** The event time, while still the example's: countdowns, the calendar and "캘린더에 추가" all use it. */
+  eventStart?: string;
   /** How many photos on the page are the example's. */
   photos: number;
   /** Values that will be published still reading as the example, per section, in page order. */
@@ -44,6 +46,7 @@ const plain = (v: unknown): string => {
  */
 export function splitExamples(inv: Invitation, defaults: Invitation | null, paths: Map<string, Set<string>>): ExampleReport {
   const report: ExampleReport = { data: inv, dropped: 0, photos: 0, left: [] };
+  if (inv.eventStart && inv.eventStart === defaults?.eventStart) report.eventStart = inv.eventStart;
   const defBy = new Map(defaults?.sections.map((s) => [s.id, s.content]));
   const sections = inv.sections.map((sec) => {
     const def = defBy.get(sec.id);

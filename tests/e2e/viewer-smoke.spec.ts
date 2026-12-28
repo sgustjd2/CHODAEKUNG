@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { blankInvitation } from "@/lib/invitation/samples";
+import { blankInvitation, getInvitation } from "@/lib/invitation/samples";
 
 /**
  * Public invitation viewer (/i/<slug>) — the share-driven page guests actually see. With no backend
@@ -87,4 +87,17 @@ test("date cards count down to the event, and drop the countdown after it", asyn
   await page.goto("/i/cozy-home");
   await expect(page.locator(".share-pill")).toBeVisible();
   await expect(page.locator(".c-date-pill, .c-countdown")).toHaveCount(0);
+});
+
+test("the month card follows the event date", async ({ page }) => {
+  for (const [slug, eventStart] of [["moved", "2027-09-04T11:00"], ["undated", undefined]] as const) {
+    const draft = { ...structuredClone(getInvitation("jisoo-minjun")), slug, eventStart };
+    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`chodaekung:editor:v1:${slug}`, JSON.stringify({ draft })]);
+  }
+  await page.goto("/preview?slug=moved", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".iv-cal-head")).toHaveText("Sep 2027");
+  await expect(page.locator(".iv-cal-day.today")).toHaveText("4");
+  await page.goto("/preview?slug=undated", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".share-pill")).toBeVisible();
+  await expect(page.locator(".iv-calendar")).toHaveCount(0);
 });

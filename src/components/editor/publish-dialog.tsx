@@ -364,15 +364,21 @@ export function PublishDialog({
               {msg.text}
             </div>
           )}
-          {examples && examples.left.length > 0 && (
+          {examples && (examples.left.length > 0 || examples.eventStart) && (
             <section className="pub-examples" aria-labelledby="pub-examples-t">
               <div className="r-title" id="pub-examples-t">아직 예시 그대로인 곳이 있어요</div>
               <p className="r-desc">
                 그대로 발행하면 손님에게 그대로 보여요.
-                {examples.photos > 0 ? " 글자는 미리보기의 회색 글씨를 눌러, 사진은 ‘내용’ 탭에서 바꿀 수 있어요." : " 미리보기의 회색 글씨를 눌러 고칠 수 있어요."}
+                {examples.photos > 0 || examples.eventStart ? " 글자는 미리보기의 회색 글씨를 눌러, 사진과 행사 일시는 ‘내용’ 탭에서 바꿀 수 있어요." : " 미리보기의 회색 글씨를 눌러 고칠 수 있어요."}
                 {examples.dropped > 0 && ` 손대지 않은 목록 항목 ${examples.dropped}개는 빠져요.`}
               </p>
               <ul>
+                {examples.eventStart && (
+                  <li>
+                    <b>행사 일시</b>
+                    <span>{examples.eventStart.replace("T", " ").replaceAll("-", ".")} (템플릿 날짜)</span>
+                  </li>
+                )}
                 {examples.left.map((x) => (
                   <li key={x.secId}>
                     <b>{metaFor(x.type).label}</b>

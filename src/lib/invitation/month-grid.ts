@@ -1,4 +1,14 @@
-import type { CalendarDay } from "./types";
+import type { CalendarDay, Line } from "./types";
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** The month card for `iso` (`YYYY-MM-DD…`) with that day marked; null without a date. Read from the
+ * string, not a Date, so the server and every guest's timezone agree. */
+export function calendarFor(iso?: string): { monthLabel: Line; days: CalendarDay[] } | null {
+  const [y, m, d] = (iso ?? "").slice(0, 10).split("-").map(Number);
+  if (!y || !m || m > 12 || !d) return null;
+  return { monthLabel: [`${MONTHS[m - 1]} `, { text: String(y), em: true }], days: monthGrid(y, m - 1, d) };
+}
 
 /** Sun-first month grid: leading/trailing days dimmed, `highlight` (1-based day) marked as the
  * event day. Shared by the romantic sample and the wizard's blank-start date fill. */

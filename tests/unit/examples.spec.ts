@@ -66,3 +66,11 @@ test("example photos are reported where the page shows them", () => {
   // cute: text cover, venue photo shown. No baseline needed for gallery and venue.
   expect(found(withPhotos("cute", "romantic_wedding"), null)).toEqual([["loc", "예시 사진"], ["gal", "예시 사진 1장"]]);
 });
+
+test("the event time is reported while it is still the template's", () => {
+  const at = (eventStart?: string): Invitation => ({ slug: "new", theme: "romantic", shareCta: "x", eventStart, sections: [] });
+  const template = at("2027-05-15T12:00");
+  expect(splitExamples(at("2027-05-15T12:00"), template, new Map()).eventStart).toBe("2027-05-15T12:00");
+  expect(splitExamples(at("2027-09-04T11:00"), template, new Map()).eventStart).toBeUndefined();
+  expect(splitExamples(at("2027-05-15T12:00"), null, new Map()).eventStart).toBeUndefined();
+});

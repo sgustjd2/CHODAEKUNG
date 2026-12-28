@@ -136,6 +136,7 @@ test("the publish dialog says when the template's photos are still in use", asyn
   await page.locator('.ed-mobile button[aria-label="발행"]').click();
   const box = page.locator(".pub-examples");
   await expect(box).toContainText("예시 사진 5장");
+  await expect(box).toContainText("2027.05.15 12:00 (템플릿 날짜)");
   await expect(box).toContainText("‘내용’ 탭에서");
 });
 

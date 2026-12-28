@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { monthGrid } from "../../src/lib/invitation/month-grid";
+import { calendarFor, monthGrid } from "../../src/lib/invitation/month-grid";
 
 /**
  * The Sun-first calendar grid (romantic date section + wizard blank-start fill). Off-by-one prone:
@@ -64,4 +64,12 @@ test("Feb 2026 is a clean 4-week block (lead 0, no dim days)", () => {
 test("out-of-range highlight → no highlighted day", () => {
   expect((monthGrid(2026, 9, 0) as Day[]).some((c) => c.today)).toBe(false);
   expect((monthGrid(2026, 9, 99) as Day[]).some((c) => c.today)).toBe(false);
+});
+
+test("calendarFor follows the event date, and is empty without one", () => {
+  const c = calendarFor("2027-09-04T11:00")!;
+  expect(c.monthLabel).toEqual(["Sep ", { text: "2027", em: true }]);
+  expect(c.days.filter((d) => d.today)).toEqual([{ n: 4, today: true }]);
+  expect(calendarFor(undefined)).toBeNull();
+  expect(calendarFor("")).toBeNull();
 });

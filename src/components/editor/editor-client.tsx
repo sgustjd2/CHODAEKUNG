@@ -19,7 +19,7 @@ import { themeRegistry } from "@/components/viewer/section-registry";
 import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation } from "@/lib/invitation/samples";
 import { invitationMeta } from "@/lib/invitation/meta";
-import { monthGrid } from "@/lib/invitation/month-grid";
+import { calendarFor } from "@/lib/invitation/month-grid";
 import { getAtPath, lineToText } from "@/lib/invitation/path";
 import { getInvitationForEditAction } from "@/lib/invitation/actions";
 import type { Invitation, Section, SectionType, TextStyle, ThemeId } from "@/lib/invitation/types";
@@ -121,7 +121,6 @@ function applyWizardSeed(inv: Invitation, w: WizardSeed) {
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Immutably set a value at a dot-path, cloning each container along the way (numeric segment → array
  * index, else object key). Used by inline editing to write nested fields (badges.0.label, info.2.v,
@@ -167,11 +166,7 @@ function fillBlankDateSection(inv: Invitation, w: WizardSeed) {
     { k: "Day", en: wd.slice(0, 3).toUpperCase() },
     ...(time ? [{ k: "Time", en: time }] : []),
   ];
-  c.calendar = {
-    monthLabel: [`${MONTHS[m - 1]} `, { text: String(y), em: true }],
-    weekdays: ["S", "M", "T", "W", "T", "F", "S"],
-    days: monthGrid(y, m - 1, d),
-  };
+  c.calendar = { ...calendarFor(isoDate)!, weekdays: ["S", "M", "T", "W", "T", "F", "S"] };
 }
 
 /** A friendly default editor title (cover names/title across themes, else a neutral default). */
@@ -545,7 +540,8 @@ export function EditorClient() {
   // A section that arrives pre-filled (added, retyped, duplicated) joins the example baseline, so it reads
   // as gray hints and is dropped / reported at publish like the template's own.
   const joinExamples = (sec: Section) =>
-    setTemplateDefaults((t) => ({ ...(t ?? draft), sections: [...(t?.sections.filter((s) => s.id !== sec.id) ?? []), structuredClone(sec)] }));
+    // (a baseline started here has no example event time: the draft's is the creator's own)
+    setTemplateDefaults((t) => ({ ...(t ?? { ...draft, eventStart: undefined }), sections: [...(t?.sections.filter((s) => s.id !== sec.id) ?? []), structuredClone(sec)] }));
   const duplicate = (id: string) => {
     const copyId = copyIdFor(id);
     setDraft((d) => {
