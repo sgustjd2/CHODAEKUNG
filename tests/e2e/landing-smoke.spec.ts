@@ -37,4 +37,21 @@ test.describe("landing (/)", () => {
     await expect(page).toHaveURL(/\/templates$/);
     await expect(page.locator(".head-title")).toBeVisible();
   });
+
+  // body hides horizontal overflow, so measure the elements — the page width alone never grows.
+  test("hero fits narrow phones: eyebrow on one line, nothing cut off", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 700 });
+      const eyebrow = page.locator(".hero-eyebrow");
+      const lines = await eyebrow.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      });
+      expect(lines, `${width}px: lines of text`).toBe(1);
+      const rightEdges = await page.locator(".hero-eyebrow, .hero-title, .hero-sub, .hero-actions a").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
+      expect(Math.max(...rightEdges), `${width}px: rightmost hero element`).toBeLessThanOrEqual(width + 1); // sub-pixel rounding
+    }
+  });
 });

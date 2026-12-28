@@ -134,10 +134,6 @@ export default async function LandingPage() {
               <div className="k">템플릿</div>
               <div className="v">{TEMPLATE_COUNT}종</div>
             </div>
-            <div>
-              <div className="k">지금 만들어진</div>
-              <div className="v">124K</div>
-            </div>
           </div>
         </div>
         <div className="hero-visual">

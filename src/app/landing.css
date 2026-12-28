@@ -78,6 +78,8 @@
     color: var(--wax-onpage);
     margin-bottom: 20px;
     display: inline-flex; align-items: center; gap: 12px;
+    white-space: nowrap;
+    max-width: 100%; /* lets the side rules shrink instead of running off a narrow screen */
   }
   .hero-eyebrow::before, .hero-eyebrow::after {
     content: ''; width: 28px; height: 1px; background: var(--rose);
@@ -528,8 +530,10 @@
   }
   @media (max-width: 900px) {
     section { padding: 64px 20px; }
-    .hero { padding: 48px 20px 64px; grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding: 48px 20px 64px; grid-template-columns: minmax(0, 1fr); gap: 40px; }
     .hero-title { font-size: 56px; }
+    .hero-eyebrow { letter-spacing: 0.16em; } /* 0.28em doesn't fit one line on a phone */
+    .hero-actions { flex-wrap: wrap; } /* side by side they widen the column past 320px and get clipped */
     .hero-visual { aspect-ratio: 4/5; }
     .hero-meta { gap: 20px; flex-wrap: wrap; }
     .hero-meta div .v { font-size: 20px; }
