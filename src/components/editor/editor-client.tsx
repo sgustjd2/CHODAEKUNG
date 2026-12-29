@@ -24,6 +24,7 @@ import { getAtPath, lineToText, setAtPath } from "@/lib/invitation/path";
 import { ownDates, syncEventDate } from "@/lib/invitation/event-date";
 import { getInvitationForEditAction } from "@/lib/invitation/actions";
 import { isStaleCopy } from "@/lib/invitation/validate";
+import type { Visibility } from "@/lib/invitation/store";
 import type { Invitation, Section, SectionType, TextStyle, ThemeId } from "@/lib/invitation/types";
 
 type Tab = "content" | "style" | "layout" | "anim";
@@ -264,6 +265,7 @@ export function EditorClient() {
   const [slug, setSlug] = useState(romanticSample.slug);
   const [editToken, setEditToken] = useState<string | undefined>(undefined);
   const [base, setBase] = useState<string | undefined>(undefined);
+  const [saved, setSaved] = useState<Visibility | undefined>(undefined); // of the copy on the server
   const [hydrated, setHydrated] = useState(false);
   const dragIndex = useRef<number | null>(null);
   const didInit = useRef(false);
@@ -357,9 +359,10 @@ export function EditorClient() {
     // Editing an existing invitation: take the published copy (owner-checked) when this device has no draft
     // (another device, a duplicate). The local WIP draft takes precedence, except that if it was published
     // elsewhere since the draft was taken, ask — publishing the draft would undo that.
-    if (slugParam && (!hadLocalDraft || loadedBase)) {
+    if (slugParam) {
       const res = await getInvitationForEditAction(slugParam).catch(() => null);
       if (res?.ok) {
+        setSaved(res.visibility);
         const takePublished =
           !hadLocalDraft ||
           (isStaleCopy(loadedBase, res.updatedAt) &&
@@ -1275,7 +1278,9 @@ export function EditorClient() {
         prepare={checkExamples}
         title={title}
         editToken={editToken}
+        saved={saved}
         onPublished={(r) => {
+          setSaved(r.visibility);
           setSlug(r.slug);
           setEditToken(r.editToken);
           setBase(r.updatedAt);

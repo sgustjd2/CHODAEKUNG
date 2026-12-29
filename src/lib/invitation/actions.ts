@@ -50,7 +50,7 @@ export async function getInvitationForEditAction(slug: string) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const };
   const inv = await getOwnedInvitation(slug, user.id);
-  return inv ? { ok: true as const, data: inv.data, title: inv.title, updatedAt: inv.updatedAt } : { ok: false as const };
+  return inv ? { ok: true as const, data: inv.data, title: inv.title, visibility: inv.visibility, updatedAt: inv.updatedAt } : { ok: false as const };
 }
 
 /** Duplicate one of the signed-in user's invitations into a fresh draft copy. */

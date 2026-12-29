@@ -11,6 +11,7 @@ import { metaFor } from "@/components/editor/editor-shared";
 import type { ExampleReport } from "@/lib/invitation/examples";
 import { isClosed } from "@/lib/invitation/closing";
 import type { Invitation, Line } from "@/lib/invitation/types";
+import type { Visibility } from "@/lib/invitation/store";
 
 function lineText(lines: Line[] | undefined): string {
   if (!lines) return "";
@@ -45,6 +46,7 @@ export function PublishDialog({
   prepare,
   title,
   editToken,
+  saved,
   onPublished,
 }: {
   open: boolean;
@@ -55,13 +57,16 @@ export function PublishDialog({
   prepare?: () => ExampleReport;
   title: string;
   editToken?: string;
-  onPublished?: (r: { slug: string; editToken: string; url: string; updatedAt: string }) => void;
+  /** Who can see the copy on the server; undefined while there is none. */
+  saved?: Visibility;
+  onPublished: (r: { slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility }) => void;
 }) {
-  const [vis, setVis] = useState<"draft" | "unlisted" | "public">("unlisted");
+  // Until one is picked here, keep what it already has — republishing must not change who can see it.
+  const [picked, setVis] = useState<"draft" | "unlisted" | "public" | null>(null);
+  const vis = picked ?? (saved === "published" ? "public" : "unlisted");
   const [plat, setPlat] = useState<"og" | "kakao" | "qr">("og");
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("");
-  const [publishedSlug, setPublishedSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [examples, setExamples] = useState<ExampleReport | null>(null);
@@ -116,7 +121,9 @@ export function PublishDialog({
     };
   }, [open, onClose]);
 
-  const slug = publishedSlug ?? invitation.slug;
+  const slug = invitation.slug;
+  // The link opens only once it is published for others (a draft, or an unsaved "/i/new", doesn't).
+  const linked = !!saved && saved !== "draft";
   const img = photoUrl(coverImage(invitation)); // handles uploaded (absolute URL) covers too
   const desc = ogDesc(invitation);
   const displayHost = (origin || "https://chodaekung.com").replace(/^https?:\/\//, "");
@@ -124,12 +131,11 @@ export function PublishDialog({
   const shareUrl = `${base}/i/${slug}`;
   // Share-card image: the composed 1200×630 OG card once published; the raw cover as a
   // pre-publish approximation (the card route needs a real published slug to render).
-  const cardImg = publishedSlug ? `${base}/i/${publishedSlug}/opengraph-image` : /^https?:\/\//.test(img) ? img : `${base}${img}`;
+  const cardImg = linked ? `${base}/i/${slug}/opengraph-image` : /^https?:\/\//.test(img) ? img : `${base}${img}`;
 
-  // The share link only exists once published (publishing assigns the real slug).
-  // Guard the share actions so a draft ("/i/new") link is never shared.
+  // Guard the share actions so a link nobody can open is never shared.
   const requirePublished = () => {
-    if (publishedSlug) return true;
+    if (linked) return true;
     setMsg({ ok: false, text: "먼저 아래 ‘발행하기’를 눌러 초대장을 발행해 주세요." });
     return false;
   };
@@ -177,13 +183,11 @@ export function PublishDialog({
     setMsg(null);
     const visibility = vis === "public" ? "published" : vis === "unlisted" ? "unlisted" : "draft";
     const data = prepare ? prepare().data : invitation;
-    // Re-publish targets the already-created slug (with its token), never the draft/sample slug.
-    const res = await publishInvitationAction({ slug: publishedSlug ?? invitation.slug, title, theme: invitation.theme, data, visibility, editToken });
+    const res = await publishInvitationAction({ slug, title, theme: invitation.theme, data, visibility, editToken });
     setBusy(false);
     if (res.ok) {
-      setPublishedSlug(res.slug);
-      setMsg({ ok: true, text: "발행됐어요! 아래 링크를 공유하세요." });
-      onPublished?.({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt });
+      setMsg({ ok: true, text: visibility === "draft" ? "초안으로 저장했어요. 링크를 공유하려면 ‘링크만’이나 ‘검색 노출’로 바꿔 발행해 주세요." : "발행됐어요! 아래 링크를 공유하세요." });
+      onPublished({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt, visibility });
     } else {
       setMsg({ ok: false, text: res.error });
     }
@@ -313,16 +317,17 @@ export function PublishDialog({
             <div className="r-title">초대장 링크</div>
             <div className="url-row">
               <div className="u">
-                {publishedSlug ? (
+                {linked ? (
                   <>{displayHost}/i/<b>{slug}</b></>
                 ) : (
                   <span style={{ color: "var(--ink-3)" }}>발행하면 공유 링크가 생성돼요</span>
                 )}
               </div>
-              <button className={`btn-copy${copied ? " copied" : ""}`} onClick={copy} disabled={!publishedSlug}>
+              <button className={`btn-copy${copied ? " copied" : ""}`} onClick={copy} disabled={!linked}>
                 <Icon name="ic-copy" /> {copied ? "복사됨" : "복사"}
               </button>
             </div>
+            {linked && <p className="r-desc" style={{ marginTop: 8 }}>고친 내용은 ‘다시 발행’을 눌러야 이 링크에 반영돼요.</p>}
             <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 6 }}>Pro 플랜에서는 커스텀 도메인 사용 가능 (yourname.moi)</div>
           </div>
 
@@ -397,9 +402,9 @@ export function PublishDialog({
           )}
 
           <div className="pub-foot">
-            <Button variant="ghost" style={{ flex: 1 }} onClick={onClose}>{publishedSlug ? "닫기" : "에디터로 돌아가기"}</Button>
+            <Button variant="ghost" style={{ flex: 1 }} onClick={onClose}>{linked ? "닫기" : "에디터로 돌아가기"}</Button>
             <Button variant="wax" style={{ flex: 1.5 }} onClick={publish} disabled={busy}>
-              {busy ? "발행 중…" : publishedSlug ? "다시 발행" : "발행하기 →"}
+              {busy ? "발행 중…" : linked ? "다시 발행" : "발행하기 →"}
             </Button>
           </div>
         </div>
