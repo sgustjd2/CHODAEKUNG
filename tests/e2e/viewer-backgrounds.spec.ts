@@ -73,3 +73,13 @@ test("a YouTube section embeds the no-cookie player; a tone recolours the cover 
   await expect(page.locator(".iv-video")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
   await expect(page.locator(".iv-cover")).toHaveCSS("background-blend-mode", "luminosity");
 });
+
+test("a cover-only effect stays on the cover; the curtain opening clears itself", async ({ page }) => {
+  await open(page, "jisoo-minjun", { effect: "snow", effectScope: "cover", opening: "curtain" });
+  await expect(page.locator(".iv-curtain")).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator(".iv-fx")).toHaveCount(1);
+  const fx = (await page.locator(".iv-fx-host .iv-fx").boundingBox())!;
+  // against the wrapper, not the cover itself: the cover is scaled while its entrance animation runs
+  const host = (await page.locator(".iv-fx-host").boundingBox())!;
+  expect([Math.round(fx.width), Math.round(fx.height)]).toEqual([Math.round(host.width), Math.round(host.height)]);
+});

@@ -187,9 +187,10 @@ export const COVER_LAYOUTS: { id: CoverLayout; label: string }[] = [
   { id: "text", label: "미니멀" },
 ];
 
-export const OPENINGS: { id: "none" | "envelope"; label: string }[] = [
+export const OPENINGS: { id: "none" | "envelope" | "curtain"; label: string }[] = [
   { id: "none", label: "없음" },
   { id: "envelope", label: "봉투 열기" },
+  { id: "curtain", label: "커튼 열기" },
 ];
 
 export const REVEALS: { id: RevealAnim; label: string }[] = [

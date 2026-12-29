@@ -408,10 +408,12 @@ export type Invitation = {
   pattern?: BgPattern;
   /** Petals / snow / leaves drifting over the invitation. Absent = none. */
   effect?: BgEffect;
+  /** Keep the effect over the cover only. Absent = over the whole invitation. */
+  effectScope?: "cover";
   /** Reveal animation played as each section scrolls into view (public page only). */
   reveal?: RevealAnim;
   /** Opening shown over the invitation when it is first opened. Off unless the creator turns it on. */
-  opening?: "envelope";
+  opening?: "envelope" | "curtain";
   /** Shared-frame layout (width + backdrop); does not touch per-theme section styling. */
   layout?: LayoutConfig;
   /** Canonical event start for "add to calendar" — ISO `YYYY-MM-DD` (all-day) or `YYYY-MM-DDTHH:mm`.

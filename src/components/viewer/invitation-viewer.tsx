@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import type { ComponentType, CSSProperties } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation, VideoContent } from "@/lib/invitation/types";
 import { themeRegistry } from "./section-registry";
 import { GenericCover } from "./sections/generic-cover";
@@ -159,14 +159,14 @@ export function InvitationViewer({
           <style>{`.iv-reveal{opacity:1!important;transform:none!important;filter:none!important}`}</style>
         </noscript>
       )}
-      {!contained && invitation.opening === "envelope" && <EnvelopeOpening title={invitationMeta(invitation).title} />}
-      {invitation.effect && <BgEffectLayer effect={invitation.effect} />}
+      {!contained && invitation.opening && <EnvelopeOpening variant={invitation.opening} title={invitationMeta(invitation).title} />}
+      {invitation.effect && invitation.effectScope !== "cover" && <BgEffectLayer effect={invitation.effect} />}
       <Doc className="iv-doc">
         {invitation.sections.map((s, i) => {
           // Cover with a non-theme layout uses the shared GenericCover; everything else the theme renderer.
           const useGeneric = s.type === "cover" && !!(s.content as CoverContent).layout && (s.content as CoverContent).layout !== "theme";
           const Renderer = set[s.type] as ComponentType<{ content: unknown; index?: number; target?: string; slug?: string; preview?: boolean; capacity?: number }> | undefined;
-          const node = useGeneric ? (
+          let node: ReactNode = useGeneric ? (
             <GenericCover content={s.content as CoverContent} />
           ) : s.type === "dday" ? (
             // Live countdown needs the invitation's canonical datetime, which the registry render can't pass.
@@ -193,6 +193,15 @@ export function InvitationViewer({
             <Renderer content={s.content} index={i} />
           ) : null;
           if (!node) return null;
+          // "표지만": the effect layer lives inside the cover instead of over the whole screen
+          if (s.type === "cover" && invitation.effect && invitation.effectScope === "cover") {
+            node = (
+              <div className="iv-fx-host">
+                {node}
+                <BgEffectLayer effect={invitation.effect} />
+              </div>
+            );
+          }
           // Per-section color overrides (on top of the invitation-wide vars): same CSS vars,
           // scoped to this one section's wrapper.
           const st = s.style;

@@ -6,9 +6,19 @@ import { useState } from "react";
  * Opt-in opening (invitation.opening): a MOMO envelope opens over the invitation, then fades away.
  * The animation is all CSS, so it plays and clears itself before hydration; the button only skips it.
  */
-export function EnvelopeOpening({ title }: { title: string }) {
+export function EnvelopeOpening({ title, variant = "envelope" }: { title: string; variant?: "envelope" | "curtain" }) {
   const [skipped, setSkipped] = useState(false);
   if (skipped) return null;
+  if (variant === "curtain") {
+    // two panels in the invitation's accent part to the sides
+    return (
+      <button type="button" className="iv-open iv-curtain" aria-label="오프닝 건너뛰기" onClick={() => setSkipped(true)}>
+        <span className="iv-open-msg">초대장이 도착했어요</span>
+        <strong className="iv-open-title">{title}</strong>
+        <span className="iv-open-hint">눌러서 바로 보기</span>
+      </button>
+    );
+  }
   return (
     <button type="button" className="iv-open" aria-label="오프닝 건너뛰기" onClick={() => setSkipped(true)}>
       <svg viewBox="0 0 200 240" aria-hidden="true">

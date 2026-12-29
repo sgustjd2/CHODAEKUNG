@@ -97,12 +97,22 @@
   .iv-open-msg { font-size: 13px; font-weight: 600; opacity: 0.75; animation: iv-rise 0.6s ease 0.15s backwards; }
   .iv-open-title { font-size: 20px; font-weight: 800; max-width: 20em; animation: iv-rise 0.6s ease 0.25s backwards; }
   .iv-open-hint { font-size: 12px; margin-top: 18px; opacity: 0.6; }
+  /* curtain: the page itself is the two panels (pseudo-elements), the words sit on them and leave first */
+  .iv .iv-open.iv-curtain { background: transparent; color: var(--wax-ink, #FFFFFF); animation: iv-open-out 0.25s linear 2s forwards; }
+  /* times here are quarter seconds on purpose: e.g. 0.01s after 2.2s ended at progress 0.99999, which left
+     the see-through layer "visible" and eating every tap */
+  .iv-curtain::before, .iv-curtain::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--wax-onpage, #B84F4F); z-index: -1; animation: iv-curtain-l 0.75s cubic-bezier(0.7, 0, 0.3, 1) 1.25s forwards; }
+  .iv-curtain::before { left: 0; }
+  .iv-curtain::after { right: 0; animation-name: iv-curtain-r; }
+  .iv-curtain > span, .iv-curtain > strong { animation: iv-rise 0.5s ease 0.1s backwards, iv-open-out 0.25s ease 1s forwards; }
 }
 @keyframes iv-open-seal { to { transform: scale(0); } }
 @keyframes iv-open-flap { to { transform: scaleY(0); } }
 @keyframes iv-open-flap-back { from { transform: scaleY(0); } }
 @keyframes iv-open-letter { to { transform: translateY(-62px); } }
 @keyframes iv-open-out { to { opacity: 0; visibility: hidden; } }
+@keyframes iv-curtain-l { to { transform: translateX(-100%); } }
+@keyframes iv-curtain-r { to { transform: translateX(100%); } }
 
 /* Inline WYSIWYG editing affordance — the .iv-editable class is only rendered in the editor preview
    (public viewer renders plain text), so this never affects the published page. */
@@ -1259,3 +1269,5 @@
 .iv[data-tone="sepia"] { --tone: #9C7B5A; --tone-filter: sepia(0.6); }
 .iv[data-tone] :is(.iv-cover, .ivb-cover, .e-cover) { background-color: var(--tone); background-blend-mode: luminosity; }
 .iv[data-tone] :is(.ivm-cover-photo, .gcover-photo, .g-bg) { filter: var(--tone-filter) !important; }
+.iv-fx-host { position: relative; }
+.iv .iv-fx-host .iv-fx { position: absolute; inset: 0; left: 0; width: 100%; height: auto; margin: 0; transform: none; }

@@ -602,7 +602,7 @@ function AnimPanel({ api }: { api: EditorApi }) {
             </button>
           ))}
         </div>
-        <p className="m-note" style={{ marginTop: 8 }}>초대장을 열면 봉투가 열리며 시작해요. 화면을 누르면 바로 넘어가요.</p>
+        <p className="m-note" style={{ marginTop: 8 }}>초대장을 열면 봉투나 커튼이 열리며 시작해요. 화면을 누르면 바로 넘어가요.</p>
       </div>
       <div className="m-group">
         <h6>떨어지는 효과</h6>
@@ -614,6 +614,15 @@ function AnimPanel({ api }: { api: EditorApi }) {
           ))}
         </div>
         <p className="m-note" style={{ marginTop: 8 }}>초대장 위로 천천히 내려요. 기기의 “동작 최소화” 설정을 켜면 보이지 않아요.</p>
+        {draft.effect && (
+          <div className="m-radios" style={{ marginTop: 10 }}>
+            {([[undefined, "전체에"], ["cover", "표지에만"]] as const).map(([id, label]) => (
+              <button key={label} type="button" className={`m-radio${draft.effectScope === id ? " active" : ""}`} onClick={() => setDraft((d) => ({ ...d, effectScope: id }))}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="m-group">
         <h6>등장 애니메이션</h6>

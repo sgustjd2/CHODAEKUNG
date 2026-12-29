@@ -1224,7 +1224,7 @@ export function EditorClient() {
                   ))}
                 </div>
                 <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
-                  초대장을 열면 봉투가 열리며 시작해요. 화면을 누르면 바로 넘어가요.
+                  초대장을 열면 봉투나 커튼이 열리며 시작해요. 화면을 누르면 바로 넘어가요.
                 </p>
               </div>
             )}
@@ -1245,6 +1245,15 @@ export function EditorClient() {
                 <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
                   초대장 위로 천천히 내려요. 기기에서 &ldquo;동작 최소화&rdquo;를 켜면 보이지 않아요.
                 </p>
+                {draft.effect && (
+                  <div className="radio-group" style={{ marginTop: 10 }}>
+                    {([[undefined, "전체에"], ["cover", "표지에만"]] as const).map(([id, label]) => (
+                      <button key={label} className={`radio-btn${draft.effectScope === id ? " active" : ""}`} onClick={() => setDraft((d) => ({ ...d, effectScope: id }))}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {tab === "anim" && (
