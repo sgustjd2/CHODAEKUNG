@@ -54,6 +54,8 @@ export type CoverContent = {
   bg?: "hw" | "fl" | "mt";
   /** CSS filter for the cover photo (gaming scenario tints). */
   imgFilter?: string;
+  /** Black-and-white or sepia cover photo. Absent = as taken. */
+  tone?: "mono" | "sepia";
   /** Mascot sprite id shown on the cover (cute: momo-party). */
   mascot?: string;
   /** Split cover footer (editorial): left serif label + right latin meta. */
@@ -300,6 +302,13 @@ export type ContactContent = {
   people: { side?: string; name: string; phone: string }[];
 };
 
+/** A YouTube video. `url` is whatever the creator pasted; only a parsed video id is ever embedded. */
+export type VideoContent = {
+  eyebrow?: string;
+  title?: Line[];
+  url: string;
+};
+
 /** Per-text-field style override (on top of the theme). Keyed by the field's Editable `path`.
  * All fields optional; absent = inherit the theme. `size` is a font-size multiplier applied as `em`
  * (theme-relative, so it scales with each theme's base size); `font` is a FONTS registry id. */
@@ -338,6 +347,7 @@ export type SectionBody =
   | { id: string; type: "quote"; content: QuoteContent }
   | { id: string; type: "account"; content: AccountContent }
   | { id: string; type: "contact"; content: ContactContent }
+  | { id: string; type: "video"; content: VideoContent }
   | { id: string; type: "transport"; content: NoticeContent }
   | { id: string; type: "dday"; content: DdayContent }
   | { id: string; type: "guestbook"; content: GuestbookContent }
@@ -392,6 +402,8 @@ export type Invitation = {
   /** User-picked invitation page background color (hex) — overrides the theme's --iv-bg on the
    * card (behind the sections; the cover photo still covers its own area). Absent = theme default. */
   bgColor?: string;
+  /** The title / description of the link card (KakaoTalk, messages). Absent = derived from the content. */
+  share?: { title?: string; description?: string };
   /** Pattern drawn on the page behind the sections. Absent = plain. */
   pattern?: BgPattern;
   /** Petals / snow / leaves drifting over the invitation. Absent = none. */

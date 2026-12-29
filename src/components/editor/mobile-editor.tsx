@@ -7,7 +7,7 @@ import { InvitationViewer } from "@/components/viewer/invitation-viewer";
 import { ClosingField, ContentEditors, PhotoUpload } from "./content-editors";
 import { TextStyleControls } from "./text-style-controls";
 import { TypeMenu } from "./type-menu";
-import { ACCENTS, BG_EFFECTS, BG_PATTERNS, bgColorsFor, paletteInk, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
+import { ACCENTS, BG_EFFECTS, BG_PATTERNS, COVER_TONES, bgColorsFor, paletteInk, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { syncEventDate } from "@/lib/invitation/event-date";
 import type { Invitation, Section, SectionType, TextStyle } from "@/lib/invitation/types";
@@ -409,6 +409,14 @@ function DesignPanel({ api }: { api: EditorApi }) {
         </div>
         <div style={{ marginTop: 10 }}>
           <PhotoUpload onUploaded={(url) => cover && patch(cover.id, coverImagePatch(draft.theme, cover.content.layout, url))} label="+ 커버 사진 업로드" cropAspect={COVER_CROP_ASPECT} />
+        </div>
+        <div className="m-lbl" style={{ margin: "12px 0 6px" }}>사진 색감</div>
+        <div className="m-radios">
+          {COVER_TONES.map((t) => (
+            <button key={t.id} type="button" className={`m-radio${(cover?.content.tone ?? "none") === t.id ? " active" : ""}`} onClick={() => cover && patch(cover.id, { tone: t.id === "none" ? undefined : t.id })}>
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
       <div className="m-group">

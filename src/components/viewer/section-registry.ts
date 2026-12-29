@@ -76,6 +76,7 @@ import { DevEnding } from "./sections/developer/ending";
 // Shared (theme-agnostic) renderers
 import { AccountSection } from "./sections/account";
 import { ContactSection } from "./sections/contact";
+import { VideoSection } from "./sections/video";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
@@ -204,6 +205,7 @@ const gaming: ThemeSet = {
 const common: ThemeSet = {
   account: AccountSection,
   contact: ContactSection,
+  video: VideoSection,
   transport: NoticeModule,
   dday: DdaySection,
   guestbook: GuestbookSection,

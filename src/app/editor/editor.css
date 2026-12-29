@@ -222,6 +222,7 @@
   .pub-close:hover { background: var(--paper-2); }
 
   .pub-left { padding: 40px 32px; background: var(--wax-tint); display: flex; flex-direction: column; overflow-y: auto; min-height: 0; max-height: 90vh; }
+  .pub-left > * { flex-shrink: 0; } /* the column scrolls; it must not squash the preview card to make room */
   .m-eb { font-family: var(--font-en); font-size: 10px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--wax-onpage); margin-bottom: 8px; }
   .m-title { font-family: var(--font-serif); font-weight: 700; font-size: 30px; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 8px; color: var(--ink); }
   .m-title em { font-weight: 700; color: var(--wax); }

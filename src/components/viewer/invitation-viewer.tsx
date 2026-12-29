@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { ComponentType, CSSProperties } from "react";
-import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation } from "@/lib/invitation/types";
+import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation, VideoContent } from "@/lib/invitation/types";
 import { themeRegistry } from "./section-registry";
 import { GenericCover } from "./sections/generic-cover";
 import { DdaySection } from "./sections/dday";
@@ -14,6 +14,7 @@ import { ViewPing } from "./view-ping";
 import { Reveal } from "./reveal";
 import { EditContext, TextStyleContext } from "./editable";
 import { BgEffectLayer } from "./bg-effect";
+import { VideoSection } from "./sections/video";
 import { EnvelopeOpening } from "./envelope-opening";
 import { FontLink } from "./font-link";
 import { LightboxRoot } from "./lightbox";
@@ -145,6 +146,7 @@ export function InvitationViewer({
       className={`iv t-${invitation.theme}${contained ? " iv-contained" : ""}`}
       data-bg={!contained && bg && bg !== "soft" ? bg : undefined}
       data-pattern={invitation.pattern}
+      data-tone={(invitation.sections.find((s) => s.type === "cover")?.content as CoverContent | undefined)?.tone}
       data-surface={bgColor && !darkTheme ? (isDarkSurface(bgColor) ? "dark" : "light") : undefined}
       style={rootStyle}
     >
@@ -177,6 +179,8 @@ export function InvitationViewer({
             <GuestbookSection content={s.content as GuestbookContent} slug={invitation.slug} preview={preview || contained} />
           ) : s.type === "contact" ? (
             <ContactSection content={s.content as ContactContent} editing={contained} />
+          ) : s.type === "video" ? (
+            <VideoSection content={s.content as VideoContent} editing={contained} />
           ) : s.type === "attendees" ? (
             <AttendeesSection content={s.content as AttendeesContent} slug={invitation.slug} preview={preview || contained} />
           ) : s.type === "guestPhotos" ? (

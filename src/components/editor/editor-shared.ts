@@ -66,6 +66,7 @@ export const SECTION_META: Partial<Record<SectionType, { label: string; icon: st
   account: { label: "마음 전하기", icon: "ic-heart" },
   contact: { label: "연락하기", icon: "ic-chat" },
   transport: { label: "교통 · 주차", icon: "ic-car" },
+  video: { label: "영상", icon: "ic-camera" },
   dday: { label: "D-Day 카운트다운", icon: "ic-clock" },
   guestbook: { label: "방명록", icon: "ic-message" },
   attendees: { label: "참석자 명단", icon: "ic-users" },
@@ -129,6 +130,12 @@ export const BG_PATTERNS: { id: BgPattern | "none"; label: string }[] = [
   { id: "dots", label: "점" },
   { id: "stripe", label: "줄" },
   { id: "check", label: "격자" },
+];
+
+export const COVER_TONES: { id: NonNullable<CoverContent["tone"]> | "none"; label: string }[] = [
+  { id: "none", label: "원본" },
+  { id: "mono", label: "흑백" },
+  { id: "sepia", label: "세피아" },
 ];
 
 export const BG_EFFECTS: { id: BgEffect | "none"; label: string }[] = [

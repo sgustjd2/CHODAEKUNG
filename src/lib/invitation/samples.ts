@@ -109,6 +109,8 @@ export function blankSection(type: SectionType): Section {
       return { id, type, content: { eyebrow: "", title: [[""]], note: "", people: [] } };
     case "transport":
       return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
+    case "video":
+      return { id, type, content: { eyebrow: "", title: [[""]], url: "" } };
     case "dday":
       return { id, type, content: { eyebrow: "", title: [[""]] } };
     case "guestbook":
@@ -145,6 +147,7 @@ function ownExample(type: SectionType, theme: ThemeId, id: string): Section | un
     const people = sides.map((side) => ({ side, name: "", phone: "" }));
     return { id, type, content: { eyebrow: "Contact", title: [["연락하기"]], note: "궁금한 점은 편하게 연락해 주세요.", people } };
   }
+  if (type === "video") return { id, type, content: { eyebrow: "Film", title: [["우리의 영상"]], url: "" } };
   if (type === "guestPhotos") {
     return { id, type, content: { eyebrow: "Snap", title: [["하객 사진"]], note: "직접 찍은 사진을 보내 주세요. 소중히 간직할게요." } };
   }

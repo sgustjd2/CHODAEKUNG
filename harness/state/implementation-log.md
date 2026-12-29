@@ -1365,3 +1365,10 @@ tsc 0, 전체 e2e+unit 103 passed(회귀 없음), `next build --webpack` 통과.
 - 시안에 없는 기능(CLAUDE.md §15): 선택지는 기존 라디오·색 견본 모양 그대로.
 - 검사: `viewer-backgrounds.spec.ts` 신규, `viewer-all-sections.spec.ts`에 진한/연한 배경 변형 추가.
 - 남김(비교에서 확인, 이번에 안 만듦): 표지 사진 효과, 오프닝 2번째 유형, 동영상, T맵, 공유 카드 문구·사진 바꾸기, 초대장 비밀번호, 받는 사람별 인사. 배경 음악은 2026-09-08 사용자 결정으로 제외. 사진 확대 방지는 접근성(WCAG 1.4.4) 때문에 안 함.
+
+## 2026-12-29 (59) — 영상 · 공유 카드 문구 · 표지 사진 색감 (58의 이어서)
+
+- `video` 섹션(전 테마 공통): 유튜브 주소 → 영상 id만 뽑아 `youtube-nocookie.com`에 삽입(`lib/invitation/video.ts`). 다른 주소는 무시. `/privacy`에 YouTube 연동 한 구절 추가.
+- `invitation.share.title/description`: 발행 창의 OG·카카오 미리보기 아래에서 고침. 비우면 자동. 미리보기와 실제 OG가 같은 `invitationMeta`를 쓰도록 발행 창의 중복 계산을 지움.
+- `cover.content.tone`: 흑백·세피아.
+- 남김: 오프닝 2번째 유형, T맵(웹 주소 없음), 초대장 비밀번호(DB·서버 변경), 받는 사람별 인사, 배경 음악(2026-09-08 제외 결정).

@@ -5,33 +5,13 @@ import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { QrCode, downloadQrPng } from "@/components/ui/qr-code";
 import { ensureKakao, kakaoEnabled } from "@/lib/kakao";
-import { photoUrl } from "@/lib/photo";
+import { invitationMeta } from "@/lib/invitation/meta";
 import { publishInvitationAction } from "@/lib/invitation/actions";
 import { metaFor } from "@/components/editor/editor-shared";
 import type { ExampleReport } from "@/lib/invitation/examples";
 import { isClosed } from "@/lib/invitation/closing";
-import type { Invitation, Line } from "@/lib/invitation/types";
+import type { Invitation } from "@/lib/invitation/types";
 import type { Visibility } from "@/lib/invitation/store";
-
-function lineText(lines: Line[] | undefined): string {
-  if (!lines) return "";
-  return lines
-    .map((l) => (typeof l === "string" ? l : l.map((r) => (typeof r === "string" ? r : r.text)).join("")))
-    .join(" ");
-}
-function coverImage(inv: Invitation): string {
-  const c = inv.sections.find((s) => s.type === "cover");
-  const img = c && "image" in c.content ? (c.content.image as string) : "";
-  return img || "hero_flatlay";
-}
-function ogDesc(inv: Invitation): string {
-  const parts: string[] = [];
-  const d = inv.sections.find((s) => s.type === "date" || s.type === "details");
-  const l = inv.sections.find((s) => s.type === "location");
-  if (d && "title" in d.content) parts.push(lineText(d.content.title).split("\n")[0]);
-  if (l && "title" in l.content) parts.push(lineText(l.content.title));
-  return parts.filter(Boolean).join(" · ");
-}
 
 const VIS: { id: "draft" | "unlisted" | "public"; name: string; tag: string; desc: string }[] = [
   { id: "draft", name: "Draft", tag: "나만", desc: "제작자만 볼 수 있는 초안 상태. 아직 준비 중이라면." },
@@ -48,6 +28,7 @@ export function PublishDialog({
   editToken,
   saved,
   onPublished,
+  onShareChange,
 }: {
   open: boolean;
   onClose: () => void;
@@ -60,6 +41,7 @@ export function PublishDialog({
   /** Who can see the copy on the server; undefined while there is none. */
   saved?: Visibility;
   onPublished: (r: { slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility }) => void;
+  onShareChange: (share: Invitation["share"]) => void;
 }) {
   // Until one is picked here, keep what it already has — republishing must not change who can see it.
   const [picked, setVis] = useState<"draft" | "unlisted" | "public" | null>(null);
@@ -124,8 +106,9 @@ export function PublishDialog({
   const slug = invitation.slug;
   // The link opens only once it is published for others (a draft, or an unsaved "/i/new", doesn't).
   const linked = !!saved && saved !== "draft";
-  const img = photoUrl(coverImage(invitation)); // handles uploaded (absolute URL) covers too
-  const desc = ogDesc(invitation);
+  // exactly what the link card will say: the creator's own words, else what the content gives
+  const { title: cardTitle, description: desc, image: img } = invitationMeta(invitation);
+  const auto = invitationMeta({ ...invitation, share: undefined });
   const displayHost = (origin || "https://chodaekung.com").replace(/^https?:\/\//, "");
   const base = origin || "https://chodaekung.com";
   const shareUrl = `${base}/i/${slug}`;
@@ -148,7 +131,7 @@ export function PublishDialog({
   const nativeShare = () => {
     if (!requirePublished()) return;
     if (typeof navigator !== "undefined" && navigator.share) {
-      navigator.share({ title, url: shareUrl }).catch(() => {});
+      navigator.share({ title: cardTitle, url: shareUrl }).catch(() => {});
     } else {
       copy();
     }
@@ -235,7 +218,7 @@ export function PublishDialog({
                 <div className="og-badge">Open Graph · 1200 × 630</div>
               </div>
               <div className="og-body">
-                <div className="og-title">{title}</div>
+                <div className="og-title">{cardTitle}</div>
                 <div className="og-desc">{desc}</div>
                 <div className="og-url">
                   <Icon name="moi-mark" viewBox="0 0 48 48" /> {displayHost}/i/{slug}
@@ -256,7 +239,7 @@ export function PublishDialog({
               <div className="kc">
                 <div className="kc-img" style={{ backgroundImage: `url('${cardImg}')` }} />
                 <div className="kc-b">
-                  <div className="kc-t">{title}</div>
+                  <div className="kc-t">{cardTitle}</div>
                   <div className="kc-s">{desc}</div>
                 </div>
                 <div className="kc-cta">
@@ -282,6 +265,20 @@ export function PublishDialog({
                   <Icon name="ic-qr" /> PNG로 저장
                 </button>
               </div>
+            </div>
+          )}
+
+          {plat !== "qr" && (
+            <div style={{ marginTop: 16 }}>
+              <label className="insp-field">
+                <span className="insp-label">공유 제목</span>
+                <input className="insp-input" maxLength={60} value={invitation.share?.title ?? ""} placeholder={auto.title} onChange={(e) => onShareChange({ ...invitation.share, title: e.target.value })} />
+              </label>
+              <label className="insp-field">
+                <span className="insp-label">공유 설명</span>
+                <input className="insp-input" maxLength={100} value={invitation.share?.description ?? ""} placeholder={auto.description} onChange={(e) => onShareChange({ ...invitation.share, description: e.target.value })} />
+              </label>
+              <p style={{ fontSize: 11, color: "var(--fg-3)", lineHeight: 1.6 }}>비워 두면 자동으로 채워요. 바꾼 뒤에는 발행해야 링크에 반영돼요.</p>
             </div>
           )}
 

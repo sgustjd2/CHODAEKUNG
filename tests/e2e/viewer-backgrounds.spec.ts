@@ -16,7 +16,7 @@ async function open(page: Page, sample: string, patch: Partial<Invitation>) {
   const base = sampleInvitations[sample];
   const slug = `bg-${sample}`;
   const have = new Set(base.sections.map((s) => s.type));
-  const draft = { ...base, ...patch, slug, sections: [...base.sections, ...shared.filter((s) => !have.has(s.type))] };
+  const draft = { ...base, ...patch, slug, sections: patch.sections ?? [...base.sections, ...shared.filter((s) => !have.has(s.type))] };
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`chodaekung:editor:v1:${slug}`, JSON.stringify({ draft })]);
   await page.goto(`/preview?slug=${slug}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".iv-doc")).toBeVisible();
@@ -61,3 +61,15 @@ for (const sample of [...LIGHT, ...DARK]) {
     await expect(doc).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
 }
+
+test("a YouTube section embeds the no-cookie player; a tone recolours the cover photo", async ({ page }) => {
+  await page.route("https://www.youtube-nocookie.com/**", (r) => r.fulfill({ body: "", contentType: "text/html" }));
+  const base = sampleInvitations["jisoo-minjun"];
+  const sections = [
+    ...base.sections.map((s) => (s.type === "cover" ? { ...s, content: { ...s.content, tone: "mono" as const } } : s)),
+    { id: "v", type: "video" as const, content: { title: [["영상"]], url: "https://youtu.be/dQw4w9WgXcQ" } },
+  ];
+  await open(page, "jisoo-minjun", { sections });
+  await expect(page.locator(".iv-video")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  await expect(page.locator(".iv-cover")).toHaveCSS("background-blend-mode", "luminosity");
+});

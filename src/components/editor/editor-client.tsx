@@ -14,7 +14,7 @@ import { MobileEditor, type EditorApi } from "@/components/editor/mobile-editor"
 import { ClosingField, ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
 import { TextStyleControls } from "@/components/editor/text-style-controls";
 import { mergeTextStyle } from "@/lib/invitation/text-style";
-import { ACCENTS, BG_EFFECTS, BG_PATTERNS, bgColorsFor, paletteInk, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
+import { ACCENTS, BG_EFFECTS, BG_PATTERNS, COVER_TONES, bgColorsFor, paletteInk, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation, getSampleOrNull } from "@/lib/invitation/samples";
@@ -1150,6 +1150,18 @@ export function EditorClient() {
                   <div style={{ marginTop: 8 }}>
                     <PhotoUpload onUploaded={(url) => cover && patch(cover.id, coverImagePatch(draft.theme, cover.content.layout, url))} label="+ 커버 사진 업로드" cropAspect={COVER_CROP_ASPECT} />
                   </div>
+                  <div className="insp-label" style={{ margin: "12px 0 6px" }}>사진 색감</div>
+                  <div className="radio-group">
+                    {COVER_TONES.map((t) => (
+                      <button
+                        key={t.id}
+                        className={`radio-btn${(cover?.content.tone ?? "none") === t.id ? " active" : ""}`}
+                        onClick={() => cover && patch(cover.id, { tone: t.id === "none" ? undefined : t.id })}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="insp-group">
                   <button type="button" className="design-reset" onClick={resetDesign} disabled={!hasCustomDesign}>
@@ -1313,6 +1325,7 @@ export function EditorClient() {
         title={title}
         editToken={editToken}
         saved={saved}
+        onShareChange={(share) => setDraft((d) => ({ ...d, share }))}
         onPublished={(r) => {
           setSaved(r.visibility);
           setSlug(r.slug);

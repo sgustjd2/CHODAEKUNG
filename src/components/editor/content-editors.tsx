@@ -19,6 +19,7 @@ import type {
   GuestbookContent,
   GuestPhotosContent,
   ContactContent,
+  VideoContent,
   CostContent,
   CountdownContent,
   CoverContent,
@@ -48,6 +49,7 @@ import type {
   TimelineSectionContent,
   VersusContent,
 } from "@/lib/invitation/types";
+import { youtubeId } from "@/lib/invitation/video";
 
 /**
  * Per-section content editors, shared by the desktop inspector and the mobile bottom sheet
@@ -81,6 +83,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   const details = find("details");
   const notice = find("notice");
   const transport = find("transport");
+  const video = find("video");
   const contact = find("contact");
   const quote = find("quote");
   const lanes = find("lanes");
@@ -483,6 +486,19 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
             </div>
           ))}
           <button type="button" className="insp-add" onClick={() => patch(details.id, { info: [...details.content.info, { k: "", v: "", u: "" }] })}>+ 항목 추가</button>
+        </div>
+      )}
+      {video && (
+        <div className="insp-group">
+          <h5>영상 · 유튜브</h5>
+          <Field label="Eyebrow" value={video.content.eyebrow ?? ""} onChange={(v) => patch(video.id, { eyebrow: v } satisfies Partial<VideoContent>)} />
+          <Field label="제목" value={plainTitle(video.content.title ?? [])} onChange={(v) => patch(video.id, { title: [[v]] } satisfies Partial<VideoContent>)} />
+          <Field label="유튜브 주소" value={video.content.url} onChange={(url) => patch(video.id, { url } satisfies Partial<VideoContent>)} />
+          <p role="status" style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
+            {video.content.url.trim() && !youtubeId(video.content.url)
+              ? "유튜브 영상 주소가 아니에요. 영상의 ‘공유’에서 복사한 주소를 넣어 주세요."
+              : "유튜브에 올린 영상의 주소를 붙여 넣으세요. ‘일부 공개’ 영상도 돼요."}
+          </p>
         </div>
       )}
       {[notice, transport].map((notice) => notice && (

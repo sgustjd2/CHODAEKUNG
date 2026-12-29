@@ -33,5 +33,5 @@ export function invitationMeta(inv: Invitation): InvitationMeta {
   if (l && "title" in l.content) parts.push(lineText(l.content.title));
   const description = parts.filter(Boolean).join(" · ") || "초대장을 확인하고 참석 여부를 알려주세요.";
 
-  return { title, description, image: photoUrl(image) };
+  return { title: inv.share?.title?.trim() || title, description: inv.share?.description?.trim() || description, image: photoUrl(image) };
 }

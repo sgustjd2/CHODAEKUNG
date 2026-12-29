@@ -1249,3 +1249,13 @@
 .iv-fx.fx-forsythia i { scale: 1.3; background: radial-gradient(circle, #E08A0B 0 13%, transparent 17%), radial-gradient(ellipse 19% 28% at 50% 26%, #F5C518 94%, transparent), radial-gradient(ellipse 19% 28% at 50% 74%, #F5C518 94%, transparent), radial-gradient(ellipse 28% 19% at 26% 50%, #F5C518 94%, transparent), radial-gradient(ellipse 28% 19% at 74% 50%, #F5C518 94%, transparent); }
 .iv-fx.fx-gypsophila i { scale: 0.55; background: #FFFFFF; border-radius: 50%; box-shadow: 9px 5px 0 -1px #FFFFFF, -3px 12px 0 -2px #FFFFFF, 0 0 4px 2px rgba(96, 110, 140, 0.4); }
 @media (prefers-reduced-motion: reduce) { .iv-fx { display: none; } }
+
+/* 영상 (shared section) */
+.iv-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
+.iv-video.vertical { aspect-ratio: 9 / 16; max-width: 270px; margin: 0 auto; }
+
+/* Cover photo tone (cover.content.tone): blend the photo's lightness over a flat colour; photo-only layers filter. */
+.iv[data-tone="mono"] { --tone: #808080; --tone-filter: grayscale(1); }
+.iv[data-tone="sepia"] { --tone: #9C7B5A; --tone-filter: sepia(0.6); }
+.iv[data-tone] :is(.iv-cover, .ivb-cover, .e-cover) { background-color: var(--tone); background-blend-mode: luminosity; }
+.iv[data-tone] :is(.ivm-cover-photo, .gcover-photo, .g-bg) { filter: var(--tone-filter) !important; }
