@@ -36,7 +36,7 @@ function ogDesc(inv: Invitation): string {
 const VIS: { id: "draft" | "unlisted" | "public"; name: string; tag: string; desc: string }[] = [
   { id: "draft", name: "Draft", tag: "나만", desc: "제작자만 볼 수 있는 초안 상태. 아직 준비 중이라면." },
   { id: "unlisted", name: "Unlisted", tag: "링크만", desc: "URL을 아는 사람만 볼 수 있어요. 검색 노출 없음. (권장)" },
-  { id: "public", name: "Public", tag: "검색 노출", desc: "누구나 검색·발견할 수 있어요. 크리에이터 템플릿으로 마켓 등록." },
+  { id: "public", name: "Public", tag: "검색 노출", desc: "누구나 검색·발견할 수 있어요." },
 ];
 
 export function PublishDialog({
@@ -330,7 +330,6 @@ export function PublishDialog({
               </button>
             </div>
             {linked && <p className="r-desc" style={{ marginTop: 8 }}>고친 내용은 ‘다시 발행’을 눌러야 이 링크에 반영돼요.</p>}
-            <div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 6 }}>Pro 플랜에서는 커스텀 도메인 사용 가능 (yourname.moi)</div>
           </div>
 
           <div className="r-section">
