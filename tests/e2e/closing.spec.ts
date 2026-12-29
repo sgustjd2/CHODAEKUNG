@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Contrast is judged on the settled page: the button fades its colour in over 150ms.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test("publishing a past date warns that guests would see a closed invitation", async ({ page }) => {
   await page.goto("/editor?template=jisoo-minjun");
   const editor = page.locator(".ed-mobile");
@@ -28,5 +31,6 @@ test("the full-page notice (404, closed invitation) is AA", async ({ page }) => 
   await page.goto("/i/does-not-exist");
   await expect(page.getByRole("heading", { name: "초대장을 찾을 수 없어요" })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => v.id)).toEqual([]);
+  const blocking = violations.filter((v) => v.impact === "critical" || v.impact === "serious");
+  expect(blocking.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary}`).join("; ")}`)).toEqual([]);
 });
