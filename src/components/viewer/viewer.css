@@ -1155,6 +1155,10 @@
 :is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) :is(.acc-title, .dday-title, .gb-title, .att-title) { color: rgba(255, 255, 255, 0.92); }
 :is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) :is(.acc-note, .gb-note, .att-note, .att-empty, .gb-empty) { color: rgba(255, 255, 255, 0.62); }
 
+/* 연락하기: the 계좌 button, as tel:/sms: links. */
+.ct-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.ct-actions .acc-copy { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+
 /* Optional modules (sections/modules.tsx), on top of the .acc-* look. */
 .mod-title { margin-bottom: 20px; }
 .mod-card { flex-direction: column; align-items: stretch; gap: 8px; }

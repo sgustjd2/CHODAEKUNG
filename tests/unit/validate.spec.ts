@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath, canManage } from "@/lib/invitation/validate";
+import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath, canManage, dialNumber } from "@/lib/invitation/validate";
 import { themeRegistry } from "@/components/viewer/section-registry";
 
 /** The public-write boundary (guest RSVP, guestbook, anonymous publish, media delete). These are server
@@ -76,6 +76,13 @@ test.describe("isOwnMediaPath (media delete)", () => {
     expect(isOwnMediaPath(`g/1.jpg`, id)).toBe(false);
     expect(isOwnMediaPath(42, id)).toBe(false);
   });
+});
+
+test("dialNumber keeps only what a tel: link needs, and rejects non-numbers", () => {
+  expect(dialNumber("010-1234-5678")).toBe("01012345678");
+  expect(dialNumber("+82 10 1234 5678")).toBe("+821012345678");
+  expect(dialNumber("010 1234+5678?body=x")).toBe("01012345678");
+  for (const bad of ["", "010", "javascript:alert(1)", undefined]) expect(dialNumber(bad)).toBe("");
 });
 
 test.describe("limits stay in sync", () => {

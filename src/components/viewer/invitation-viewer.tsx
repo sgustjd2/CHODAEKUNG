@@ -1,10 +1,11 @@
 import { Fragment } from "react";
 import type { ComponentType, CSSProperties } from "react";
-import type { AttendeesContent, CoverContent, DdayContent, GuestbookContent, Invitation } from "@/lib/invitation/types";
+import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, Invitation } from "@/lib/invitation/types";
 import { themeRegistry } from "./section-registry";
 import { GenericCover } from "./sections/generic-cover";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
+import { ContactSection } from "./sections/contact";
 import { AttendeesSection } from "./sections/attendees";
 import { invitationMeta, lineText } from "@/lib/invitation/meta";
 import { ShareBar } from "./share-bar";
@@ -162,6 +163,8 @@ export function InvitationViewer({
           ) : s.type === "guestbook" ? (
             // Guestbook needs the slug (DB reads/writes) + preview flag, which the registry render can't pass.
             <GuestbookSection content={s.content as GuestbookContent} slug={invitation.slug} preview={preview || contained} />
+          ) : s.type === "contact" ? (
+            <ContactSection content={s.content as ContactContent} editing={contained} />
           ) : s.type === "attendees" ? (
             <AttendeesSection content={s.content as AttendeesContent} slug={invitation.slug} preview={preview || contained} />
           ) : s.type === "details" && Renderer ? (

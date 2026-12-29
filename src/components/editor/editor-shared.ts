@@ -63,6 +63,8 @@ export const SECTION_META: Partial<Record<SectionType, { label: string; icon: st
   tierChart: { label: "티어 분포", icon: "ic-grid" },
   champions: { label: "챔피언", icon: "ic-grid" },
   account: { label: "마음 전하기", icon: "ic-heart" },
+  contact: { label: "연락하기", icon: "ic-chat" },
+  transport: { label: "교통 · 주차", icon: "ic-car" },
   dday: { label: "D-Day 카운트다운", icon: "ic-clock" },
   guestbook: { label: "방명록", icon: "ic-message" },
   attendees: { label: "참석자 명단", icon: "ic-users" },

@@ -75,6 +75,7 @@ import { DevEnding } from "./sections/developer/ending";
 
 // Shared (theme-agnostic) renderers
 import { AccountSection } from "./sections/account";
+import { ContactSection } from "./sections/contact";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
@@ -199,7 +200,14 @@ const gaming: ThemeSet = {
 
 // Sections every theme supports (rendered theme-agnostically). Spread last so a theme
 // could still override, and so it appears at the end of each theme's section palette.
-const common: ThemeSet = { account: AccountSection, dday: DdaySection, guestbook: GuestbookSection, attendees: AttendeesSection };
+const common: ThemeSet = {
+  account: AccountSection,
+  contact: ContactSection,
+  transport: NoticeModule,
+  dday: DdaySection,
+  guestbook: GuestbookSection,
+  attendees: AttendeesSection,
+};
 
 // Optional modules for themes without their own version.
 const modules: ThemeSet = { menu: MenuModule, cost: CostModule, notice: NoticeModule, gallery: GalleryModule };

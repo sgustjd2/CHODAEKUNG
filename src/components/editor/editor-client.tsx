@@ -38,7 +38,7 @@ const tokenKeyFor = (slug: string) => `chodaekung:editor:token:${slug}`;
 // ponytail: keep in sync with content-editors.tsx if its group order changes.
 const INSPECTOR_ORDER: SectionType[] = [
   "cover", "message", "location", "date", "schedule", "gallery", "rsvp", "versus", "matchInfo", "countdown", "rules",
-  "account", "dday", "guestbook", "attendees", "accept", "timeline", "checklist", "details", "notice",
+  "account", "contact", "dday", "guestbook", "attendees", "accept", "timeline", "checklist", "details", "notice", "transport",
   "quote", "lanes", "gInfo", "tierChart", "champions", "cost", "route", "roster", "menu", "dayPlan", "ending",
 ];
 

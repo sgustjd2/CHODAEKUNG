@@ -78,6 +78,13 @@ export function validatePublish(input: { title?: unknown; theme?: unknown; visib
   return { ok: true, value: { title, theme: input.theme as ThemeId, visibility: input.visibility as Visibility } };
 }
 
+/** The dialable form of a typed phone number ("010-1234-5678" → "01012345678"), or "" if it isn't one.
+ * It goes into a tel:/sms: link, so only digits and a leading + get through. */
+export function dialNumber(phone: unknown): string {
+  const d = str(phone).replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+  return d.replace("+", "").length >= 7 ? d : "";
+}
+
 /** Who may edit an invitation or read its replies. One published from an account opens only for that
  * account; the link token manages only invitations published without one. */
 export function canManage(row: { owner_id: string | null; edit_token: string }, userId?: string, editToken?: string): boolean {

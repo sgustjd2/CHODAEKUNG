@@ -105,6 +105,10 @@ export function blankSection(type: SectionType): Section {
       return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
     case "account":
       return { id, type, content: { eyebrow: "", title: [[""]], note: "", accounts: [] } };
+    case "contact":
+      return { id, type, content: { eyebrow: "", title: [[""]], note: "", people: [] } };
+    case "transport":
+      return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
     case "dday":
       return { id, type, content: { eyebrow: "", title: [[""]] } };
     case "guestbook":
@@ -132,6 +136,24 @@ function exampleSource(type: SectionType, theme: ThemeId): Section | undefined {
   return Object.values(sampleInvitations).flatMap((s) => s.sections).find((x) => x.type === type);
 }
 
+/** Sections no bundled sample shows carry their own example. Phone numbers stay empty: a made-up
+ * number can be someone's real one. */
+function ownExample(type: SectionType, theme: ThemeId, id: string): Section | undefined {
+  if (type === "contact") {
+    const sides = theme === "romantic" ? ["신랑", "신부"] : ["주최"];
+    const people = sides.map((side) => ({ side, name: "", phone: "" }));
+    return { id, type, content: { eyebrow: "Contact", title: [["연락하기"]], note: "궁금한 점은 편하게 연락해 주세요.", people } };
+  }
+  if (type === "transport") {
+    const items = [
+      { icon: "ic-pin", t: "지하철", d: "2호선 ○○역 3번 출구에서 걸어서 5분" },
+      { icon: "ic-pin", t: "버스", d: "○○정류장에서 내리면 바로 앞이에요" },
+      { icon: "ic-car", t: "주차", d: "건물 지하 주차장, 2시간 무료" },
+    ];
+    return { id, type, content: { eyebrow: "Directions", title: [["교통 · 주차"]], items } };
+  }
+}
+
 /**
  * A section pre-filled with the theme's example content — cloned from a sample section of that theme and
  * type (with a fresh id), so an added or blank-canvas section shows theme-appropriate examples instead
@@ -141,8 +163,8 @@ export function exampleSection(type: SectionType, theme: ThemeId): Section {
   const src = exampleSource(type, theme);
   // Someone else's photos would be worse than none, so a borrowed gallery is just its heading.
   if (!src && type === "gallery") return { ...blankSection(type), content: { eyebrow: "Gallery", title: [["사진"]], images: [] } } as Section;
-  if (!src) return blankSection(type);
   const id = `${type}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  if (!src) return ownExample(type, theme, id) ?? blankSection(type);
   return { ...structuredClone(src), id } as Section;
 }
 

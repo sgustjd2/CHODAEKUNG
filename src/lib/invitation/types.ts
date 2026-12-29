@@ -285,6 +285,14 @@ export type AccountContent = {
   accounts: { side?: string; bank: string; number: string; holder: string }[];
 };
 
+/** "연락하기" — call/text buttons. Anyone with the invitation link can read these numbers. */
+export type ContactContent = {
+  eyebrow?: string;
+  title?: Line[];
+  note?: string;
+  people: { side?: string; name: string; phone: string }[];
+};
+
 /** Per-text-field style override (on top of the theme). Keyed by the field's Editable `path`.
  * All fields optional; absent = inherit the theme. `size` is a font-size multiplier applied as `em`
  * (theme-relative, so it scales with each theme's base size); `font` is a FONTS registry id. */
@@ -322,6 +330,8 @@ export type SectionBody =
   | { id: string; type: "notice"; content: NoticeContent }
   | { id: string; type: "quote"; content: QuoteContent }
   | { id: string; type: "account"; content: AccountContent }
+  | { id: string; type: "contact"; content: ContactContent }
+  | { id: string; type: "transport"; content: NoticeContent }
   | { id: string; type: "dday"; content: DdayContent }
   | { id: string; type: "guestbook"; content: GuestbookContent }
   | { id: string; type: "attendees"; content: AttendeesContent }

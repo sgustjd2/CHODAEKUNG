@@ -16,6 +16,7 @@ import type {
   ChecklistContent,
   DdayContent,
   GuestbookContent,
+  ContactContent,
   CostContent,
   CountdownContent,
   CoverContent,
@@ -77,6 +78,8 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   const checklist = find("checklist");
   const details = find("details");
   const notice = find("notice");
+  const transport = find("transport");
+  const contact = find("contact");
   const quote = find("quote");
   const lanes = find("lanes");
   const gInfo = find("gInfo");
@@ -319,6 +322,32 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           <button type="button" className="insp-add" onClick={() => patch(account.id, { accounts: [...account.content.accounts, { side: "", bank: "", number: "", holder: "" }] })}>+ 계좌 추가</button>
         </div>
       )}
+      {contact && (
+        <div className="insp-group">
+          <h5>연락하기</h5>
+          <Field label="Eyebrow" value={contact.content.eyebrow ?? ""} onChange={(v) => patch(contact.id, { eyebrow: v } satisfies Partial<ContactContent>)} />
+          <Field label="제목" value={plainTitle(contact.content.title ?? [[""]])} onChange={(v) => patch(contact.id, { title: [[v]] } satisfies Partial<ContactContent>)} />
+          <Field label="안내 문구" textarea value={contact.content.note ?? ""} onChange={(v) => patch(contact.id, { note: v } satisfies Partial<ContactContent>)} />
+          {contact.content.people.map((p, i) => {
+            const set = (change: Partial<typeof p>) => patch(contact.id, { people: contact.content.people.map((x, j) => (j === i ? { ...x, ...change } : x)) });
+            return (
+              <div key={i} className="insp-subitem">
+                <div className="insp-subitem-head">
+                  <span>#{i + 1}</span>
+                  <button type="button" onClick={() => patch(contact.id, { people: contact.content.people.filter((_, j) => j !== i) })}>삭제</button>
+                </div>
+                <Field label="구분 (선택)" value={p.side ?? ""} onChange={(side) => set({ side })} />
+                <Field label="이름" value={p.name} onChange={(name) => set({ name })} />
+                <Field label="전화번호" value={p.phone} onChange={(phone) => set({ phone })} />
+              </div>
+            );
+          })}
+          <button type="button" className="insp-add" onClick={() => patch(contact.id, { people: [...contact.content.people, { side: "", name: "", phone: "" }] })}>+ 연락처 추가</button>
+          <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
+            넣은 전화번호는 <b>초대장 링크를 가진 누구나</b> 볼 수 있어요. 번호가 빈 사람은 초대장에 보이지 않아요.
+          </div>
+        </div>
+      )}
       {dday && (
         <div className="insp-group">
           <h5>D-Day 카운트다운</h5>
@@ -416,9 +445,9 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           <button type="button" className="insp-add" onClick={() => patch(details.id, { info: [...details.content.info, { k: "", v: "", u: "" }] })}>+ 항목 추가</button>
         </div>
       )}
-      {notice && (
-        <div className="insp-group">
-          <h5>Notice · 안내</h5>
+      {[notice, transport].map((notice) => notice && (
+        <div className="insp-group" key={notice.type}>
+          <h5>{notice.type === "transport" ? "교통 · 주차 안내" : "Notice · 안내"}</h5>
           <Field label="Eyebrow" value={notice.content.eyebrow} onChange={(v) => patch(notice.id, { eyebrow: v } satisfies Partial<NoticeContent>)} />
           <Field label="제목" value={plainTitle(notice.content.title)} onChange={(v) => patch(notice.id, { title: [[v]] } satisfies Partial<NoticeContent>)} />
           {notice.content.items.map((it, i) => (
@@ -433,7 +462,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           ))}
           <button type="button" className="insp-add" onClick={() => patch(notice.id, { items: [...notice.content.items, { icon: "ic-info", tone: "ink", t: "", d: "" }] })}>+ 항목 추가</button>
         </div>
-      )}
+      ))}
       {quote && (
         <div className="insp-group">
           <h5>Quote · 인용</h5>
