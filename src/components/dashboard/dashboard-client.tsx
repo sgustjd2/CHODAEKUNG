@@ -30,7 +30,7 @@ const THEME_LABEL: Record<string, string> = {
   romantic: "Wedding · Romantic", minimal: "Minimal", cute: "Cute", editorial: "Editorial",
   developer: "Developer", battle: "Sports · Battle", timeline: "Schedule", gaming: "Gaming",
 };
-const STATUS_LABEL: Record<Status, string> = { published: "발행됨", unlisted: "링크공개", draft: "초안", past: "완료" };
+const STATUS_LABEL: Record<Status, string> = { published: "발행됨", unlisted: "링크공개", draft: "초안", past: "마감" };
 
 function relDate(iso: string): string {
   try {
@@ -40,7 +40,8 @@ function relDate(iso: string): string {
   }
 }
 function toCard(inv: MyInvitation): Card {
-  const status: Status = inv.visibility === "published" ? "published" : inv.visibility === "unlisted" ? "unlisted" : "draft";
+  const live: Status = inv.visibility === "published" ? "published" : inv.visibility === "unlisted" ? "unlisted" : "draft";
+  const status: Status = inv.closed && live !== "draft" ? "past" : live;
   return {
     slug: inv.slug,
     img: inv.img,

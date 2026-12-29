@@ -9,6 +9,7 @@ import { photoUrl } from "@/lib/photo";
 import { publishInvitationAction } from "@/lib/invitation/actions";
 import { metaFor } from "@/components/editor/editor-shared";
 import type { ExampleReport } from "@/lib/invitation/examples";
+import { isClosed } from "@/lib/invitation/closing";
 import type { Invitation, Line } from "@/lib/invitation/types";
 
 function lineText(lines: Line[] | undefined): string {
@@ -363,6 +364,12 @@ export function PublishDialog({
             >
               {msg.text}
             </div>
+          )}
+          {open && isClosed(invitation) && (
+            <section className="pub-examples" aria-labelledby="pub-closed-t">
+              <div className="r-title" id="pub-closed-t">행사 날짜가 지났어요</div>
+              <p className="r-desc">지금 발행하면 손님에게는 ‘마감된 초대장’으로 보여요. ‘내용’ 탭에서 행사 일시나 자동 마감을 바꿔 주세요.</p>
+            </section>
           )}
           {examples && (examples.left.length > 0 || examples.eventStart) && (
             <section className="pub-examples" aria-labelledby="pub-examples-t">

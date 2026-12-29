@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { CSSProperties, Dispatch, PointerEvent as ReactPointerEvent, SetStateAction } from "react";
 import { Icon } from "@/components/ui/icon";
 import { InvitationViewer } from "@/components/viewer/invitation-viewer";
-import { ContentEditors, PhotoUpload } from "./content-editors";
+import { ClosingField, ContentEditors, PhotoUpload } from "./content-editors";
 import { TextStyleControls } from "./text-style-controls";
 import { TypeMenu } from "./type-menu";
 import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, COVER_LAYOUTS, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "./editor-shared";
@@ -180,6 +180,7 @@ function ContentPanel({ api }: { api: EditorApi }) {
             카운트다운·“캘린더에 추가”의 기준이에요. 배틀·게이밍 테마는 커버 날짜도 이 일시를 따라가요.
           </div>
         </div>
+        <ClosingField value={api.draft.closeAfterDays} onChange={(closeAfterDays) => api.setDraft((d) => ({ ...d, closeAfterDays }))} />
       </div>
       <div className="insp-group">
         <h5>참여 인원</h5>

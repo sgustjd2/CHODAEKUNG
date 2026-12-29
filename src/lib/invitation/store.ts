@@ -3,6 +3,7 @@ import { getSampleOrNull } from "./samples";
 import type { Invitation, ThemeId } from "./types";
 import { canManage, validateGuestbook, validateRsvp } from "./validate";
 import { publicNames } from "./public-names";
+import { isClosed } from "./closing";
 
 /**
  * Invitation data layer. When Supabase is configured, reads/writes the DB; otherwise falls back to
@@ -24,10 +25,10 @@ function writeFailed(where: string, error: { message: string }): { ok: false; er
   return { ok: false, error: "일시적인 문제로 저장하지 못했어요. 잠시 후 다시 시도해주세요." };
 }
 
-/** Is this invitation live (published/unlisted)? Gates the public guestbook read/write. */
+/** Is this invitation live (published/unlisted, not yet closed)? Gates the public guestbook read/write. */
 async function isLiveInvitation(slug: string): Promise<boolean> {
-  const { data } = await getServiceClient().from("invitations").select("visibility").eq("slug", slug).maybeSingle();
-  return !!data && (data.visibility === "published" || data.visibility === "unlisted");
+  const { data } = await getServiceClient().from("invitations").select("visibility, data").eq("slug", slug).maybeSingle();
+  return !!data && (data.visibility === "published" || data.visibility === "unlisted") && !isClosed(data.data as Invitation);
 }
 
 /** Public: post a congratulatory message to a live invitation's guestbook. */
@@ -35,7 +36,7 @@ export async function submitGuestbookEntry(slug: string, entry: { name: string; 
   const v = validateGuestbook(entry); // public write — bound + trim before it is shown on the invitation
   if (!v.ok) return v;
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 아직 설정되지 않았어요" };
-  if (!(await isLiveInvitation(slug))) return { ok: false, error: "발행된 초대장에만 남길 수 있어요" };
+  if (!(await isLiveInvitation(slug))) return { ok: false, error: "마감됐거나 발행되지 않은 초대장이에요" };
   const { error } = await getServiceClient().from("guestbook").insert({ invitation_slug: slug, name: v.value.name, message: v.value.message });
   return error ? writeFailed("guestbook insert", error) : { ok: true };
 }
@@ -45,7 +46,7 @@ export async function submitGuestbookEntry(slug: string, entry: { name: string; 
 export async function listAttendees(slug: string): Promise<string[]> {
   if (!isDbEnabled()) return [];
   const { data: inv } = await getServiceClient().from("invitations").select("visibility, data").eq("slug", slug).maybeSingle();
-  if (!inv || (inv.visibility !== "published" && inv.visibility !== "unlisted")) return [];
+  if (!inv || (inv.visibility !== "published" && inv.visibility !== "unlisted") || isClosed(inv.data as Invitation)) return [];
   const { data, error } = await getServiceClient()
     .from("rsvps")
     .select("name, response, created_at")
@@ -90,7 +91,8 @@ export async function getPublishedInvitation(slug: string): Promise<Invitation |
   if (isDbEnabled()) {
     return publishedFromRow(await getServiceClient().from("invitations").select("data, visibility").eq("slug", slug).maybeSingle());
   }
-  return getSampleOrNull(slug);
+  const sample = getSampleOrNull(slug);
+  return sample && { ...sample, closeAfterDays: "never" }; // a demo never closes as its made-up date passes
 }
 
 /**
@@ -173,7 +175,7 @@ export async function deleteInvitation(slug: string, ownerId: string): Promise<{
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
-export type MyInvitation = { slug: string; title: string; theme: string; visibility: Visibility; img: string; updatedAt: string; views: number; rsvpCount: number };
+export type MyInvitation = { slug: string; title: string; theme: string; visibility: Visibility; img: string; updatedAt: string; views: number; rsvpCount: number; closed: boolean };
 
 /** Invitations owned by a user, newest first, with view + RSVP counts (for the dashboard). */
 export async function listMyInvitations(ownerId: string): Promise<MyInvitation[]> {
@@ -210,6 +212,7 @@ export async function listMyInvitations(ownerId: string): Promise<MyInvitation[]
       updatedAt: r.updated_at,
       views: r.views ?? 0,
       rsvpCount: rsvpCounts[r.slug] ?? 0,
+      closed: isClosed(inv),
     };
   });
 }
@@ -251,9 +254,11 @@ export async function submitRsvp(slug: string, entry: { name: string; response: 
   // editing their own entry is measured net of their old count, so they're never locked out of it.
   // ponytail: naive read-then-insert — a tiny race between simultaneous submits could overfill by a
   // seat or two; fine for a social 정원. Add a DB constraint if exact capacity ever matters.
+  const { data: inv } = await getServiceClient().from("invitations").select("data").eq("slug", slug).maybeSingle();
+  const published = inv?.data as Invitation | undefined;
+  if (published && isClosed(published)) return { ok: false, error: "마감된 초대장이에요" };
   if (response === "참석") {
-    const { data: inv } = await getServiceClient().from("invitations").select("data").eq("slug", slug).maybeSingle();
-    const capacity = (inv?.data as Invitation | undefined)?.capacity;
+    const capacity = published?.capacity;
     if (typeof capacity === "number" && capacity > 0) {
       const others = (await latestRsvpPerGuest(slug))
         .filter((r) => r.name !== name && r.response === "참석")

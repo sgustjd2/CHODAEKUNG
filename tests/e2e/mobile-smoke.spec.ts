@@ -124,7 +124,8 @@ test("the wizard's cover photo box is wired to an upload", async ({ page }) => {
 test("the publish dialog lists what still reads as the template's example", async ({ page }) => {
   await createFromWizard(page);
   await page.locator('.ed-mobile button[aria-label="발행"]').click();
-  const box = page.locator(".pub-examples");
+  // the wizard date above is past, so the dialog also has its 마감 warning box
+  const box = page.locator(".pub-examples", { hasText: "아직 예시 그대로" });
   await expect(box).toContainText("이렇게 놀아요"); // an untouched example heading
   await expect(box).not.toContainText("강남 번개모임"); // what the creator typed is theirs
   await expect(box).toContainText(/목록 항목 \d+개는 빠져요/);

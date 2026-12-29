@@ -11,7 +11,7 @@ import { InvitationViewer } from "@/components/viewer/invitation-viewer";
 import { PublishDialog } from "@/components/editor/publish-dialog";
 import { splitExamples } from "@/lib/invitation/examples";
 import { MobileEditor, type EditorApi } from "@/components/editor/mobile-editor";
-import { ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
+import { ClosingField, ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
 import { TextStyleControls } from "@/components/editor/text-style-controls";
 import { mergeTextStyle } from "@/lib/invitation/text-style";
 import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
@@ -859,6 +859,7 @@ export function EditorClient() {
                       카운트다운·“캘린더에 추가”의 기준이에요. 배틀·게이밍 테마는 커버 날짜도 이 일시를 따라가요.
                     </div>
                   </div>
+                  <ClosingField value={draft.closeAfterDays} onChange={(closeAfterDays) => setDraft((d) => ({ ...d, closeAfterDays }))} />
                 </div>
                 <div className="insp-group" data-fixed-group>
                   <h5>참여 인원</h5>

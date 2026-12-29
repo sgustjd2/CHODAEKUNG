@@ -390,6 +390,8 @@ export type Invitation = {
   /** Canonical event start for "add to calendar" — ISO `YYYY-MM-DD` (all-day) or `YYYY-MM-DDTHH:mm`.
    * Separate from the cover's decorative dateLabel, which is styled free text. */
   eventStart?: string;
+  /** Days the published page stays open after the event day (see closing.ts). Absent = 0. */
+  closeAfterDays?: number | "never";
   /** The event time the cover/date-card texts were last written for (editor bookkeeping). */
   dateTextFrom?: string;
   /** Monetization tier (per-invitation, one-time unlock). Absent/"free" = free tier.

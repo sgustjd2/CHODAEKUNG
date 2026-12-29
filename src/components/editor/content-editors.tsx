@@ -6,6 +6,7 @@ import { ImageCropper } from "./image-cropper";
 import { AddressSearch } from "@/components/ui/address-search";
 import { locationShowsPhoto, photoUrl } from "@/lib/photo";
 import { uploadPhoto } from "@/lib/db/upload";
+import { CLOSE_CHOICES } from "@/lib/invitation/closing";
 import { listMyMediaAction } from "@/lib/invitation/actions";
 import { canAddGalleryPhoto, FREE_LIMITS } from "@/lib/invitation/entitlements";
 import { UpgradeCta } from "@/components/premium/upgrade-cta";
@@ -657,6 +658,25 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
     </>
+  );
+}
+
+/** When the published page closes to guests. Both editors show it under 행사 일시. */
+export function ClosingField({ value, onChange }: { value: Invitation["closeAfterDays"]; onChange: (v: Invitation["closeAfterDays"]) => void }) {
+  return (
+    <div style={{ marginTop: 14 }}>
+      <label className="insp-field">
+        <span className="insp-label">초대장 자동 마감</span>
+        <select className="insp-input" value={String(value ?? 0)} onChange={(e) => onChange(e.target.value === "never" ? "never" : Number(e.target.value))}>
+          {CLOSE_CHOICES.map((c) => (
+            <option key={c.value} value={c.value}>{c.label}</option>
+          ))}
+        </select>
+      </label>
+      <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
+        마감되면 하객에게는 ‘마감된 초대장’ 화면만 보여요. 내용과 받은 응답은 지워지지 않아요.
+      </div>
+    </div>
   );
 }
 
