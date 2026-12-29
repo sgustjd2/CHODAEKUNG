@@ -127,6 +127,7 @@
    dimmed so it reads as a placeholder to replace; it clears on first tap and is dropped on publish.
    Editor-only (the class is never rendered on the public page). :focus below re-solidifies it. */
 .iv-editable.iv-example { opacity: 0.45; }
+.check-item.example :is(.check-text, .check-owner) { opacity: 0.45; }
 /* Over a photo cover 45% white all but disappears, so cover hints stay brighter. */
 :is(.iv-cover, .ivb-cover, .gcover, .g-cover) .iv-editable.iv-example { opacity: 0.75; }
 .iv-editable.iv-example:focus { opacity: 1; }

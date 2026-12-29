@@ -144,3 +144,31 @@ test("a number with zeros in it is a real account", () => {
   for (const a of rowsOf(mine)!.accounts) a.number = "100-000-0001";
   expect(splitExamples(mine, null, new Map()).accounts).toBeUndefined();
 });
+
+const trip = () => structuredClone(sampleInvitations["yangyang-mt"]);
+const contentOf = <T,>(i: Invitation, type: string) => i.sections.find((s) => s.type === type)?.content as T;
+type Rows = { items: { text?: string; title?: string }[] };
+
+test("untouched checklist and trip-day rows drop out, on screen or not", () => {
+  const r = splitExamples(trip(), trip(), new Map());
+  expect(r.removed).toEqual(expect.arrayContaining(["checklist", "dayPlan"]));
+  expect(r.data.sections.map((s) => s.type)).not.toEqual(expect.arrayContaining(["checklist"]));
+  expect(r.data.sections.map((s) => s.type)).not.toContain("dayPlan");
+});
+
+test("a rewritten checklist row and a rewritten later-day row stay", () => {
+  const mine = trip();
+  contentOf<Rows>(mine, "checklist").items[1].text = "우산";
+  contentOf<{ days: Rows[] }>(mine, "dayPlan").days[1].items[0].title = "내가 고친 일정";
+  const r = splitExamples(mine, trip(), new Map());
+  expect(contentOf<Rows>(r.data, "checklist").items.map((x) => x.text)).toEqual(["우산"]);
+  expect(contentOf<{ days: Rows[] }>(r.data, "dayPlan").days.map((d) => d.items.map((x) => x.title))).toEqual([["내가 고친 일정"]]);
+  expect(r.removed).toBeUndefined();
+});
+
+test("example rows are still recognised after a reload reorders keys, and after a row is deleted", () => {
+  const mine = trip();
+  const list = contentOf<{ items: object[] }>(mine, "checklist");
+  list.items = list.items.slice(1).map((row) => Object.fromEntries(Object.entries(row).reverse()));
+  expect(splitExamples(mine, trip(), new Map()).removed).toContain("checklist");
+});

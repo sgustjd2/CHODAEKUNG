@@ -1,6 +1,6 @@
 import { coverShowsPhoto, locationShowsPhoto } from "../photo";
 import { flattenText, getAtPath } from "./path";
-import type { AccountContent, CoverContent, Invitation, Section, SectionType, ThemeId } from "./types";
+import type { AccountContent, ChecklistContent, CoverContent, DayPlanContent, Invitation, Section, SectionType, ThemeId } from "./types";
 
 /** Not worth a reminder: decoration, and `party` (the published page replaces it with real RSVP counts). */
 const DECORATIVE = /^(eyebrow|brand|seal|connector|calendar|vsWord|costEb|party|pill)(\.|$)/;
@@ -18,7 +18,41 @@ export type ExampleReport = {
   left: { secId: string; type: SectionType; values: string[] }[];
   /** Example bank accounts left out; `gone` when none were left and the section went with them. */
   accounts?: { removed: number; gone: boolean };
+  /** Sections left out whole because every row in them was still the example's. */
+  removed?: SectionType[];
 };
+
+// a saved draft comes back from the database (jsonb) with its keys reordered
+const canon = (v: unknown) =>
+  JSON.stringify(v, (_, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+
+/** Is this list row one of the example's, word for word? Wherever it sits: deleting a row shifts the rest. */
+export const exampleRow = (row: object, examples: object[] = []) => examples.some((e) => canon(e) === canon(row));
+
+/** A checklist's rows are checkboxes and only one trip day is on screen, so the preview can't mark these
+ * two field by field; their rows are compared here instead. Null when there is nothing to leave out. */
+function dropExampleRows(sec: Section, def: Section["content"] | undefined) {
+  if (!def) return null;
+  let removed = 0;
+  const own = <T extends object>(rows: T[], example: T[] = []) => {
+    const kept = rows.filter((r) => !exampleRow(r, example));
+    removed += rows.length - kept.length;
+    return kept;
+  };
+  if (sec.type === "checklist") {
+    const items = own(sec.content.items, (def as ChecklistContent).items);
+    return removed ? { content: { ...sec.content, items }, removed, empty: !items.length } : null;
+  }
+  if (sec.type === "dayPlan") {
+    // a day goes with its rows; one the creator emptied themselves stays
+    const days = sec.content.days.flatMap((d, i) => {
+      const items = own(d.items, (def as DayPlanContent).days[i]?.items);
+      return items.length || !d.items.length ? [{ ...d, items }] : [];
+    });
+    return removed ? { content: { ...sec.content, days }, removed, empty: !days.length } : null;
+  }
+  return null;
+}
 
 /** The example bank rows read "000-0000-0000": a number of nothing but zeros is nobody's account. Account
  * rows have no data-edit markers, so they are judged by the number, which also covers a section added later
@@ -65,8 +99,17 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
       if (!real.length) return [];
     }
     const def = defBy.get(sec.id);
+    const trimmed = dropExampleRows(sec, def);
+    if (trimmed) {
+      report.dropped += trimmed.removed;
+      if (trimmed.empty) {
+        (report.removed ??= []).push(sec.type);
+        return [];
+      }
+    }
+    const byRow = sec.type === "checklist" ? "items." : sec.type === "dayPlan" ? "days." : null; // done above
     // nothing to compare text with in a section the example never had
-    const own = def ? [...(paths.get(sec.id) ?? [])] : [];
+    const own = def ? [...(paths.get(sec.id) ?? [])].filter((p) => !byRow || !p.startsWith(byRow)) : [];
     const isPristine = (p: string) => {
       const d = flattenText(getAtPath(def, p));
       return d !== "" && flattenText(getAtPath(sec.content, p)) === d;
@@ -91,7 +134,7 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
     if (photos) values.unshift(sec.type === "gallery" ? `예시 사진 ${photos}장` : "예시 사진"); // first: the line is cut off at the end
     if (values.length) report.left.push({ secId: sec.id, type: sec.type, values: [...new Set(values)] });
 
-    let content = sec.content as Record<string, unknown>;
+    let content = (trimmed?.content ?? sec.content) as Record<string, unknown>;
     if (real.length < rows.length) content = { ...content, accounts: real };
     for (const arr of new Set([...gone].map((key) => key.split(".")[0]))) {
       const cur = content[arr];

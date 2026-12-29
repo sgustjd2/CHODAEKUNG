@@ -193,6 +193,15 @@ test("clearing a field and typing anew doesn't take the editor down", async ({ p
   await expect(page.getByRole("heading", { name: "문제가 발생했어요" })).toHaveCount(0);
 });
 
+test("untouched 준비물 and trip-day rows are left out, and the publish dialog says so", async ({ page }) => {
+  await page.goto("/editor?template=yangyang-mt");
+  const editor = page.locator(".ed-mobile");
+  await expect(editor.locator(".check-item.example").first()).toBeAttached();
+  await editor.locator('button[aria-label="발행"]').click();
+  const box = page.getByRole("region", { name: "아직 예시 그대로인 곳이 있어요" });
+  await expect(box).toContainText("섹션은 통째로 빠져요");
+});
+
 test("changing 행사 일시 carries into the cover and date card", async ({ page }) => {
   await page.goto("/editor?template=jisoo-minjun");
   const editor = page.locator(".ed-mobile");

@@ -1,18 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { TlSection } from "./tl-section";
+import { EditContext } from "../../editable";
+import { exampleRow } from "@/lib/invitation/examples";
 import type { ChecklistContent } from "@/lib/invitation/types";
 
 export function TimelineChecklist({ content }: { content: ChecklistContent }) {
   const [checked, setChecked] = useState<boolean[]>(content.items.map((i) => !!i.checked));
+  // editor only: rows still word for word the template's read as hints (they're left out on publish)
+  const examples = (useContext(EditContext)?.defaultContent as ChecklistContent | undefined)?.items;
   return (
     <TlSection eyebrow={content.eyebrow} title={content.title} tint={content.tint}>
       <div className="checklist">
         {content.items.map((it, i) => (
           <div
             key={i}
-            className={`check-item${checked[i] ? " checked" : ""}`}
+            className={`check-item${checked[i] ? " checked" : ""}${exampleRow(it, examples) ? " example" : ""}`}
             role="checkbox"
             aria-checked={checked[i]}
             tabIndex={0}
