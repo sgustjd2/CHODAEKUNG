@@ -306,7 +306,7 @@ export function PublishDialog({
           <div className="r-section">
             <div className="r-lbl">Step 1 · Visibility</div>
             <div className="r-title">공개 상태를 선택하세요</div>
-            <p className="r-desc" style={{ marginBottom: 14 }}>누구에게 보여줄지 결정할 수 있어요. 언제든 대시보드에서 변경 가능해요.</p>
+            <p className="r-desc" style={{ marginBottom: 14 }}>누구에게 보여줄지 결정할 수 있어요. 편집기에서 다시 발행하면 바꿀 수 있어요.</p>
             <div className="vis-group">
               {VIS.map((v) => (
                 <button key={v.id} type="button" className={`vis-item${vis === v.id ? " selected" : ""}`} onClick={() => setVis(v.id)}>
