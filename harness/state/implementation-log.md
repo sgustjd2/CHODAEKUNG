@@ -1450,4 +1450,4 @@ tsc 0, 전체 e2e+unit 103 passed(회귀 없음), `next build --webpack` 통과.
 - `invitations.lock_hash`(scrypt, `data`와 분리)·`lock_tries`·`lock_window` + `take_unlock_try` 함수: `supabase/migrations/0012_invitation_lock.sql`. **SQL을 먼저 적용한 뒤 배포**(칸이 없으면 공개 페이지가 오류).
 - 서버가 확인하기 전에는 내용을 보내지 않음: `/i/` 본문·메타·OG 카드, 방명록·참석 명단·인원, 참석 응답, 하객 사진(`lock.ts`의 `mayEnter`). 잠긴 링크 미리보기는 제작자가 직접 적은 공유 제목·설명·사진만.
 - 10분에 30번 틀리면 잠시 잠김(맞으면 횟수 반납). 비밀번호를 바꾸면 이전 쿠키 무효.
-- 로컬에서 임시 대체 DB로 빌드해 18개 흐름 확인. 실제 Postgres의 함수 동작은 SQL 적용 후 확인 필요.
+- 로컬에서 임시 대체 DB로 빌드해 18개 흐름 확인. 같은 날 SQL을 실서비스 DB에 적용하고 b7cbb40 배포. 실사이트에서 시험 초대장(확인 후 삭제)으로 잠금 화면·내용 비노출·링크 미리보기, 실제 Postgres의 횟수 제한 확인. 남은 확인: 실제 계정으로 비밀번호를 정해 발행하고 입력해 열기.
