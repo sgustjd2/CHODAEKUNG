@@ -5,6 +5,13 @@ import type { AccountContent, ChecklistContent, CoverContent, DayPlanContent, In
 /** Not worth a reminder: decoration, and `party` (the published page replaces it with real RSVP counts). */
 const DECORATIVE = /^(eyebrow|brand|seal|connector|calendar|vsWord|costEb|party|pill)(\.|$)/;
 
+/** The list each of these sections is made of: with only the heading left, the section is left out too. */
+const ROWS: Partial<Record<SectionType, string>> = {
+  champions: "items", contact: "people", details: "info", family: "sides", gInfo: "cells", interview: "items", lanes: "players",
+  matchInfo: "cells", menu: "cards", notice: "items", profile: "people", roster: "groups", route: "stops", rules: "rules",
+  schedule: "items", tierChart: "cols", timeline: "items", transport: "items",
+};
+
 export type ExampleReport = {
   /** What gets published: the invitation without the list items nobody touched. */
   data: Invitation;
@@ -128,7 +135,8 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
     }
     const byRow = sec.type === "checklist" ? "items." : sec.type === "dayPlan" ? "days." : null; // done above
     // nothing to compare text with in a section the example never had
-    const own = def ? [...(paths.get(sec.id) ?? [])] : [];
+    // (countdown cells are the unit labels under a live timer, never example rows)
+    const own = def ? [...(paths.get(sec.id) ?? [])].filter((p) => sec.type !== "countdown" || !p.startsWith("cells.")) : [];
     const isPristine = (p: string) => isExampleText(sec.content, def, p);
     // already left out above, so not worth warning about
     const leftOut = (p: string) => {
@@ -137,7 +145,26 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
     };
     const itemOf = (p: string) => p.match(/^([^.]+\.\d+)(?:\.|$)/)?.[1];
     const items = new Set(own.filter((p) => !byRow || !p.startsWith(byRow)).map(itemOf).filter((k): k is string => !!k));
-    const gone = new Set([...items].filter((key) => own.filter((p) => itemOf(p) === key).every(isPristine)));
+    // a row goes only if nothing in it was touched, the fields only the panel edits (icon, photo) included
+    const untouched = (key: string) => exampleRow(getAtPath(sec.content, key) as object, getAtPath(def, key.split(".")[0]) as object[]);
+    const gone = new Set([...items].filter((key) => untouched(key) && own.filter((p) => itemOf(p) === key).every(isPristine)));
+
+    let content = (trimmed?.content ?? sec.content) as Record<string, unknown>;
+    if (real.length < rows.length) content = { ...content, accounts: real };
+    for (const arr of new Set([...gone].map((key) => key.split(".")[0]))) {
+      const cur = content[arr];
+      if (!Array.isArray(cur)) continue;
+      const kept = cur.filter((_, i) => !gone.has(`${arr}.${i}`));
+      report.dropped += cur.length - kept.length;
+      content = { ...content, [arr]: kept };
+    }
+    // emptied just now, and nothing else to show (real RSVP counts, a prize)
+    const list = ROWS[sec.type];
+    const size = (c: unknown) => (list ? (getAtPath(c, list) as unknown[] | undefined)?.length ?? 0 : 0);
+    if (size(sec.content) && !size(content) && !content.party && !content.prize) {
+      (report.removed ??= []).push(sec.type);
+      return [];
+    }
 
     const values = own
       .filter((p) => !DECORATIVE.test(p) && !gone.has(itemOf(p) ?? "") && !leftOut(p) && isPristine(p))
@@ -154,16 +181,6 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
     report.photos += photos;
     if (photos) values.unshift(sec.type === "gallery" ? `예시 사진 ${photos}장` : "예시 사진"); // first: the line is cut off at the end
     if (values.length) report.left.push({ secId: sec.id, type: sec.type, values: [...new Set(values)] });
-
-    let content = (trimmed?.content ?? sec.content) as Record<string, unknown>;
-    if (real.length < rows.length) content = { ...content, accounts: real };
-    for (const arr of new Set([...gone].map((key) => key.split(".")[0]))) {
-      const cur = content[arr];
-      if (!Array.isArray(cur)) continue;
-      const kept = cur.filter((_, i) => !gone.has(`${arr}.${i}`));
-      report.dropped += cur.length - kept.length;
-      content = { ...content, [arr]: kept };
-    }
     return [content === sec.content ? sec : ({ ...sec, content } as Section)];
   });
   if (report.dropped || report.accounts) report.data = { ...inv, sections };

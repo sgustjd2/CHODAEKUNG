@@ -184,7 +184,8 @@ test("deleting a row doesn't publish the example rows below it", () => {
   const mine = withTimeline();
   stops(mine).splice(0, 1);
   const r = splitExamples(mine, withTimeline(), marked(mine, "timeline", "items", stops(mine).length));
-  expect(stops(r.data)).toEqual([]);
+  expect(r.data.sections.map((s) => s.type)).not.toContain("timeline"); // no rows left: the heading goes too
+  expect(r.removed).toContain("timeline");
 });
 
 test("a shifted row that was partly rewritten stays, and its leftover sentence is warned about", () => {
@@ -207,4 +208,31 @@ test("a partly rewritten trip-day row is still warned about", () => {
   const warned = r.left.find((x) => x.type === "dayPlan")!.values;
   expect(warned).toContain(day[1].desc);
   expect(warned).not.toContain(day[0].desc); // that row is left out
+});
+
+test("a list the creator emptied themselves keeps its section", () => {
+  const mine = withTimeline();
+  stops(mine).length = 0;
+  const r = splitExamples(mine, withTimeline(), new Map());
+  expect(r.data.sections.map((s) => s.type)).toContain("timeline");
+});
+
+/** Markers for one field of each row of a list. */
+const markRows = (i: Invitation, type: string, list: string, field: string, rows: number) =>
+  new Map([[i.sections.find((s) => s.type === type)!.id, new Set(Array.from({ length: rows }, (_, n) => `${list}.${n}.${field}`))]]);
+const withType = (type: string) => structuredClone(Object.values(sampleInvitations).find((i) => i.sections.some((s) => s.type === type))!);
+
+test("untouched countdown unit labels are not example rows", () => {
+  const mine = withType("countdown");
+  const { cells } = contentOf<{ cells: object[] }>(mine, "countdown");
+  const r = splitExamples(mine, withType("countdown"), markRows(mine, "countdown", "cells", "l", cells.length));
+  expect(contentOf<{ cells: object[] }>(r.data, "countdown").cells).toHaveLength(cells.length);
+});
+
+test("a row changed only in the panel (a champion's icon) stays", () => {
+  const mine = withType("champions");
+  const { items } = contentOf<{ items: { icon: string }[] }>(mine, "champions");
+  items[1].icon = "🐉";
+  const r = splitExamples(mine, withType("champions"), markRows(mine, "champions", "items", "lane", items.length));
+  expect(contentOf<{ items: { icon: string }[] }>(r.data, "champions").items.map((x) => x.icon)).toEqual(["🐉"]);
 });

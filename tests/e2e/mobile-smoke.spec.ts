@@ -126,7 +126,8 @@ test("the publish dialog lists what still reads as the template's example", asyn
   await page.locator('.ed-mobile button[aria-label="발행"]').click();
   // the wizard date above is past, so the dialog also has its 마감 warning box
   const box = page.locator(".pub-examples", { hasText: "아직 예시 그대로" });
-  await expect(box).toContainText("이렇게 놀아요"); // an untouched example heading
+  await expect(box).toContainText("정보 딱이만큼"); // an untouched example heading
+  await expect(box).toContainText(/예시뿐인 .+ 섹션은 통째로 빠져요/); // the timeline, all example rows
   await expect(box).not.toContainText("강남 번개모임"); // what the creator typed is theirs
   await expect(box).toContainText(/목록 항목 \d+개는 빠져요/);
 });
@@ -152,7 +153,8 @@ test("a section added while editing is an example too", async ({ page }) => {
   await expect(editor.locator('[data-sec-id^="notice-"] .iv-example').first()).toBeAttached();
   await editor.locator(".m-backdrop.open").click({ position: { x: 10, y: 10 } }); // close the sheet
   await editor.locator('button[aria-label="발행"]').click();
-  await expect(page.locator(".pub-examples li", { hasText: "안내" })).toContainText("알아두면 좋아요");
+  // untouched, so it's left out whole rather than published as a bare heading
+  await expect(page.getByRole("region", { name: "아직 예시 그대로인 곳이 있어요" })).toContainText(/예시뿐인 .*‘안내’.*섹션은 통째로 빠져요/);
 });
 
 test("an added 인터뷰's example questions are hints, and typing over one keeps it", async ({ page }) => {

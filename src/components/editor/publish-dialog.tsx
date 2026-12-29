@@ -414,7 +414,7 @@ export function PublishDialog({
                   </>
                 )}
                 {examples.dropped > 0 && ` 손대지 않은 목록 항목 ${examples.dropped}개는 빠져요.`}
-                {examples.removed && ` 예시뿐인 ${examples.removed.map((t) => `‘${metaFor(t).label}’`).join(", ")} 섹션은 통째로 빠져요.`}
+                {examples.removed && ` 예시뿐인 ${[...new Set(examples.removed)].map((t) => `‘${metaFor(t).label}’`).join(", ")} 섹션은 통째로 빠져요.`}
               </p>
               <ul>
                 {examples.eventStart && (
