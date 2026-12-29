@@ -1,5 +1,5 @@
 import { coverShowsPhoto } from "@/lib/photo";
-import type { CoverContent, CoverLayout, Invitation, Line, RevealAnim, Section, SectionType, ThemeId } from "@/lib/invitation/types";
+import type { CoverContent, CoverLayout, GalleryLayout, Invitation, Line, RevealAnim, Section, SectionType, ThemeId } from "@/lib/invitation/types";
 
 /** Shared editor constants + helpers used by both the desktop and mobile layouts. */
 
@@ -70,6 +70,15 @@ export const SECTION_META: Partial<Record<SectionType, { label: string; icon: st
   attendees: { label: "참석자 명단", icon: "ic-users" },
 };
 export const metaFor = (t: SectionType) => SECTION_META[t] ?? { label: t, icon: "ic-info" };
+
+export const GALLERY_LAYOUTS: { id: GalleryLayout; label: string }[] = [
+  { id: "theme", label: "테마 기본" },
+  { id: "grid", label: "2열" },
+  { id: "three", label: "3열" },
+  { id: "masonry", label: "원본 비율" },
+  { id: "slide", label: "넘겨보기" },
+  { id: "stack", label: "한 장씩" },
+];
 
 export const COVER_PHOTOS = ["romantic_wedding", "wedding_gallery_2", "hero_flatlay", "minimal_birthday"];
 

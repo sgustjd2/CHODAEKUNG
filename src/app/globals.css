@@ -35,6 +35,9 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .insp-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
 .insp-photo { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .insp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.insp-photo button.mv { top: auto; right: auto; bottom: 3px; width: 26px; height: 26px; font-size: 17px; }
+.insp-photo button.mv.prev { left: 3px; }
+.insp-photo button.mv.next { right: 3px; }
 .insp-photo button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(42,42,62,0.75); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
 /* Accessibility: a clear, consistent keyboard focus ring (CLAUDE.md §10).

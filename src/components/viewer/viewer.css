@@ -1173,6 +1173,19 @@
 
 /* Gallery lightbox — tap a photo to view it full-screen (see lightbox.tsx). */
 .iv-lb-src { cursor: zoom-in; }
+
+/* Gallery arrangements the creator can pick (shots.tsx), independent of the theme. */
+.iv-shots { margin-top: 16px; }
+.iv-shots img { width: 100%; object-fit: cover; border-radius: 8px; }
+.iv-shots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.iv-shots-grid img { aspect-ratio: 3/4; }
+.iv-shots-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.iv-shots-three img { aspect-ratio: 1; }
+.iv-shots-masonry { columns: 2; column-gap: 6px; }
+.iv-shots-masonry img { margin-bottom: 6px; break-inside: avoid; }
+.iv-shots-slide { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.iv-shots-slide img { flex: 0 0 82%; min-width: 0; aspect-ratio: 3/4; scroll-snap-align: center; } /* min-width: else width:100% wins, and the next photo never peeks */
+.iv-shots-stack { display: flex; flex-direction: column; gap: 10px; }
 .iv-lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .iv-lb-img { max-width: 94vw; max-height: 90vh; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
 .iv-lb-btn { position: absolute; background: rgba(255, 255, 255, 0.14); color: #fff; border: none; border-radius: 999px; cursor: pointer; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); padding: 0; }

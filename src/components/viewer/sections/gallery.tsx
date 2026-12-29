@@ -5,6 +5,7 @@ import { Editable } from "../editable";
 import { photoUrl } from "@/lib/photo";
 import { lightboxTriggerProps } from "../lightbox";
 import type { GalleryContent } from "@/lib/invitation/types";
+import { Shots } from "../shots";
 
 export function GallerySection({ content }: { content: GalleryContent }) {
   const srcs = content.images.map((im) => photoUrl(im.src));
@@ -14,12 +15,14 @@ export function GallerySection({ content }: { content: GalleryContent }) {
       <div className="iv-title" style={{ marginBottom: 20 }}>
         <Editable path="title" multiline><Rich lines={content.title} /></Editable>
       </div>
-      <div className="iv-gallery-grid">
-        {content.images.map((im, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={srcs[i]} alt="" loading="lazy" decoding="async" className={`iv-lb-src${im.tall ? " tall" : ""}`} {...lightboxTriggerProps(srcs, i)} />
-        ))}
-      </div>
+      <Shots content={content}>
+        <div className="iv-gallery-grid">
+          {content.images.map((im, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={srcs[i]} alt="" loading="lazy" decoding="async" className={`iv-lb-src${im.tall ? " tall" : ""}`} {...lightboxTriggerProps(srcs, i)} />
+          ))}
+        </div>
+      </Shots>
     </div>
   );
 }

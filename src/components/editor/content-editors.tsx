@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { COVER_CROP_ASPECT, COVER_LAYOUTS, coverImagePatch, coverPhotosFor, linesToText, plainTitle, textToLines } from "./editor-shared";
+import { useEffect, useRef, useState } from "react";
+import { COVER_CROP_ASPECT, COVER_LAYOUTS, GALLERY_LAYOUTS, coverImagePatch, coverPhotosFor, linesToText, plainTitle, textToLines } from "./editor-shared";
 import { ImageCropper } from "./image-cropper";
 import { AddressSearch } from "@/components/ui/address-search";
 import { locationShowsPhoto, photoUrl } from "@/lib/photo";
 import { uploadPhoto } from "@/lib/db/upload";
 import { CLOSE_CHOICES } from "@/lib/invitation/closing";
 import { listMyMediaAction } from "@/lib/invitation/actions";
-import { canAddGalleryPhoto, FREE_LIMITS } from "@/lib/invitation/entitlements";
+import { canAddGalleryPhoto, FREE_LIMITS, isPremium } from "@/lib/invitation/entitlements";
 import { UpgradeCta } from "@/components/premium/upgrade-cta";
 import type {
   AcceptContent,
@@ -216,6 +216,17 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           <h5>갤러리</h5>
           <Field label="Eyebrow" value={gallery.content.eyebrow} onChange={(v) => patch(gallery.id, { eyebrow: v } satisfies Partial<GalleryContent>)} />
           <Field label="제목" value={plainTitle(gallery.content.title)} onChange={(v) => patch(gallery.id, { title: [[v]] } satisfies Partial<GalleryContent>)} />
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--fg-2, #4a4a5a)", margin: "14px 0 8px" }}>사진 배치</div>
+          <div className="radio-group">
+            {GALLERY_LAYOUTS.map((l) => {
+              const on = (gallery.content.layout ?? "theme") === l.id;
+              return (
+                <button key={l.id} type="button" className={`radio-btn${on ? " active" : ""}`} aria-pressed={on} onClick={() => patch(gallery.id, { layout: l.id } satisfies Partial<GalleryContent>)}>
+                  {l.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="insp-photos">
             {gallery.content.images.map((im, i) => (
               <div key={i} className="insp-photo">
@@ -224,11 +235,26 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
                 <button type="button" aria-label="사진 삭제" onClick={() => patch(gallery.id, { images: gallery.content.images.filter((_, j) => j !== i) })}>
                   ×
                 </button>
+                {i > 0 && (
+                  <button type="button" className="mv prev" aria-label={`사진 ${i + 1} 앞으로`} onClick={() => patch(gallery.id, { images: swapped(gallery.content.images, i, i - 1) })}>
+                    ‹
+                  </button>
+                )}
+                {i < gallery.content.images.length - 1 && (
+                  <button type="button" className="mv next" aria-label={`사진 ${i + 1} 뒤로`} onClick={() => patch(gallery.id, { images: swapped(gallery.content.images, i, i + 1) })}>
+                    ›
+                  </button>
+                )}
               </div>
             ))}
           </div>
           {canAddGalleryPhoto(draft, gallery.content.images.length) ? (
-            <PhotoUpload onUploaded={(url) => patch(gallery.id, { images: [...gallery.content.images, { src: url }] })} />
+            <PhotoUpload
+              label="+ 사진 여러 장 올리기"
+              max={isPremium(draft) ? undefined : FREE_LIMITS.galleryPhotos - gallery.content.images.length}
+              onUploaded={(url) => patch(gallery.id, { images: [...gallery.content.images, { src: url }] })}
+              onUploadedMany={(urls) => patch(gallery.id, { images: [...gallery.content.images, ...urls.map((src) => ({ src }))] })}
+            />
           ) : (
             <UpgradeCta compact feature="capacity" title={`갤러리 사진은 무료 ${FREE_LIMITS.galleryPhotos}장까지예요`} />
           )}
@@ -661,6 +687,8 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   );
 }
 
+const swapped = <T,>(list: T[], a: number, b: number) => list.map((x, i) => (i === a ? list[b] : i === b ? list[a] : x));
+
 /** When the published page closes to guests. Both editors show it under 행사 일시. */
 export function ClosingField({ value, onChange }: { value: Invitation["closeAfterDays"]; onChange: (v: Invitation["closeAfterDays"]) => void }) {
   return (
@@ -695,8 +723,29 @@ function Field({ label, value, onChange, textarea }: { label: string; value: str
   );
 }
 
-export function PhotoUpload({ onUploaded, label, showLibrary = true, cropAspect }: { onUploaded: (url: string) => void; label?: string; showLibrary?: boolean; cropAspect?: number }) {
+/** `onUploadedMany` lets the picker take several files (up to `max`), handed over together. */
+export function PhotoUpload({
+  onUploaded,
+  onUploadedMany,
+  max = Infinity,
+  label,
+  showLibrary = true,
+  cropAspect,
+}: {
+  onUploaded: (url: string) => void;
+  onUploadedMany?: (urls: string[]) => void;
+  max?: number;
+  label?: string;
+  showLibrary?: boolean;
+  cropAspect?: number;
+}) {
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  // an upload finishes renders later: hand the result to the newest callbacks, not the ones it started with
+  const done = useRef({ onUploaded, onUploadedMany });
+  useEffect(() => {
+    done.current = { onUploaded, onUploadedMany };
+  });
   const [err, setErr] = useState("");
   const [libOpen, setLibOpen] = useState(false);
   const [lib, setLib] = useState<{ path: string; url: string }[] | null>(null);
@@ -708,8 +757,36 @@ export function PhotoUpload({ onUploaded, label, showLibrary = true, cropAspect 
     setErr("");
     const res = await uploadPhoto(file);
     setBusy(false);
-    if ("url" in res) onUploaded(res.url);
+    if ("url" in res) done.current.onUploaded(res.url);
     else setErr(res.error);
+  };
+
+  const uploadMany = async (files: File[]) => {
+    const picked = files.slice(0, max);
+    setBusy(true);
+    setErr("");
+    const urls: string[] = [];
+    let failed = "";
+    for (const [i, file] of picked.entries()) {
+      setProgress(`${i + 1}/${picked.length} 올리는 중…`);
+      const res = await uploadPhoto(file);
+      if ("url" in res) urls.push(res.url);
+      else failed = res.error;
+    }
+    setBusy(false);
+    setProgress("");
+    if (urls.length) done.current.onUploadedMany?.(urls);
+    if (picked.length < files.length) failed ||= `남은 자리만큼 ${picked.length}장만 올렸어요.`;
+    setErr(failed);
+  };
+
+  // from the file picker, or dropped onto the button
+  const take = (files: File[]) => {
+    if (!files.length || busy) return;
+    // With a crop aspect (cover), frame it first; otherwise upload straight away.
+    if (cropAspect) setCropFile(files[0]);
+    else if (onUploadedMany) void uploadMany(files);
+    else void doUpload(files[0]);
   };
 
   const toggleLib = async () => {
@@ -730,20 +807,26 @@ export function PhotoUpload({ onUploaded, label, showLibrary = true, cropAspect 
   return (
     <div>
       <div style={{ display: "flex", gap: 6 }}>
-        <label className="insp-add" style={{ flex: 1, textAlign: "center", cursor: busy ? "default" : "pointer" }}>
-          {busy ? "업로드 중…" : (label ?? "+ 사진 업로드")}
+        <label
+          className="insp-add"
+          style={{ flex: 1, textAlign: "center", cursor: busy ? "default" : "pointer" }}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            take([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")));
+          }}
+        >
+          {busy ? progress || "업로드 중…" : (label ?? "+ 사진 업로드")}
           <input
             type="file"
             accept="image/*"
+            multiple={!!onUploadedMany}
             hidden
             disabled={busy}
             onChange={(e) => {
-              const file = e.target.files?.[0];
+              const files = [...(e.target.files ?? [])];
               e.target.value = "";
-              if (!file) return;
-              // With a crop aspect (cover), frame it first; otherwise upload straight away.
-              if (cropAspect) setCropFile(file);
-              else void doUpload(file);
+              take(files);
             }}
           />
         </label>

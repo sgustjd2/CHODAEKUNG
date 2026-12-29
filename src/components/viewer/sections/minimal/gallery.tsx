@@ -6,6 +6,7 @@ import { MinimalHead } from "./section-head";
 import { photoUrl } from "@/lib/photo";
 import { lightboxTriggerProps } from "../../lightbox";
 import type { GalleryContent } from "@/lib/invitation/types";
+import { Shots } from "../../shots";
 
 export function MinimalGallery({ content, index }: { content: GalleryContent; index?: number }) {
   const [big, ...rest] = content.images;
@@ -16,16 +17,18 @@ export function MinimalGallery({ content, index }: { content: GalleryContent; in
       <div className="ivm-title">
         <Editable path="title" multiline><Rich lines={content.title} /></Editable>
       </div>
-      <div className="ivm-gallery">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {big && <img className="big iv-lb-src" src={srcs[0]} alt="" loading="lazy" decoding="async" {...lightboxTriggerProps(srcs, 0)} />}
-        <div className="col-r">
-          {rest.map((im, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={srcs[i + 1]} alt="" loading="lazy" decoding="async" className="iv-lb-src" {...lightboxTriggerProps(srcs, i + 1)} />
-          ))}
+      <Shots content={content}>
+        <div className="ivm-gallery">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {big && <img className="big iv-lb-src" src={srcs[0]} alt="" loading="lazy" decoding="async" {...lightboxTriggerProps(srcs, 0)} />}
+          <div className="col-r">
+            {rest.map((im, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={srcs[i + 1]} alt="" loading="lazy" decoding="async" className="iv-lb-src" {...lightboxTriggerProps(srcs, i + 1)} />
+            ))}
+          </div>
         </div>
-      </div>
+      </Shots>
     </div>
   );
 }

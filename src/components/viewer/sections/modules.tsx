@@ -10,6 +10,7 @@ import type { CostContent, GalleryContent, Line, MenuContent, NoticeContent } fr
 import { Editable } from "../editable";
 import { lightboxTriggerProps } from "../lightbox";
 import { Rich } from "../rich-text";
+import { Shots } from "../shots";
 
 function Shell({ eyebrow, title, children }: { eyebrow: string; title: Line[]; children: ReactNode }) {
   const text = lineText(title);
@@ -91,12 +92,14 @@ export function GalleryModule({ content }: { content: GalleryContent }) {
   const srcs = content.images.map((im) => photoUrl(im.src));
   return (
     <Shell eyebrow={content.eyebrow} title={content.title}>
-      <div className="mod-grid">
-        {srcs.map((src, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={src} alt="" loading="lazy" decoding="async" className="iv-lb-src" {...lightboxTriggerProps(srcs, i)} />
-        ))}
-      </div>
+      <Shots content={content}>
+        <div className="mod-grid">
+          {srcs.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={src} alt="" loading="lazy" decoding="async" className="iv-lb-src" {...lightboxTriggerProps(srcs, i)} />
+          ))}
+        </div>
+      </Shots>
     </Shell>
   );
 }

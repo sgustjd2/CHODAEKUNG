@@ -115,7 +115,11 @@ export type LocationContent = {
   tint?: boolean;
 };
 
+/** How a gallery lays its photos out; "theme" (default) is each theme's own arrangement. */
+export type GalleryLayout = "theme" | "grid" | "three" | "masonry" | "slide" | "stack";
+
 export type GalleryContent = {
+  layout?: GalleryLayout;
   eyebrow: string;
   title: Line[];
   images: { src: string; tall?: boolean }[];
