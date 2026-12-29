@@ -186,8 +186,10 @@ export function PublishDialog({
     const res = await publishInvitationAction({ slug, title, theme: invitation.theme, data, visibility, editToken });
     setBusy(false);
     if (res.ok) {
-      setMsg({ ok: true, text: visibility === "draft" ? "초안으로 저장했어요. 링크를 공유하려면 ‘링크만’이나 ‘검색 노출’로 바꿔 발행해 주세요." : "발행됐어요! 아래 링크를 공유하세요." });
-      onPublished({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt, visibility });
+      // the server may keep it a draft: an admin takedown sticks
+      if (res.visibility === "draft" && visibility !== "draft") setMsg({ ok: false, text: "관리자가 공개를 중지한 초대장이에요. 내용은 저장했지만 공개되지 않아요." });
+      else setMsg({ ok: true, text: visibility === "draft" ? "초안으로 저장했어요. 링크를 공유하려면 ‘링크만’이나 ‘검색 노출’로 바꿔 발행해 주세요." : "발행됐어요! 아래 링크를 공유하세요." });
+      onPublished({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt, visibility: res.visibility });
     } else {
       setMsg({ ok: false, text: res.error });
     }

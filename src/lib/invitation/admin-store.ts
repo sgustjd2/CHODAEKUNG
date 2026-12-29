@@ -14,6 +14,8 @@ export type AdminInvitation = {
   title: string;
   theme: string;
   visibility: Visibility;
+  /** Taken down: the owner can't open the link again (0011). */
+  blocked: boolean;
   ownerId: string | null;
   ownerEmail: string;
   tier: "free" | "premium";
@@ -67,7 +69,8 @@ async function fetchAllInvitations(): Promise<InvRow[]> {
 export async function loadAdminData(): Promise<AdminData> {
   if (!isDbEnabled()) return { stats: { users: 0, invitations: 0, published: 0, totalViews: 0 }, invitations: [], users: [] };
   const db = getServiceClient();
-  const [authUsers, rows] = await Promise.all([fetchAllAuthUsers(), fetchAllInvitations()]);
+  const [authUsers, rows, blocks] = await Promise.all([fetchAllAuthUsers(), fetchAllInvitations(), db.from("blocked_invitations").select("slug")]);
+  const blocked = new Set((blocks.data ?? []).map((b) => b.slug));
 
   const userById = new Map(authUsers.map((u) => [u.id, u]));
   const emailFor = (id: string | null) => (id && userById.get(id)?.email) || "(비회원/링크)";
@@ -86,6 +89,7 @@ export async function loadAdminData(): Promise<AdminData> {
     title: r.title,
     theme: r.theme,
     visibility: r.visibility,
+    blocked: blocked.has(r.slug),
     ownerId: r.owner_id,
     ownerEmail: emailFor(r.owner_id),
     tier: r.data?.tier === "premium" ? "premium" : "free",
@@ -137,11 +141,23 @@ export async function adminDeleteInvitation(slug: string): Promise<{ ok: boolean
   return { ok: true };
 }
 
-/** Set any invitation's visibility (admin) — e.g. takedown to 'draft', restore to 'published'. */
+/** Set any invitation's visibility (admin). 'draft' is a takedown: the block list then keeps the owner's next
+ * publish from opening the link again (0011); any other value lifts the block. */
 export async function adminSetVisibility(slug: string, visibility: Visibility): Promise<{ ok: boolean; error?: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 설정되지 않았어요" };
-  const { error } = await getServiceClient().from("invitations").update({ visibility, updated_at: new Date().toISOString() }).eq("slug", slug);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  const db = getServiceClient();
+  if (visibility !== "draft") {
+    // lift the block first, or the row stays a draft
+    const { error } = await db.from("blocked_invitations").delete().eq("slug", slug);
+    if (error) return { ok: false, error: error.message };
+  }
+  const { error } = await db.from("invitations").update({ visibility, updated_at: new Date().toISOString() }).eq("slug", slug);
+  if (error) return { ok: false, error: error.message };
+  if (visibility === "draft") {
+    const { error: e } = await db.from("blocked_invitations").upsert({ slug });
+    if (e) return { ok: false, error: `공개는 중지했지만 다시 발행하는 것은 막지 못했어요: ${e.message}` };
+  }
+  return { ok: true };
 }
 
 /** Grant/revoke premium across ALL of a user's invitations (tier lives per-invitation in data). */

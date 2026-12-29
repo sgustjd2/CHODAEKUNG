@@ -25,7 +25,7 @@ export async function publishInvitationAction(input: {
   data: Invitation;
   visibility: Visibility;
   editToken?: string;
-}): Promise<{ ok: true; slug: string; editToken: string; url: string; updatedAt: string } | { ok: false; error: string }> {
+}): Promise<{ ok: true; slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility } | { ok: false; error: string }> {
   // No login required to publish, so this is a public write: bound its size, reject unknown enums.
   const v = validatePublish(input);
   if (!v.ok) return v;
@@ -35,7 +35,7 @@ export async function publishInvitationAction(input: {
   const data: Invitation = { ...input.data, slug };
   const res = await upsertInvitation({ slug, title: v.value.title, theme: v.value.theme, data, visibility: v.value.visibility, editToken: input.editToken, ownerId: user?.id });
   if (!res.ok) return res;
-  return { ok: true, slug, editToken: res.editToken, url: `/i/${slug}`, updatedAt: res.updatedAt };
+  return { ok: true, slug, editToken: res.editToken, url: `/i/${slug}`, updatedAt: res.updatedAt, visibility: res.visibility };
 }
 
 /** Invitations owned by the signed-in user (dashboard). */

@@ -132,7 +132,7 @@ export async function upsertInvitation(rec: {
   data: Invitation;
   editToken?: string;
   ownerId?: string;
-}): Promise<{ ok: true; editToken: string; updatedAt: string } | { ok: false; error: string }> {
+}): Promise<{ ok: true; editToken: string; updatedAt: string; visibility: Visibility } | { ok: false; error: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 아직 설정되지 않았어요 (.env.local의 Supabase 키 필요)" };
   const db = getServiceClient();
 
@@ -141,16 +141,16 @@ export async function upsertInvitation(rec: {
     if (!canManage(existing, rec.ownerId, rec.editToken)) return { ok: false, error: "이 초대장을 편집할 권한이 없어요" };
     const patch: Record<string, unknown> = { title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, updated_at: new Date().toISOString() };
     if (rec.ownerId && !existing.owner_id) patch.owner_id = rec.ownerId; // claim ownership on first authed publish
-    const { data: saved, error } = await db.from("invitations").update(patch).eq("slug", rec.slug).select("updated_at").single();
-    return error || !saved ? { ok: false, error: error?.message ?? "저장 실패" } : { ok: true, editToken: rec.editToken ?? "", updatedAt: saved.updated_at };
+    const { data: saved, error } = await db.from("invitations").update(patch).eq("slug", rec.slug).select("updated_at, visibility").single();
+    return error || !saved ? { ok: false, error: error?.message ?? "저장 실패" } : { ok: true, editToken: rec.editToken ?? "", updatedAt: saved.updated_at, visibility: saved.visibility };
   }
 
   const { data: created, error } = await db
     .from("invitations")
     .insert({ slug: rec.slug, title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, owner_id: rec.ownerId ?? null })
-    .select("edit_token, updated_at")
+    .select("edit_token, updated_at, visibility")
     .single();
-  return error || !created ? { ok: false, error: error?.message ?? "생성 실패" } : { ok: true, editToken: created.edit_token, updatedAt: created.updated_at };
+  return error || !created ? { ok: false, error: error?.message ?? "생성 실패" } : { ok: true, editToken: created.edit_token, updatedAt: created.updated_at, visibility: created.visibility };
 }
 
 /** Read an invitation the given account owns (for duplicate/manage); null if not found or not owned. */

@@ -137,7 +137,7 @@ function InvitationTable({ rows, pending, run }: { rows: AdminInvitation[]; pend
                   <div className="adm-sub">{r.slug} · {r.theme}</div>
                 </td>
                 <td className="adm-owner">{r.ownerEmail}</td>
-                <td><span className={`adm-badge vis-${r.visibility}`}>{VIS_LABEL[r.visibility] ?? r.visibility}</span></td>
+                <td><span className={`adm-badge vis-${r.visibility}`}>{r.blocked ? "공개중지" : (VIS_LABEL[r.visibility] ?? r.visibility)}</span></td>
                 <td>{r.tier === "premium" ? <span className="adm-badge tier-premium">프리미엄</span> : <span className="adm-badge">무료</span>}</td>
                 <td className="num">{r.views.toLocaleString()}</td>
                 <td className="num">{r.rsvpCount.toLocaleString()}</td>
