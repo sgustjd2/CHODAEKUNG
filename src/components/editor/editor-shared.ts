@@ -153,6 +153,8 @@ export const BG_EFFECTS: { id: BgEffect | "none"; label: string }[] = [
  * so a non-designer gets a coherent look without hand-picking each. `null` = theme default. */
 export const PALETTES: { id: string; label: string; accent: string | null; bg: string | null; text: string | null }[] = [
   { id: "default", label: "기본", accent: null, bg: null, text: null },
+  { id: "white", label: "화이트", accent: "#45454A", bg: "#FFFFFF", text: "#222224" },
+  { id: "gray", label: "그레이", accent: "#45454A", bg: "#F3F3F2", text: "#222224" },
   { id: "blush", label: "블러시", accent: "#E38B8B", bg: "#FDF8F2", text: "#3A2E2E" },
   { id: "peach", label: "피치", accent: "#E29F76", bg: "#FCE7D5", text: "#3A2E2E" },
   { id: "sage", label: "세이지", accent: "#8AA588", bg: "#F1F5F0", text: "#2E3A34" },
@@ -187,6 +189,7 @@ export const COVER_LAYOUTS: { id: CoverLayout; label: string }[] = [
   { id: "photo-center", label: "히어로" },
   { id: "split", label: "스플릿" },
   { id: "text", label: "미니멀" },
+  { id: "frame", label: "액자" },
 ];
 
 export const OPENINGS: { id: "none" | "envelope" | "curtain"; label: string }[] = [

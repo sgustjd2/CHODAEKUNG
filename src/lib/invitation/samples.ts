@@ -8,6 +8,7 @@ import { developerSample } from "./sample-developer";
 import { battleSample, duelSample } from "./sample-battle";
 import { timelineSamples } from "./sample-timeline";
 import { gamingSamples } from "./sample-gaming";
+import { weddingGraySample, weddingWhiteSample } from "./sample-wedding-modern";
 
 /** Placeholder store until a real data layer exists. */
 const samples: Record<string, Invitation> = {
@@ -20,6 +21,9 @@ const samples: Record<string, Invitation> = {
   [duelSample.slug]: duelSample,
   ...Object.fromEntries(timelineSamples.map((s) => [s.slug, s])),
   ...Object.fromEntries(gamingSamples.map((s) => [s.slug, s])),
+  // after romanticSample on purpose: a theme's example content comes from the first sample that has it
+  [weddingWhiteSample.slug]: weddingWhiteSample,
+  [weddingGraySample.slug]: weddingGraySample,
 };
 
 /** Invitations started from a template or a blank canvas have motion on; saved ones keep their choice. */

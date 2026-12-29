@@ -142,14 +142,19 @@ const MOOD_THEME: Record<string, { theme: string; accent?: string }> = {
   celebratory: { theme: "cute", accent: "#C96A6A" },
 };
 
-type StyleDef = { id: string; img?: string; blank?: boolean; cat: string; name: ReactNode; nameText: string };
+type StyleDef = { id: string; img?: string; sample?: string; blank?: boolean; cat: string; name: ReactNode; nameText: string };
+/** Weddings lead with the quiet looks; the rose one stays as a choice. */
+const WEDDING_STYLES: StyleDef[] = [
+  { id: "wedding-white", sample: "wedding-white", img: "tmpl_wedding_white", cat: "모던 · 추천", name: <>모던 <em>화이트</em></>, nameText: "모던 화이트" },
+  { id: "wedding-gray", sample: "wedding-gray", img: "tmpl_wedding_gray", cat: "모던", name: <>모던 <em>그레이</em></>, nameText: "모던 그레이" },
+];
 const BLANK_STYLE: StyleDef = { id: "blank", blank: true, cat: "Blank · Custom", name: <>처음<em>부터</em></>, nameText: "처음부터" };
 
 // Each sample's theme (only the slugs EVENT_SAMPLE points at) → lets the wizard show
 // event-appropriate styles and start a blank editor in the right theme, without importing
 // the (large) sample data into this client bundle.
 const SAMPLE_THEME: Record<string, ThemeId> = {
-  "jisoo-minjun": "romantic", "appa-60": "minimal", "cozy-home": "cute", "after-hours": "editorial",
+  "jisoo-minjun": "romantic", "wedding-white": "romantic", "wedding-gray": "romantic", "appa-60": "minimal", "cozy-home": "cute", "after-hours": "editorial",
   beongae: "timeline", "yangyang-mt": "timeline", "jogi-battle": "battle", matjjang: "battle",
   "lol-quick": "gaming", "lol-rank": "gaming", "mc-party": "gaming",
 };
@@ -182,7 +187,7 @@ export function NewInvitationWizard() {
   const [customMoods, setCustomMoods] = useState<string[]>([]);
   // "필요한 섹션" from the /templates modal; undefined = keep the theme's own section set.
   const [wanted, setWanted] = useState<string[]>();
-  const [template, setTemplate] = useState("rec");
+  const [template, setTemplate] = useState(""); // none picked yet → the event's first (recommended) style
 
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
@@ -241,10 +246,12 @@ export function NewInvitationWizard() {
     event === "custom"
       ? [BLANK_STYLE]
       : [
-          { id: "rec", img: EVENT_COVER[event] ?? THEME_COVER[evTheme], cat: `${THEME_LABEL[evTheme]} · 추천`, name: <>{THEME_LABEL[evTheme]} <em>템플릿</em></>, nameText: `${THEME_LABEL[evTheme]} 템플릿` },
+          ...(event === "wedding" ? WEDDING_STYLES : []),
+          { id: "rec", img: EVENT_COVER[event] ?? THEME_COVER[evTheme], cat: event === "wedding" ? THEME_LABEL[evTheme] : `${THEME_LABEL[evTheme]} · 추천`, name: <>{THEME_LABEL[evTheme]} <em>템플릿</em></>, nameText: `${THEME_LABEL[evTheme]} 템플릿` },
           BLANK_STYLE,
         ];
-  const activeTemplate = styleList.some((s) => s.id === template) ? template : styleList[0].id;
+  const activeStyle = styleList.find((s) => s.id === template) ?? styleList[0];
+  const activeTemplate = activeStyle.id;
 
   // Open the editor: seed the chosen theme's template (or blank for "처음부터"/custom),
   // and hand the typed basics to the editor via sessionStorage.
@@ -267,7 +274,7 @@ export function NewInvitationWizard() {
     } catch {
       /* ignore */
     }
-    const sample = blank ? "" : EVENT_SAMPLE[event] ?? "";
+    const sample = blank ? "" : activeStyle.sample ?? EVENT_SAMPLE[event] ?? "";
     router.push(sample ? `/editor?template=${sample}` : "/editor");
   };
   const toggleMood = (id: string) =>

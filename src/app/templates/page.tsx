@@ -26,6 +26,8 @@ const categories: Category[] = [
     keywords: "청첩장 결혼식 웨딩",
     desc: "두 사람의 시작, 그리고 매년 돌아오는 소중한 순간. 로맨틱, 미니멀, 파인 아트까지 다양한 감성.",
     templates: [
+      { img: "tmpl_wedding_white", badge: { text: "신규", kind: "new" }, catTag: "모던 · 화이트", name: <>모던 <em>화이트</em></>, meta: ["명조체", "흰 바탕"] },
+      { img: "tmpl_wedding_gray", badge: { text: "신규", kind: "new" }, catTag: "모던 · 그레이", name: <>모던 <em>그레이</em></>, meta: ["흑백 사진", "연회색"] },
       { img: "romantic_wedding", badge: { text: "무료", kind: "free" }, catTag: "로맨틱 웨딩", name: <>들꽃 <em>웨딩</em></>, meta: ["세리프체", "로즈 · 아이보리"], fav: true },
       { img: "hero_flatlay", badge: { text: "클래식" }, catTag: "손글씨", name: <>왁스 <em>실링</em></>, meta: ["캘리그래피", "드라이플라워"] },
       { img: "wedding_gallery_1", badge: { text: "추천" }, catTag: "파인아트 · 세리프", name: <>맞잡은 <em>손</em></>, meta: ["블러시 · 크림", "패럴랙스"] },

@@ -24,7 +24,7 @@ export type ThemeId =
 
 /** Cover arrangement. `theme` (default) uses each theme's own cover renderer;
  * the rest use a shared, theme-tokenized GenericCover in the named layout. */
-export type CoverLayout = "theme" | "photo-bottom" | "photo-center" | "split" | "text";
+export type CoverLayout = "theme" | "photo-bottom" | "photo-center" | "split" | "text" | "frame";
 
 export type CoverContent = {
   image: string;

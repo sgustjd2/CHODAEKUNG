@@ -155,7 +155,7 @@
   color: var(--paper); cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; gap: 4px; line-height: calc(1 * var(--iv-lh, 1));
 }
-.share-pill button.primary { background: var(--wax); color: var(--wax-ink, var(--paper)); padding: 8px 14px; }
+.share-pill button.primary { background: var(--wax); color: var(--wax-ink, var(--paper)); padding: 8px 14px; box-shadow: inset 0 0 0 1px var(--wax-ring, transparent); }
 .share-pill button:hover { background: rgba(255,255,255,0.1); }
 .share-pill button.primary:hover { background: var(--wax-hover, var(--wax-deep)); }
 .share-pill svg { width: 12px; height: 12px; }
@@ -179,6 +179,16 @@
 .gcover-photo-bottom .gcover-body { align-items: center; }
 .gcover-photo-bottom .gcover-photo::after { background: linear-gradient(180deg, rgba(20,20,30,0.18) 0%, transparent 28%, transparent 46%, rgba(15,15,24,0.78) 100%); }
 .gcover-photo-bottom .gcover-sub { margin-left: auto; margin-right: auto; }
+
+/* 액자 — the photo sits on the page with a margin, the words below it in the page's own ink */
+.gcover-frame { flex-direction: column; height: auto; padding: 24px 24px 8px; color: inherit; text-align: center; }
+.gcover-frame .gcover-photo { position: relative; inset: auto; width: 100%; aspect-ratio: 3 / 4; }
+.gcover-frame .gcover-photo::after { display: none; }
+.gcover-frame .gcover-body { padding: 36px 0 32px; align-items: center; gap: 16px; }
+.gcover-frame .gcover-eb { color: var(--wax-onpage, inherit); opacity: 1; }
+.gcover-frame .gcover-title { font-size: calc(30px * var(--iv-fs, 1)); font-weight: 400; letter-spacing: calc(0.04em + var(--iv-ls, 0em)); }
+.gcover-frame .gcover-sub { opacity: 1; margin-left: auto; margin-right: auto; }
+.gcover-frame .gcover-date { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line-strong); color: var(--wax-onpage, inherit); opacity: 1; font-weight: 600; }
 
 /* Hero — full photo, text centered */
 .gcover-photo-center { align-items: center; justify-content: center; text-align: center; }
@@ -339,9 +349,9 @@
   }
 
   .iv-section { padding: 72px 32px; text-align: center; position: relative; }
-  .iv-section.iv-tint { background: rgba(227,139,139,0.04); }
+  .iv-section.iv-tint { background: rgba(227,139,139,0.04); background: color-mix(in srgb, var(--wax) 2%, transparent); }
   .iv-flourish { font-size: calc(32px * var(--iv-fs, 1)); color: var(--wax-onpage); margin-bottom: 16px; opacity: 0.6; font-weight: 400; line-height: calc(1 * var(--iv-lh, 1)); }
-  .iv-flourish svg { width: 32px; height: 32px; color: var(--wax-onpage); opacity: 0.6; }
+  .iv-flourish svg { display: inline-block; width: 32px; height: 32px; color: var(--wax-onpage); opacity: 0.6; }
   .iv-eb {
     font-family: var(--font-en); font-size: calc(10px * var(--iv-fs, 1)); font-weight: 700;
     letter-spacing: calc(0.32em + var(--iv-ls, 0em)); text-transform: uppercase; color: var(--wax-deep);
@@ -362,7 +372,7 @@
   .iv-cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-family: var(--font-en); font-size: calc(11px * var(--iv-fs, 1)); font-weight: 600; color: rgba(42,42,62,0.7); }
   .iv-cal-day.head { color: var(--wax-deep); font-weight: 700; font-size: calc(9px * var(--iv-fs, 1)); letter-spacing: calc(0.1em + var(--iv-ls, 0em)); }
   .iv-cal-day.dim { color: rgba(42,42,62,0.66); }
-  .iv-cal-day.today { background: var(--wax); color: var(--wax-ink, var(--paper)); border-radius: 50%; font-weight: 800; box-shadow: 0 2px 6px rgba(227,139,139,0.4); }
+  .iv-cal-day.today { background: var(--wax); color: var(--wax-ink, var(--paper)); border-radius: 50%; font-weight: 800; box-shadow: 0 2px 6px rgba(227,139,139,0.4); box-shadow: 0 2px 6px color-mix(in srgb, var(--wax) 40%, transparent); }
 
   .iv-countdown { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
   .iv-cd { padding: 12px 14px; min-width: 56px; border-left: 1px solid var(--line); }
@@ -398,7 +408,7 @@
   .iv-rsvp-btn { flex: 1; padding: 14px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; font-family: var(--font-ko); font-size: calc(12px * var(--iv-fs, 1)); font-weight: 700; color: var(--ink); cursor: pointer; white-space: nowrap; }
   .iv-rsvp-btn.selected { background: var(--wax); color: var(--wax-ink, var(--paper)); border-color: transparent; box-shadow: var(--shadow-wax); }
 
-  .iv-ending { padding: 80px 32px 120px; text-align: center; background: linear-gradient(180deg, transparent, rgba(227,139,139,0.06)); }
+  .iv-ending { padding: 80px 32px 120px; text-align: center; background: linear-gradient(180deg, transparent, rgba(227,139,139,0.06)); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--wax) 3%, transparent)); }
   .iv-signature { font-family: var(--font-serif); font-size: calc(40px * var(--iv-fs, 1)); color: var(--wax-onpage); font-weight: 400; letter-spacing: calc(-0.02em + var(--iv-ls, 0em)); line-height: calc(1.1 * var(--iv-lh, 1)); margin-bottom: 16px; }
   .iv-names { font-family: var(--font-serif); font-size: calc(20px * var(--iv-fs, 1)); letter-spacing: calc(-0.01em + var(--iv-ls, 0em)); color: var(--ink); }
   .iv-brand-tiny { margin-top: 60px; font-family: var(--font-en); font-size: calc(9px * var(--iv-fs, 1)); letter-spacing: calc(0.32em + var(--iv-ls, 0em)); text-transform: uppercase; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1267,6 +1277,8 @@
 /* Cover photo tone (cover.content.tone): blend the photo's lightness over a flat colour; photo-only layers filter. */
 .iv[data-tone="mono"] { --tone: #808080; --tone-filter: grayscale(1); }
 .iv[data-tone="sepia"] { --tone: #9C7B5A; --tone-filter: sepia(0.6); }
+/* black-and-white photos are bright where the names sit: a neutral (not navy) and slightly deeper shade */
+.iv[data-tone="mono"] .iv-cover::after { background: linear-gradient(180deg, rgba(20,20,22,0.35) 0%, transparent 25%, rgba(20,20,22,0.3) 55%, rgba(20,20,22,0.78) 100%); }
 .iv[data-tone] :is(.iv-cover, .ivb-cover, .e-cover) { background-color: var(--tone); background-blend-mode: luminosity; }
 .iv[data-tone] :is(.ivm-cover-photo, .gcover-photo, .g-bg) { filter: var(--tone-filter) !important; }
 .iv-fx-host { position: relative; }

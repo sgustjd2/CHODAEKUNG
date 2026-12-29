@@ -120,7 +120,10 @@ export function accentVars(accent: string, pageBg: string): Record<string, strin
   const deep = dark ? darkenUntil(rgb, (l) => ratio(l, 1) >= 6.5) : onpage;
 
   const light = accentOn(toHex(...rgb), dark ? deep : TEXT_COVER_OVERLAY_WORST);
-  return { "--wax": fill, "--wax-ink": ink, "--wax-hover": hover, "--wax-onpage": onpage, "--wax-deep": deep, "--wax-light": light };
+  // a fill that dark disappears into the navy share bar, so it gets a ring there
+  const ring = ratio(lumOf(f), DARK_LUM) < 2 ? "rgba(255,255,255,0.5)" : "transparent";
+
+  return { "--wax": fill, "--wax-ink": ink, "--wax-hover": hover, "--wax-onpage": onpage, "--wax-deep": deep, "--wax-light": light, "--wax-ring": ring };
 }
 
 /** Themes that paint their own dark panels. */

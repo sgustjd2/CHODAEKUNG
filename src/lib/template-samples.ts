@@ -1,6 +1,7 @@
 // Each template thumbnail maps to the built sample it starts from (by cover image). Picking one opens
 // the editor seeded with that sample; an unknown image → the blank-canvas wizard.
 const SAMPLE_BY_IMG: Record<string, string> = {
+  tmpl_wedding_white: "wedding-white", tmpl_wedding_gray: "wedding-gray",
   romantic_wedding: "jisoo-minjun", hero_flatlay: "jisoo-minjun", wedding_gallery_1: "jisoo-minjun", wedding_gallery_2: "jisoo-minjun",
   minimal_birthday: "appa-60", tmpl_doljanchi: "cozy-home",
   cute_housewarming: "cozy-home", timeline_gathering: "jibdeuli",

@@ -17,7 +17,7 @@ test.use({ contextOptions: { reducedMotion: "reduce" } });
 const THEMES: ThemeId[] = ["romantic", "minimal", "cute", "editorial", "timeline", "battle", "gaming", "developer"];
 const SHARED = new Set(["dday", "attendees", "account", "guestbook"]);
 const shared = sampleInvitations["jisoo-minjun"].sections.filter((s) => SHARED.has(s.type));
-const LAYOUTS = ["photo-bottom", "photo-center", "split", "text"] as const;
+const LAYOUTS = ["photo-bottom", "photo-center", "split", "text", "frame"] as const;
 // written-in ones: their example and blank forms show nothing to a guest, so contrast needs real content
 const filled: Section[] = [
   { id: "qa", type: "interview", content: { eyebrow: "Interview", title: [["인터뷰"]], items: [{ q: "질문", a: "답" }] } },
