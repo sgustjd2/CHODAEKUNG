@@ -5,7 +5,8 @@ import { listGuestPhotos, deleteGuestPhoto } from "./guest-photos";
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { getCurrentUser } from "@/lib/db/supabase-server";
 import type { Invitation, ThemeId } from "./types";
-import { isOwnMediaPath, reusesSlug, validatePublish } from "./validate";
+import { cleanPassword, isOwnMediaPath, LIMITS, reusesSlug, validatePublish } from "./validate";
+import { hashPassword, unlock } from "./lock";
 
 function randomSlug(): string {
   return "inv-" + Math.random().toString(36).slice(2, 10);
@@ -25,15 +26,21 @@ export async function publishInvitationAction(input: {
   data: Invitation;
   visibility: Visibility;
   editToken?: string;
+  /** New password; "" takes the lock off; leave out to keep it as it is. */
+  password?: string;
 }): Promise<{ ok: true; slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility } | { ok: false; error: string }> {
   // No login required to publish, so this is a public write: bound its size, reject unknown enums.
   const v = validatePublish(input);
   if (!v.ok) return v;
+  const password = input.password === undefined ? undefined : cleanPassword(String(input.password));
+  if (password && (password.length < LIMITS.passwordMin || password.length > LIMITS.passwordMax))
+    return { ok: false, error: `비밀번호는 ${LIMITS.passwordMin}~${LIMITS.passwordMax}자로 넣어 주세요` };
+  const lockHash = password === undefined ? undefined : password ? hashPassword(password) : null;
   const user = await getCurrentUser();
   const owns = !input.editToken && !!user && !!(await getOwnedInvitation(input.slug, user.id));
   const slug = reusesSlug(input.slug, input.editToken, owns) ? input.slug : randomSlug();
   const data: Invitation = { ...input.data, slug };
-  const res = await upsertInvitation({ slug, title: v.value.title, theme: v.value.theme, data, visibility: v.value.visibility, editToken: input.editToken, ownerId: user?.id });
+  const res = await upsertInvitation({ slug, title: v.value.title, theme: v.value.theme, data, visibility: v.value.visibility, editToken: input.editToken, ownerId: user?.id, lockHash });
   if (!res.ok) return res;
   return { ok: true, slug, editToken: res.editToken, url: `/i/${slug}`, updatedAt: res.updatedAt, visibility: res.visibility };
 }
@@ -50,7 +57,7 @@ export async function getInvitationForEditAction(slug: string) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const };
   const inv = await getOwnedInvitation(slug, user.id);
-  return inv ? { ok: true as const, data: inv.data, title: inv.title, visibility: inv.visibility, updatedAt: inv.updatedAt } : { ok: false as const };
+  return inv ? { ok: true as const, data: inv.data, title: inv.title, visibility: inv.visibility, updatedAt: inv.updatedAt, locked: inv.locked } : { ok: false as const };
 }
 
 /** Duplicate one of the signed-in user's invitations into a fresh draft copy. */
@@ -70,6 +77,12 @@ export async function deleteInvitationAction(slug: string) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, error: "로그인이 필요해요" };
   return deleteInvitation(slug, user.id);
+}
+
+/** A guest's try at a locked invitation. The page redraws itself once the cookie is set. */
+export async function unlockInvitationAction(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
+  const res = await unlock(String(form.get("slug") ?? ""), String(form.get("password") ?? "").slice(0, LIMITS.passwordMax));
+  return res.ok ? {} : { error: res.error };
 }
 
 /** Guest RSVP submission from a published invitation. */

@@ -8,7 +8,12 @@ import type { Visibility } from "./store";
  * (supabase/migrations/0007_input_limits.sql), because the anon RLS policies allow inserting RSVPs /
  * guestbook rows straight through Supabase REST, bypassing the Next server entirely.
  */
+/** Phones type the same Korean text composed or decomposed. */
+export const cleanPassword = (password: string) => password.normalize("NFC").trim();
+
 export const LIMITS = {
+  passwordMin: 4,
+  passwordMax: 40,
   rsvpName: 40,
   rsvpResponse: 20,
   rsvpMessage: 200,

@@ -111,3 +111,8 @@ React primitives when the first screen that needs them is built.
 ## Pending primitives (create when first needed)
 Input/Textarea, Select, Checkbox/Radio/Switch, Tabs/SegmentedControl, Dialog, BottomSheet, Toast,
 Card, TemplateCard, ShareDialog, RSVPForm, section renderer registry (viewers).
+
+## Invitation lock (2026-12-29)
+| Component | Code | Notes |
+|---|---|---|
+| Locked invitation screen | `src/components/ui/notice-screen.tsx` + `src/components/viewer/lock-form.tsx` | NoticeScreen now takes `children` and an optional `cta`; password field 16px (no iOS zoom), error in `role="alert"` |

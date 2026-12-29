@@ -258,6 +258,7 @@ export function EditorClient() {
   const [editToken, setEditToken] = useState<string | undefined>(undefined);
   const [base, setBase] = useState<string | undefined>(undefined);
   const [saved, setSaved] = useState<Visibility | undefined>(undefined); // of the copy on the server
+  const [locked, setLocked] = useState(false); // that copy has a password
   const [hydrated, setHydrated] = useState(false);
   const dragIndex = useRef<number | null>(null);
   const didInit = useRef(false);
@@ -355,6 +356,7 @@ export function EditorClient() {
       const res = await getInvitationForEditAction(slugParam).catch(() => null);
       if (res?.ok) {
         setSaved(res.visibility);
+        setLocked(res.locked);
         const takePublished =
           !hadLocalDraft ||
           (isStaleCopy(loadedBase, res.updatedAt) &&
@@ -1318,9 +1320,11 @@ export function EditorClient() {
         title={title}
         editToken={editToken}
         saved={saved}
+        locked={locked}
         onShareChange={(share) => setDraft((d) => ({ ...d, share }))}
         onPublished={(r) => {
           setSaved(r.visibility);
+          setLocked(r.locked);
           setSlug(r.slug);
           setEditToken(r.editToken);
           setBase(r.updatedAt);

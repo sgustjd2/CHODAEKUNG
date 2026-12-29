@@ -5,6 +5,7 @@ import { canManage, validateGuestbook, validateRsvp } from "./validate";
 import { publicNames } from "./public-names";
 import { isClosed } from "./closing";
 import { removeGuestPhotos } from "./guest-photos";
+import { mayEnter } from "./lock";
 
 /**
  * Invitation data layer. When Supabase is configured, reads/writes the DB; otherwise falls back to
@@ -26,10 +27,11 @@ function writeFailed(where: string, error: { message: string }): { ok: false; er
   return { ok: false, error: "일시적인 문제로 저장하지 못했어요. 잠시 후 다시 시도해주세요." };
 }
 
-/** Is this invitation live (published/unlisted, not yet closed)? Gates the public guestbook read/write. */
+/** Is this invitation live (published/unlisted, not yet closed) and open to this visitor? Gates the public
+ * guestbook read/write and the headcount. */
 async function isLiveInvitation(slug: string): Promise<boolean> {
   const { data } = await getServiceClient().from("invitations").select("visibility, data").eq("slug", slug).maybeSingle();
-  return !!data && (data.visibility === "published" || data.visibility === "unlisted") && !isClosed(data.data as Invitation);
+  return !!data && (data.visibility === "published" || data.visibility === "unlisted") && !isClosed(data.data as Invitation) && (await mayEnter(slug));
 }
 
 /** Public: post a congratulatory message to a live invitation's guestbook. */
@@ -47,7 +49,7 @@ export async function submitGuestbookEntry(slug: string, entry: { name: string; 
 export async function listAttendees(slug: string): Promise<string[]> {
   if (!isDbEnabled()) return [];
   const { data: inv } = await getServiceClient().from("invitations").select("visibility, data").eq("slug", slug).maybeSingle();
-  if (!inv || (inv.visibility !== "published" && inv.visibility !== "unlisted") || isClosed(inv.data as Invitation)) return [];
+  if (!inv || (inv.visibility !== "published" && inv.visibility !== "unlisted") || isClosed(inv.data as Invitation) || !(await mayEnter(slug))) return [];
   const { data, error } = await getServiceClient()
     .from("rsvps")
     .select("name, response, created_at")
@@ -132,6 +134,8 @@ export async function upsertInvitation(rec: {
   data: Invitation;
   editToken?: string;
   ownerId?: string;
+  /** A new password hash, null to take the lock off, undefined to leave it as it is. */
+  lockHash?: string | null;
 }): Promise<{ ok: true; editToken: string; updatedAt: string; visibility: Visibility } | { ok: false; error: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 아직 설정되지 않았어요 (.env.local의 Supabase 키 필요)" };
   const db = getServiceClient();
@@ -140,6 +144,7 @@ export async function upsertInvitation(rec: {
   if (existing) {
     if (!canManage(existing, rec.ownerId, rec.editToken)) return { ok: false, error: "이 초대장을 편집할 권한이 없어요" };
     const patch: Record<string, unknown> = { title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, updated_at: new Date().toISOString() };
+    if (rec.lockHash !== undefined) patch.lock_hash = rec.lockHash;
     if (rec.ownerId && !existing.owner_id) patch.owner_id = rec.ownerId; // claim ownership on first authed publish
     const { data: saved, error } = await db.from("invitations").update(patch).eq("slug", rec.slug).select("updated_at, visibility").single();
     return error || !saved ? { ok: false, error: error?.message ?? "저장 실패" } : { ok: true, editToken: rec.editToken ?? "", updatedAt: saved.updated_at, visibility: saved.visibility };
@@ -147,7 +152,7 @@ export async function upsertInvitation(rec: {
 
   const { data: created, error } = await db
     .from("invitations")
-    .insert({ slug: rec.slug, title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, owner_id: rec.ownerId ?? null })
+    .insert({ slug: rec.slug, title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, owner_id: rec.ownerId ?? null, ...(rec.lockHash && { lock_hash: rec.lockHash }) })
     .select("edit_token, updated_at, visibility")
     .single();
   return error || !created ? { ok: false, error: error?.message ?? "생성 실패" } : { ok: true, editToken: created.edit_token, updatedAt: created.updated_at, visibility: created.visibility };
@@ -157,11 +162,11 @@ export async function upsertInvitation(rec: {
 export async function getOwnedInvitation(
   slug: string,
   ownerId: string,
-): Promise<{ title: string; theme: ThemeId; visibility: Visibility; data: Invitation; updatedAt: string } | null> {
+): Promise<{ title: string; theme: ThemeId; visibility: Visibility; data: Invitation; updatedAt: string; locked: boolean } | null> {
   if (!isDbEnabled()) return null;
-  const { data } = await getServiceClient().from("invitations").select("title, theme, visibility, data, owner_id, updated_at").eq("slug", slug).maybeSingle();
+  const { data } = await getServiceClient().from("invitations").select("title, theme, visibility, data, owner_id, updated_at, lock_hash").eq("slug", slug).maybeSingle();
   if (!data || data.owner_id !== ownerId) return null;
-  return { title: data.title, theme: data.theme as ThemeId, visibility: data.visibility as Visibility, data: data.data as Invitation, updatedAt: data.updated_at };
+  return { title: data.title, theme: data.theme as ThemeId, visibility: data.visibility as Visibility, data: data.data as Invitation, updatedAt: data.updated_at, locked: !!data.lock_hash };
 }
 
 /** Delete an invitation and its RSVP rows (owner-only). */
@@ -260,6 +265,7 @@ export async function submitRsvp(slug: string, entry: { name: string; response: 
   const { data: inv } = await getServiceClient().from("invitations").select("data").eq("slug", slug).maybeSingle();
   const published = inv?.data as Invitation | undefined;
   if (published && isClosed(published)) return { ok: false, error: "마감된 초대장이에요" };
+  if (!(await mayEnter(slug))) return { ok: false, error: "비밀번호를 다시 넣어야 해요. 새로고침해 주세요." };
   if (response === "참석") {
     const capacity = published?.capacity;
     if (typeof capacity === "number" && capacity > 0) {

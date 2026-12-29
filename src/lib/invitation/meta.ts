@@ -15,6 +15,15 @@ export function lineText(lines: Line[] | undefined): string {
     .trim();
 }
 
+/** What a password-locked invitation's link may say: only what its creator wrote for the link card. */
+export function lockedMeta(inv: Invitation): InvitationMeta {
+  return {
+    title: inv.share?.title?.trim() || "초대장이 도착했어요",
+    description: inv.share?.description?.trim() || "비밀번호를 넣으면 열려요.",
+    image: inv.share?.image ? photoUrl(inv.share.image) : "",
+  };
+}
+
 export function invitationMeta(inv: Invitation): InvitationMeta {
   const cover = inv.sections.find((s) => s.type === "cover");
   let title = "초대장";

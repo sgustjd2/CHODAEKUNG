@@ -5,6 +5,7 @@
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { isClosed } from "./closing";
 import { canManage } from "./validate";
+import { mayEnter } from "./lock";
 import type { Invitation } from "./types";
 
 const BUCKET = "guest-photos";
@@ -50,6 +51,7 @@ export async function addGuestPhoto(slug: string, file: Blob): Promise<Sent> {
   const head = new Uint8Array(await file.slice(0, 3).arrayBuffer());
   const no = photoRefusal(SLUG.test(slug) ? await row(slug) : null, file.size, head);
   if (no) return refuse(...no);
+  if (!(await mayEnter(slug))) return refuse(403, "비밀번호를 다시 넣어야 해요. 새로고침해 주세요.");
   try {
     if ((await names(slug)).length >= LIMIT) return refuse(409, `사진함이 가득 찼어요 (최대 ${LIMIT}장)`);
     const path = `${slug}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;

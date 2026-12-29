@@ -5,9 +5,10 @@ import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { QrCode, downloadQrPng } from "@/components/ui/qr-code";
 import { ensureKakao, kakaoEnabled } from "@/lib/kakao";
-import { invitationMeta } from "@/lib/invitation/meta";
+import { lockedMeta, invitationMeta } from "@/lib/invitation/meta";
 import { withGuest } from "@/lib/invitation/guest";
 import { publishInvitationAction } from "@/lib/invitation/actions";
+import { cleanPassword, LIMITS } from "@/lib/invitation/validate";
 import { metaFor } from "@/components/editor/editor-shared";
 import { PhotoUpload } from "@/components/editor/content-editors";
 import type { ExampleReport } from "@/lib/invitation/examples";
@@ -29,6 +30,7 @@ export function PublishDialog({
   title,
   editToken,
   saved,
+  locked,
   onPublished,
   onShareChange,
 }: {
@@ -42,12 +44,19 @@ export function PublishDialog({
   editToken?: string;
   /** Who can see the copy on the server; undefined while there is none. */
   saved?: Visibility;
-  onPublished: (r: { slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility }) => void;
+  /** The copy on the server has a password. */
+  locked?: boolean;
+  onPublished: (r: { slug: string; editToken: string; url: string; updatedAt: string; visibility: Visibility; locked: boolean }) => void;
   onShareChange: (share: Invitation["share"]) => void;
 }) {
   // Until one is picked here, keep what it already has — republishing must not change who can see it.
   const [picked, setVis] = useState<"draft" | "unlisted" | "public" | null>(null);
   const vis = picked ?? (saved === "published" ? "public" : "unlisted");
+  // empty = leave the lock as it is; the checkbox takes it off
+  const [password, setPassword] = useState("");
+  const [takeOff, setTakeOff] = useState(false);
+  const newPassword = vis === "draft" ? undefined : takeOff ? "" : cleanPassword(password) || undefined;
+  const willLock = newPassword === undefined ? !!locked : newPassword !== "";
   const [plat, setPlat] = useState<"og" | "kakao" | "qr">("og");
   const [copied, setCopied] = useState(false);
   const [guest, setGuest] = useState("");
@@ -110,15 +119,16 @@ export function PublishDialog({
   // The link opens only once it is published for others (a draft, or an unsaved "/i/new", doesn't).
   const linked = !!saved && saved !== "draft";
   // exactly what the link card will say: the creator's own words, else what the content gives
-  const { title: cardTitle, description: desc, image: img } = invitationMeta(invitation);
-  const auto = invitationMeta({ ...invitation, share: undefined });
+  const meta = willLock ? lockedMeta : invitationMeta;
+  const { title: cardTitle, description: desc, image: img } = meta(invitation);
+  const auto = meta({ ...invitation, share: undefined });
   const displayHost = (origin || "https://chodaekung.com").replace(/^https?:\/\//, "");
   const base = origin || "https://chodaekung.com";
   const shareUrl = `${base}/i/${slug}`;
   // Share-card image: the composed 1200×630 OG card once published; the raw cover as a
   // pre-publish approximation (the card route needs a real published slug to render).
   // (a freshly picked share photo shows as itself: the composed card only changes on the next publish)
-  const cardImg = linked && !invitation.share?.image ? `${base}/i/${slug}/opengraph-image` : /^https?:\/\//.test(img) ? img : `${base}${img}`;
+  const cardImg = linked && !invitation.share?.image ? `${base}/i/${slug}/opengraph-image` : /^https?:\/\//.test(img) ? img : img && `${base}${img}`;
 
   // Guard the share actions so a link nobody can open is never shared.
   const requirePublished = () => {
@@ -166,17 +176,23 @@ export function PublishDialog({
     downloadQrPng(shareUrl, `chodaekung-${slug}-qr.png`);
   };
   const publish = async () => {
+    if (newPassword && newPassword.length < LIMITS.passwordMin) {
+      setMsg({ ok: false, text: `비밀번호는 ${LIMITS.passwordMin}자 이상 넣어 주세요.` });
+      return;
+    }
     setBusy(true);
     setMsg(null);
     const visibility = vis === "public" ? "published" : vis === "unlisted" ? "unlisted" : "draft";
     const data = prepare ? prepare().data : invitation;
-    const res = await publishInvitationAction({ slug, title, theme: invitation.theme, data, visibility, editToken });
+    const res = await publishInvitationAction({ slug, title, theme: invitation.theme, data, visibility, editToken, password: newPassword });
     setBusy(false);
     if (res.ok) {
       // the server may keep it a draft: an admin takedown sticks
       if (res.visibility === "draft" && visibility !== "draft") setMsg({ ok: false, text: "관리자가 공개를 중지한 초대장이에요. 내용은 저장했지만 공개되지 않아요." });
       else setMsg({ ok: true, text: visibility === "draft" ? "초안으로 저장했어요. 링크를 공유하려면 ‘링크만’이나 ‘검색 노출’로 바꿔 발행해 주세요." : "발행됐어요! 아래 링크를 공유하세요." });
-      onPublished({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt, visibility: res.visibility });
+      onPublished({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt, visibility: res.visibility, locked: willLock });
+      setPassword("");
+      setTakeOff(false);
     } else {
       setMsg({ ok: false, text: res.error });
     }
@@ -218,7 +234,7 @@ export function PublishDialog({
 
           {plat === "og" && (
             <div className="og-preview">
-              <div className="og-img" style={{ backgroundImage: `url('${cardImg}')` }}>
+              <div className="og-img" style={{ backgroundImage: cardImg ? `url('${cardImg}')` : undefined }}>
                 <div className="og-badge">Open Graph · 1200 × 630</div>
               </div>
               <div className="og-body">
@@ -241,7 +257,7 @@ export function PublishDialog({
                 <div className="kb">초대장 나왔어요 :) 꼭 와주세요</div>
               </div>
               <div className="kc">
-                <div className="kc-img" style={{ backgroundImage: `url('${cardImg}')` }} />
+                <div className="kc-img" style={{ backgroundImage: cardImg ? `url('${cardImg}')` : undefined }} />
                 <div className="kc-b">
                   <div className="kc-t">{cardTitle}</div>
                   <div className="kc-s">{desc}</div>
@@ -320,6 +336,30 @@ export function PublishDialog({
                 </button>
               ))}
             </div>
+            {vis !== "draft" && (
+              <div style={{ marginTop: 14 }}>
+                <label className="insp-field">
+                  <span className="insp-label">비밀번호 잠금 {locked ? "· 켜져 있음" : "(선택)"}</span>
+                  <input
+                    className="insp-input"
+                    type="text"
+                    autoComplete="off"
+                    maxLength={LIMITS.passwordMax}
+                    value={password}
+                    disabled={takeOff}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={locked ? "바꾸려면 새 비밀번호" : `${LIMITS.passwordMin}자 이상`}
+                  />
+                </label>
+                {locked && (
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 32, fontSize: 13 }}>
+                    <input type="checkbox" checked={takeOff} onChange={(e) => setTakeOff(e.target.checked)} />
+                    잠금 해제 (링크를 아는 누구나 보기)
+                  </label>
+                )}
+                <p className="r-desc">정하면 손님이 이 비밀번호를 넣어야 볼 수 있어요. 링크와 따로 알려 주세요.</p>
+              </div>
+            )}
           </div>
 
           <div className="r-section">

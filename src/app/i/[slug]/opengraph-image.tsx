@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getPublishedInvitation } from "@/lib/invitation/store";
-import { invitationMeta } from "@/lib/invitation/meta";
+import { invitationMeta, lockedMeta } from "@/lib/invitation/meta";
+import { lockOf } from "@/lib/invitation/lock";
 import { siteUrl } from "@/lib/site";
 
 // Per-invitation 1200×630 share card (KakaoTalk / OG / Twitter): the cover photo with a
@@ -33,7 +34,8 @@ async function loadFont(text: string): Promise<ArrayBuffer | null> {
 export default async function OgImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const inv = await getPublishedInvitation(slug);
-  const meta = inv ? invitationMeta(inv) : { title: "초대장", description: "", image: "" };
+  // a locked invitation's card shows nothing of what is inside
+  const meta = !inv ? { title: "초대장", description: "", image: "" } : (await lockOf(slug)) ? lockedMeta(inv) : invitationMeta(inv);
   const title = meta.title || "초대장";
   const desc = meta.description || "";
   const img = meta.image ? (meta.image.startsWith("http") ? meta.image : `${siteUrl}${meta.image}`) : "";
