@@ -9,6 +9,7 @@ import { invitationMeta } from "@/lib/invitation/meta";
 import { withGuest } from "@/lib/invitation/guest";
 import { publishInvitationAction } from "@/lib/invitation/actions";
 import { metaFor } from "@/components/editor/editor-shared";
+import { PhotoUpload } from "@/components/editor/content-editors";
 import type { ExampleReport } from "@/lib/invitation/examples";
 import { isClosed } from "@/lib/invitation/closing";
 import type { Invitation } from "@/lib/invitation/types";
@@ -116,7 +117,8 @@ export function PublishDialog({
   const shareUrl = `${base}/i/${slug}`;
   // Share-card image: the composed 1200×630 OG card once published; the raw cover as a
   // pre-publish approximation (the card route needs a real published slug to render).
-  const cardImg = linked ? `${base}/i/${slug}/opengraph-image` : /^https?:\/\//.test(img) ? img : `${base}${img}`;
+  // (a freshly picked share photo shows as itself: the composed card only changes on the next publish)
+  const cardImg = linked && !invitation.share?.image ? `${base}/i/${slug}/opengraph-image` : /^https?:\/\//.test(img) ? img : `${base}${img}`;
 
   // Guard the share actions so a link nobody can open is never shared.
   const requirePublished = () => {
@@ -280,6 +282,13 @@ export function PublishDialog({
                 <span className="insp-label">공유 설명</span>
                 <input className="insp-input" maxLength={100} value={invitation.share?.description ?? ""} placeholder={auto.description} onChange={(e) => onShareChange({ ...invitation.share, description: e.target.value })} />
               </label>
+              <div className="insp-field">
+                <span className="insp-label">공유 사진</span>
+                <PhotoUpload onUploaded={(image) => onShareChange({ ...invitation.share, image })} label={invitation.share?.image ? "다른 사진으로 바꾸기" : "+ 다른 사진 올리기"} />
+                {invitation.share?.image && (
+                  <button type="button" className="insp-add" onClick={() => onShareChange({ ...invitation.share, image: undefined })}>표지 사진 쓰기</button>
+                )}
+              </div>
               <p style={{ fontSize: 11, color: "var(--fg-3)", lineHeight: 1.6 }}>비워 두면 자동으로 채워요. 바꾼 뒤에는 발행해야 링크에 반영돼요.</p>
             </div>
           )}

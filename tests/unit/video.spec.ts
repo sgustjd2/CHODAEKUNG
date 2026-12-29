@@ -18,4 +18,5 @@ test("the link card says the creator's words, and falls back to the content when
   const inv = sampleInvitations["jisoo-minjun"];
   const auto = invitationMeta(inv);
   expect(invitationMeta({ ...inv, share: { title: " 우리 결혼해요 ", description: "  " } })).toEqual({ ...auto, title: "우리 결혼해요" });
+  expect(invitationMeta({ ...inv, share: { image: "https://x.test/card.jpg" } })).toEqual({ ...auto, image: "https://x.test/card.jpg" });
 });

@@ -419,8 +419,8 @@ export type Invitation = {
   /** User-picked invitation page background color (hex) — overrides the theme's --iv-bg on the
    * card (behind the sections; the cover photo still covers its own area). Absent = theme default. */
   bgColor?: string;
-  /** The title / description of the link card (KakaoTalk, messages). Absent = derived from the content. */
-  share?: { title?: string; description?: string };
+  /** The title / description / photo of the link card (KakaoTalk, messages). Absent = derived from the content. */
+  share?: { title?: string; description?: string; image?: string };
   /** Pattern drawn on the page behind the sections. Absent = plain. */
   pattern?: BgPattern;
   /** Petals / snow / leaves drifting over the invitation. Absent = none. */
