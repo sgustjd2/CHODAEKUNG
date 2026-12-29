@@ -86,6 +86,10 @@ export function Editable({
   const isExample = defText !== "" && flattenText(getAtPath(ctx.content, path)) === defText;
   return (
     <span
+      // Keyed on the text so a change from outside (the panel, the date sync, the commit itself) swaps the
+      // whole element. The key must not go on anything inside: typing over or deleting the text replaces
+      // those nodes, and React removing one that is already gone took the whole editor down.
+      key={typeof children === "string" ? children : JSON.stringify(getAtPath(ctx.content, path))}
       className={`iv-editable${isExample ? " iv-example" : ""}`}
       data-edit={path}
       data-ph={placeholder ?? placeholderForPath(path)}
@@ -123,10 +127,7 @@ export function Editable({
         }
       }}
     >
-      {/* Key on the text so a programmatic change (e.g. syncing the cover date from 행사 일시)
-          remounts with the new value. During typing `children` is stable (it only commits on blur),
-          so the key doesn't change and the user's contentEditable DOM is left untouched. */}
-      <Frozen key={typeof children === "string" ? children : JSON.stringify(getAtPath(ctx.content, path))}>{children}</Frozen>
+      <Frozen>{children}</Frozen>
     </span>
   );
 }

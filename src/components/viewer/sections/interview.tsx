@@ -15,8 +15,9 @@ export function InterviewSection({ content, editing }: { content: InterviewConte
       <div className="acc-list">
         {items.map((x, i) => (
           <div className="acc-card iv-qa" key={i}>
-            <div className="acc-side">{x.q || "질문을 넣어 주세요"}</div>
-            <p>{x.a || "답을 넣으면 손님에게 보여요"}</p>
+            {/* marked editable so a question nobody touched is left out on publish (splitExamples) */}
+            <div className="acc-side"><Editable path={`items.${i}.q`} placeholder="질문을 넣어 주세요">{x.q}</Editable></div>
+            <p><Editable path={`items.${i}.a`} placeholder="답을 넣으면 손님에게 보여요">{x.a}</Editable></p>
           </div>
         ))}
       </div>

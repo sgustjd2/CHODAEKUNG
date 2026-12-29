@@ -155,6 +155,44 @@ test("a section added while editing is an example too", async ({ page }) => {
   await expect(page.locator(".pub-examples li", { hasText: "안내" })).toContainText("알아두면 좋아요");
 });
 
+test("an added 인터뷰's example questions are hints, and typing over one keeps it", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/editor?template=jisoo-minjun");
+  const editor = page.locator(".ed-mobile");
+  await editor.locator(".iv-example").first().waitFor({ state: "attached" });
+  await editor.locator(".m-tab", { hasText: "섹션" }).click();
+  await editor.getByRole("button", { name: "+ 섹션 추가" }).click();
+  await editor.locator(".m-sec-pick button", { hasText: "인터뷰" }).click();
+  const hints = editor.locator('[data-sec-id^="interview-"] .iv-example[data-edit^="items."]');
+  await expect(hints).toHaveCount(4); // two questions, two answers: untouched pairs drop out on publish
+  await editor.locator(".m-backdrop.open").click({ position: { x: 10, y: 10 } });
+  const answer = editor.locator('[data-sec-id^="interview-"] [data-edit="items.0.a"]');
+  await answer.click();
+  await answer.fill("직접 쓴 답");
+  await answer.blur();
+  await expect(answer).toHaveText("직접 쓴 답");
+  await expect(hints).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test("clearing a field and typing anew doesn't take the editor down", async ({ page }) => {
+  await page.goto("/editor?template=jisoo-minjun");
+  const editor = page.locator(".ed-mobile");
+  await editor.locator(".iv-example").first().waitFor({ state: "attached" });
+  // one plain line, one rich heading (lines with accent runs)
+  for (const sel of ['[data-sec-id="cover"] [data-edit="eyebrow"]', '[data-sec-id="message"] [data-edit="title"]']) {
+    const field = editor.locator(sel);
+    await field.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Delete");
+    await page.keyboard.type("new words");
+    await field.blur();
+    await expect(field).toHaveText("new words");
+  }
+  await expect(page.getByRole("heading", { name: "문제가 발생했어요" })).toHaveCount(0);
+});
+
 test("changing 행사 일시 carries into the cover and date card", async ({ page }) => {
   await page.goto("/editor?template=jisoo-minjun");
   const editor = page.locator(".ed-mobile");
