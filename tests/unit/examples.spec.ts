@@ -120,3 +120,27 @@ test("once the date is the creator's, its texts stop counting as the example", (
   expect(report.left.filter((x) => x.type === "date")).toEqual([]);
   expect(ownDates(template, template)).toBe(template);
 });
+
+const gift = () => structuredClone(sampleInvitations["wedding-white"]);
+const rowsOf = (i: Invitation) => i.sections.find((s) => s.type === "account")?.content as { accounts: { number: string }[] } | undefined;
+
+test("example bank accounts never ship, with or without a template to compare against", () => {
+  const r = splitExamples(gift(), null, new Map());
+  expect(r.accounts).toEqual({ removed: 2, gone: true });
+  expect(rowsOf(r.data)).toBeUndefined(); // no heading promising accounts that aren't there
+});
+
+test("a filled account stays, its example neighbour goes, and a leftover example name is pointed out", () => {
+  const mine = gift();
+  rowsOf(mine)!.accounts[0].number = "110-234-567890";
+  const r = splitExamples(mine, gift(), new Map());
+  expect(r.accounts).toEqual({ removed: 1, gone: false });
+  expect(rowsOf(r.data)!.accounts.map((a) => a.number)).toEqual(["110-234-567890"]);
+  expect(r.left.find((x) => x.type === "account")?.values).toEqual(["○○은행", "김민준"]);
+});
+
+test("a number with zeros in it is a real account", () => {
+  const mine = gift();
+  for (const a of rowsOf(mine)!.accounts) a.number = "100-000-0001";
+  expect(splitExamples(mine, null, new Map()).accounts).toBeUndefined();
+});

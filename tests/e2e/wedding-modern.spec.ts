@@ -36,3 +36,10 @@ test("혼주: guests read both lines, a template shows them as examples, the pan
   await expect(father).toHaveText("故 김철수");
   await expect(father).not.toHaveClass(/iv-example/);
 });
+
+test("publishing says the example bank accounts are left out", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/editor?template=wedding-white");
+  await page.getByRole("button", { name: /발행 · 공유/ }).first().click();
+  await expect(page.getByText("계좌 2개는 손님에게 보이지 않아요")).toBeVisible();
+});

@@ -394,6 +394,15 @@ export function PublishDialog({
               <p className="r-desc">지금 발행하면 손님에게는 ‘마감된 초대장’으로 보여요. ‘내용’ 탭에서 행사 일시나 자동 마감을 바꿔 주세요.</p>
             </section>
           )}
+          {examples?.accounts && (
+            <section className="pub-examples" aria-labelledby="pub-acc-t">
+              <div className="r-title" id="pub-acc-t">예시 계좌는 빼고 발행해요</div>
+              <p className="r-desc">
+                계좌번호가 000-0000-0000인 계좌 {examples.accounts.removed}개는 손님에게 보이지 않아요.
+                {examples.accounts.gone && " 남는 계좌가 없어 ‘마음 전하기’도 함께 빠져요."} 받으시려면 ‘내용’ 탭에서 계좌번호를 넣어 주세요.
+              </p>
+            </section>
+          )}
           {examples && (examples.left.length > 0 || examples.eventStart) && (
             <section className="pub-examples" aria-labelledby="pub-examples-t">
               <div className="r-title" id="pub-examples-t">아직 예시 그대로인 곳이 있어요</div>

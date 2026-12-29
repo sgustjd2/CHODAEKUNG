@@ -135,7 +135,7 @@ test("the publish dialog says when the template's photos are still in use", asyn
   await page.goto("/editor?template=jisoo-minjun");
   await page.locator(".ed-mobile .iv-example").first().waitFor({ state: "attached" });
   await page.locator('.ed-mobile button[aria-label="발행"]').click();
-  const box = page.locator(".pub-examples");
+  const box = page.getByRole("region", { name: "아직 예시 그대로인 곳이 있어요" });
   await expect(box).toContainText("예시 사진 5장");
   await expect(box).toContainText("2027.05.15 12:00 (템플릿 날짜)");
   await expect(box).toContainText("‘내용’ 탭에서");

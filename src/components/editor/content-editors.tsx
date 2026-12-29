@@ -365,6 +365,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
       {account && (
         <div className="insp-group" data-type="account">
           <h5>마음 전하기</h5>
+          <p style={{ fontSize: 11, color: "var(--fg-3)", margin: "0 0 8px", lineHeight: 1.6 }}>계좌번호가 000-0000-0000인 예시 계좌는 발행할 때 빠져요.</p>
           <Field label="Eyebrow" value={account.content.eyebrow ?? ""} onChange={(v) => patch(account.id, { eyebrow: v } satisfies Partial<AccountContent>)} />
           <Field label="제목" value={plainTitle(account.content.title ?? [[""]])} onChange={(v) => patch(account.id, { title: [[v]] } satisfies Partial<AccountContent>)} />
           <Field label="안내 문구" textarea value={account.content.note ?? ""} onChange={(v) => patch(account.id, { note: v } satisfies Partial<AccountContent>)} />
