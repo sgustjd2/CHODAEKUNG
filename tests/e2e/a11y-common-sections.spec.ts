@@ -37,11 +37,12 @@ for (const theme of THEMES) {
     // no sample carries 연락하기 · 교통 안내: graft their examples, with a number so the buttons exist
     const contact = exampleSection("contact", theme) as Extract<Section, { type: "contact" }>;
     contact.content.people = [{ side: "주최", name: "민준", phone: "010-1234-5678" }];
-    const draft = { ...base, slug, sections: [...base.sections, ...shared, contact, exampleSection("transport", theme)] };
+    const draft = { ...base, slug, sections: [...base.sections, ...shared, contact, exampleSection("transport", theme), exampleSection("guestPhotos", theme)] };
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`chodaekung:editor:v1:${slug}`, JSON.stringify({ draft })]);
     await page.goto(`/preview?slug=${slug}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".acc-copy").first()).toBeVisible();
     await expect(page.locator(".gb-submit")).toBeVisible();
+    await expect(page.locator(".gp-input")).toBeDisabled(); // a preview never sends
 
     expect(await blocking(page), `${theme} at rest`).toEqual([]);
     for (const sel of [".acc-copy", ".ct-actions a", ".gb-submit"]) {

@@ -278,6 +278,9 @@ export type DdayContent = { eyebrow?: string; title?: Line[] };
 /** 방명록 header — messages themselves live in the DB (submitted by guests), not in the invitation. */
 export type GuestbookContent = { eyebrow?: string; title?: Line[]; note?: string };
 
+/** "하객 사진" — guests send photos from the page; only the creator sees them (never stored in the invitation). */
+export type GuestPhotosContent = { eyebrow?: string; title?: Line[]; note?: string };
+
 /** 참석자 roster header — names fill live from 참석 RSVPs (from the DB), not the invitation. */
 export type AttendeesContent = { eyebrow?: string; title?: Line[]; note?: string };
 
@@ -339,6 +342,7 @@ export type SectionBody =
   | { id: string; type: "dday"; content: DdayContent }
   | { id: string; type: "guestbook"; content: GuestbookContent }
   | { id: string; type: "attendees"; content: AttendeesContent }
+  | { id: string; type: "guestPhotos"; content: GuestPhotosContent }
   | { id: string; type: "ending"; content: EndingContent };
 
 /** A section plus its optional per-section style override (intersection distributes over the union,

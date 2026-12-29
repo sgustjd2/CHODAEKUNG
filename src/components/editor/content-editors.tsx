@@ -17,6 +17,7 @@ import type {
   ChecklistContent,
   DdayContent,
   GuestbookContent,
+  GuestPhotosContent,
   ContactContent,
   CostContent,
   CountdownContent,
@@ -95,6 +96,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   const dday = find("dday");
   const guestbook = find("guestbook");
   const attendees = find("attendees");
+  const guestPhotos = find("guestPhotos");
 
   return (
     <>
@@ -404,6 +406,17 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
           <Field label="안내 문구" textarea value={attendees.content.note ?? ""} onChange={(v) => patch(attendees.id, { note: v } satisfies Partial<AttendeesContent>)} />
           <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
             ‘참석’으로 응답한 사람들의 이름이 발행된 초대장에 실시간으로 채워져요. 로그인한 방문객은 계정 이름으로 표시돼요. (백엔드·마이그레이션 필요)
+          </div>
+        </div>
+      )}
+      {guestPhotos && (
+        <div className="insp-group">
+          <h5>하객 사진</h5>
+          <Field label="Eyebrow" value={guestPhotos.content.eyebrow ?? ""} onChange={(v) => patch(guestPhotos.id, { eyebrow: v } satisfies Partial<GuestPhotosContent>)} />
+          <Field label="제목" value={plainTitle(guestPhotos.content.title ?? [[""]])} onChange={(v) => patch(guestPhotos.id, { title: [[v]] } satisfies Partial<GuestPhotosContent>)} />
+          <Field label="안내 문구" textarea value={guestPhotos.content.note ?? ""} onChange={(v) => patch(guestPhotos.id, { note: v } satisfies Partial<GuestPhotosContent>)} />
+          <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginTop: 6, lineHeight: 1.5 }}>
+            하객이 보낸 사진은 <b>나만</b> 볼 수 있고 ‘응답 보기’ 화면에 모여요 (100장까지). 초대장이 마감되면 더 받지 않으니, 행사 뒤에도 받으려면 ‘초대장 자동 마감’을 늦춰 주세요.
           </div>
         </div>
       )}

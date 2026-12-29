@@ -79,6 +79,7 @@ import { ContactSection } from "./sections/contact";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
+import { GuestPhotosSection } from "./sections/guest-photos";
 
 // Theme-agnostic optional modules
 import { CostModule, GalleryModule, MenuModule, NoticeModule } from "./sections/modules";
@@ -207,6 +208,7 @@ const common: ThemeSet = {
   dday: DdaySection,
   guestbook: GuestbookSection,
   attendees: AttendeesSection,
+  guestPhotos: GuestPhotosSection as Renderer<"guestPhotos">, // slug + preview come from the viewer
 };
 
 // Optional modules for themes without their own version.

@@ -1,12 +1,13 @@
 import { Fragment } from "react";
 import type { ComponentType, CSSProperties } from "react";
-import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, Invitation } from "@/lib/invitation/types";
+import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation } from "@/lib/invitation/types";
 import { themeRegistry } from "./section-registry";
 import { GenericCover } from "./sections/generic-cover";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { ContactSection } from "./sections/contact";
 import { AttendeesSection } from "./sections/attendees";
+import { GuestPhotosSection } from "./sections/guest-photos";
 import { invitationMeta, lineText } from "@/lib/invitation/meta";
 import { ShareBar } from "./share-bar";
 import { ViewPing } from "./view-ping";
@@ -167,6 +168,8 @@ export function InvitationViewer({
             <ContactSection content={s.content as ContactContent} editing={contained} />
           ) : s.type === "attendees" ? (
             <AttendeesSection content={s.content as AttendeesContent} slug={invitation.slug} preview={preview || contained} />
+          ) : s.type === "guestPhotos" ? (
+            <GuestPhotosSection content={s.content as GuestPhotosContent} slug={invitation.slug} preview={preview || contained} />
           ) : s.type === "details" && Renderer ? (
             // The details party block (avatars + N명 확정) is live-RSVP-driven on the published page,
             // so it needs the slug + preview flag + capacity (for "자리 남음"), like attendees.

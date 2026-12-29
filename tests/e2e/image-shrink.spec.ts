@@ -77,3 +77,14 @@ test("PNG (may carry transparency) is left untouched even when large", async ({ 
   expect(out.same).toBe(true);
   expect(out.type).toBe("image/png");
 });
+
+test("reencode (guest photos) redraws even a small PNG into a fresh JPEG, so no metadata rides along", async ({ page }) => {
+  await setup(page);
+  await makeImage(page, 800, 600, "image/png", "shot.png");
+  const out = await page.evaluate(async () => {
+    const win = window as unknown as { __file: File; __shrink: (f: File, e: number, q: number, r: boolean) => Promise<File> };
+    const file = await win.__shrink(win.__file, 2048, 0.85, true);
+    return { same: file === win.__file, type: file.type, head: [...new Uint8Array(await file.slice(0, 3).arrayBuffer())] };
+  });
+  expect(out).toEqual({ same: false, type: "image/jpeg", head: [0xff, 0xd8, 0xff] });
+});

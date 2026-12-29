@@ -8,11 +8,14 @@
  * anything the browser can't decode (e.g. HEIC outside Safari) — the caller falls back to the original.
  * Never returns a larger file than it was given.
  *
+ * `reencode` redraws any image the browser can read into a fresh JPEG, even a small one, so EXIF (the
+ * camera's location) is left behind. It hands back the input itself only when it could not.
+ *
  * Self-contained on purpose (no module-scope references): the e2e test runs this exact function in a real
  * browser via its source.
  */
-export async function shrinkForUpload(file: File, maxEdge = 2048, quality = 0.85): Promise<File> {
-  if (!/^image\/(jpe?g|heic|heif)$/i.test(file.type)) return file;
+export async function shrinkForUpload(file: File, maxEdge = 2048, quality = 0.85, reencode = false): Promise<File> {
+  if (!reencode && !/^image\/(jpe?g|heic|heif)$/i.test(file.type)) return file;
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -21,15 +24,17 @@ export async function shrinkForUpload(file: File, maxEdge = 2048, quality = 0.85
     const w = img.naturalWidth;
     const h = img.naturalHeight;
     const scale = Math.min(1, maxEdge / Math.max(w, h));
-    if (scale === 1 && file.size <= 1.5 * 1024 * 1024) return file; // already small enough
+    if (!reencode && scale === 1 && file.size <= 1.5 * 1024 * 1024) return file; // already small enough
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
+    ctx.fillStyle = "#fff"; // JPEG has no transparency
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-    if (!blob || blob.size >= file.size) return file; // never make it worse
+    if (!blob || (!reencode && blob.size >= file.size)) return file; // never make it worse
     const base = file.name.replace(/\.[^.]+$/, "") || "photo";
     return new File([blob], `${base}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
   } finally {

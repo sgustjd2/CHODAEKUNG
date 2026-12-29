@@ -1157,6 +1157,15 @@
 
 /* 연락하기: the 계좌 button, as tel:/sms: links. */
 .ct-actions { display: flex; gap: 8px; flex-shrink: 0; }
+/* 하객 사진: the file input is the label, visually; kept focusable for keyboards. */
+.gp-send { display: inline-flex; align-items: center; justify-content: center; position: relative; min-height: 48px; padding-inline: 28px; }
+.gp-send[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.gp-send:focus-within { outline: 2px solid var(--wax, #e38b8b); outline-offset: 2px; }
+.gp-input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: inherit; }
+.gp-status { min-height: 1.6em; margin: 12px 0 2px; font-size: calc(13px * var(--iv-fs, 1)); font-weight: 700; color: var(--ink); }
+.gp-fine { margin: 0; font-size: calc(12px * var(--iv-fs, 1)); color: var(--ink-3); }
+:is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) .gp-status { color: rgba(255, 255, 255, 0.92); }
+:is(.iv.t-battle, .iv.t-gaming, .iv.t-developer) .gp-fine { color: rgba(255, 255, 255, 0.62); }
 .ct-actions .acc-copy { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
 
 /* Optional modules (sections/modules.tsx), on top of the .acc-* look. */

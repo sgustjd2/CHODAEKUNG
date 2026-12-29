@@ -4,6 +4,7 @@ import type { Invitation, ThemeId } from "./types";
 import { canManage, validateGuestbook, validateRsvp } from "./validate";
 import { publicNames } from "./public-names";
 import { isClosed } from "./closing";
+import { removeGuestPhotos } from "./guest-photos";
 
 /**
  * Invitation data layer. When Supabase is configured, reads/writes the DB; otherwise falls back to
@@ -172,7 +173,9 @@ export async function deleteInvitation(slug: string, ownerId: string): Promise<{
   if (inv.owner_id !== ownerId) return { ok: false, error: "권한이 없어요" };
   await db.from("rsvps").delete().eq("invitation_slug", slug);
   const { error } = await db.from("invitations").delete().eq("slug", slug);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) return { ok: false, error: error.message };
+  await removeGuestPhotos(slug);
+  return { ok: true };
 }
 
 export type MyInvitation = { slug: string; title: string; theme: string; visibility: Visibility; img: string; updatedAt: string; views: number; rsvpCount: number; closed: boolean };

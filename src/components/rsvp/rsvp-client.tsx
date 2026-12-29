@@ -7,6 +7,7 @@ import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { listMyRsvpsAction, listRsvpsAction } from "@/lib/invitation/actions";
 import type { RsvpRow } from "@/lib/invitation/store";
+import { GuestPhotosCard } from "./guest-photos-card";
 
 type Resp = "yes" | "no" | "maybe";
 type Row = { name: string; response: Resp; plus: string; msg: string; time: string; guests?: number };
@@ -40,6 +41,7 @@ export function RsvpClient() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [slug, setSlug] = useState("");
+  const [editToken, setEditToken] = useState("");
   const [liveRows, setLiveRows] = useState<Row[]>([]);
   const [access, setAccess] = useState<"loading" | "live" | "denied" | "none">("loading");
 
@@ -59,6 +61,7 @@ export function RsvpClient() {
     } catch {
       /* ignore */
     }
+    setEditToken(token);
     let alive = true;
     let pollId: ReturnType<typeof setInterval> | undefined;
     // Owner-first (works on any device), else the link edit-token.
@@ -312,6 +315,8 @@ export function RsvpClient() {
             </div>
           </div>
         </div>
+
+        <GuestPhotosCard slug={slug} editToken={editToken || undefined} />
 
         {/* PRIVACY */}
         <div className="privacy">

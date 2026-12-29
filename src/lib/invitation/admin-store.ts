@@ -1,6 +1,7 @@
 import type { User } from "@supabase/supabase-js";
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import type { Invitation } from "./types";
+import { removeGuestPhotos } from "./guest-photos";
 import type { Visibility } from "./store";
 
 /**
@@ -131,7 +132,9 @@ export async function loadAdminData(): Promise<AdminData> {
 export async function adminDeleteInvitation(slug: string): Promise<{ ok: boolean; error?: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 설정되지 않았어요" };
   const { error } = await getServiceClient().from("invitations").delete().eq("slug", slug);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) return { ok: false, error: error.message };
+  await removeGuestPhotos(slug);
+  return { ok: true };
 }
 
 /** Set any invitation's visibility (admin) — e.g. takedown to 'draft', restore to 'published'. */
@@ -168,8 +171,10 @@ export async function adminBanUser(userId: string, banned: boolean): Promise<{ o
 export async function adminDeleteUser(userId: string): Promise<{ ok: boolean; error?: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 설정되지 않았어요" };
   const db = getServiceClient();
+  const { data: owned } = await db.from("invitations").select("slug").eq("owner_id", userId);
   const { error: delInv } = await db.from("invitations").delete().eq("owner_id", userId);
   if (delInv) return { ok: false, error: delInv.message };
+  for (const r of owned ?? []) await removeGuestPhotos(r.slug);
   const { error } = await db.auth.admin.deleteUser(userId);
   return error ? { ok: false, error: error.message } : { ok: true };
 }

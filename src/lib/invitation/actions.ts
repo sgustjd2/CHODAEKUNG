@@ -1,6 +1,7 @@
 "use server";
 
 import { upsertInvitation, submitRsvp, listRsvps, listRsvpsByOwner, listMyInvitations, getOwnedInvitation, deleteInvitation, submitGuestbookEntry, listGuestbook, listAttendees, attendingHeadcount, type Visibility } from "./store";
+import { listGuestPhotos, deleteGuestPhoto } from "./guest-photos";
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { getCurrentUser } from "@/lib/db/supabase-server";
 import type { Invitation, ThemeId } from "./types";
@@ -104,6 +105,15 @@ export async function listMyRsvpsAction(slug: string) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, error: "로그인이 필요해요" };
   return listRsvpsByOwner(slug, user.id);
+}
+
+/** Photos guests sent: for the owning account, or the edit token of an ownerless invitation. */
+export async function listGuestPhotosAction(slug: string, editToken?: string) {
+  return listGuestPhotos(slug, { ownerId: (await getCurrentUser())?.id, editToken });
+}
+
+export async function deleteGuestPhotoAction(slug: string, name: string, editToken?: string) {
+  return deleteGuestPhoto(slug, name, { ownerId: (await getCurrentUser())?.id, editToken });
 }
 
 /** The signed-in user's uploaded photos (media library), newest first. */

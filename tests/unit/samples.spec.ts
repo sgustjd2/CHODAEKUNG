@@ -18,7 +18,7 @@ const TYPES: SectionType[] = [
   "cover", "message", "date", "location", "gallery", "schedule", "rsvp", "ending",
   "details", "timeline", "menu", "checklist", "cost", "route", "dayPlan", "quote",
   "notice", "versus", "matchInfo", "countdown", "rules", "roster", "accept", "gInfo",
-  "lanes", "tierChart", "champions", "account", "dday", "guestbook", "attendees", "contact", "transport",
+  "lanes", "tierChart", "champions", "account", "dday", "guestbook", "attendees", "contact", "transport", "guestPhotos",
 ];
 const THEMES: ThemeId[] = ["romantic", "minimal", "cute", "editorial", "developer", "battle", "timeline", "gaming"];
 
