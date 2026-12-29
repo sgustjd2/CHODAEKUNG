@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, downloadQrPng } from "@/components/ui/qr-code";
 import { ensureKakao, kakaoEnabled } from "@/lib/kakao";
 import { invitationMeta } from "@/lib/invitation/meta";
+import { withGuest } from "@/lib/invitation/guest";
 import { publishInvitationAction } from "@/lib/invitation/actions";
 import { metaFor } from "@/components/editor/editor-shared";
 import type { ExampleReport } from "@/lib/invitation/examples";
@@ -48,6 +49,7 @@ export function PublishDialog({
   const vis = picked ?? (saved === "published" ? "public" : "unlisted");
   const [plat, setPlat] = useState<"og" | "kakao" | "qr">("og");
   const [copied, setCopied] = useState(false);
+  const [guest, setGuest] = useState("");
   const [origin, setOrigin] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -124,7 +126,7 @@ export function PublishDialog({
   };
   const copy = () => {
     if (!requirePublished()) return;
-    navigator.clipboard?.writeText(shareUrl).catch(() => {});
+    navigator.clipboard?.writeText(withGuest(shareUrl, guest)).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
@@ -327,6 +329,15 @@ export function PublishDialog({
               </button>
             </div>
             {linked && <p className="r-desc" style={{ marginTop: 8 }}>고친 내용은 ‘다시 발행’을 눌러야 이 링크에 반영돼요.</p>}
+            {linked && (
+              <label className="insp-field" style={{ marginTop: 12 }}>
+                <span className="insp-label">받는 분 이름 (선택)</span>
+                <input className="insp-input" maxLength={20} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="예: 김서연" />
+                <span style={{ display: "block", fontSize: 11, color: "var(--fg-3)", marginTop: 6, lineHeight: 1.6 }}>
+                  이름을 넣고 복사하면 그분 이름으로 인사하는 링크가 돼요.
+                </span>
+              </label>
+            )}
           </div>
 
           <div className="r-section">

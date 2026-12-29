@@ -1279,3 +1279,6 @@
 .acc-card.iv-person { flex: 1 1 140px; flex-direction: column; justify-content: flex-start; text-align: center; gap: 6px; }
 .iv-person img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
 .iv-person p { margin: 0; color: var(--ink-3); font-size: calc(13px * var(--iv-fs, 1)); line-height: calc(1.6 * var(--iv-lh, 1)); white-space: pre-line; }
+
+/* Per-guest link (#to=이름): floats over the top of the cover, so nothing shifts when it appears */
+.iv .iv-doc > .iv-greet { position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 20; margin: 0; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 999px; background: rgba(31, 27, 46, 0.86); color: #FFFFFF; font-family: var(--font-ko); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

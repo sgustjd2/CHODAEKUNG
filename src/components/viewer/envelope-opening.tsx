@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useGuestName } from "./use-guest-name";
 
 /**
  * Opt-in opening (invitation.opening): a MOMO envelope opens over the invitation, then fades away.
@@ -8,12 +9,14 @@ import { useState } from "react";
  */
 export function EnvelopeOpening({ title, variant = "envelope" }: { title: string; variant?: "envelope" | "curtain" }) {
   const [skipped, setSkipped] = useState(false);
+  const name = useGuestName();
+  const arrived = name ? `${name}님께 초대장이 도착했어요` : "초대장이 도착했어요";
   if (skipped) return null;
   if (variant === "curtain") {
     // two panels in the invitation's accent part to the sides
     return (
       <button type="button" className="iv-open iv-curtain" aria-label="오프닝 건너뛰기" onClick={() => setSkipped(true)}>
-        <span className="iv-open-msg">초대장이 도착했어요</span>
+        <span className="iv-open-msg">{arrived}</span>
         <strong className="iv-open-title">{title}</strong>
         <span className="iv-open-hint">눌러서 바로 보기</span>
       </button>
@@ -45,7 +48,7 @@ export function EnvelopeOpening({ title, variant = "envelope" }: { title: string
           </g>
         </g>
       </svg>
-      <span className="iv-open-msg">초대장이 도착했어요</span>
+      <span className="iv-open-msg">{arrived}</span>
       <strong className="iv-open-title">{title}</strong>
       <span className="iv-open-hint">눌러서 바로 보기</span>
     </button>

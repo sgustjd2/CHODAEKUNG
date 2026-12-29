@@ -15,6 +15,7 @@ import { Reveal } from "./reveal";
 import { EditContext, TextStyleContext } from "./editable";
 import { BgEffectLayer } from "./bg-effect";
 import { VideoSection } from "./sections/video";
+import { GuestGreeting } from "./guest-greeting";
 import { InterviewSection } from "./sections/interview";
 import { ProfileSection } from "./sections/profile";
 import { EnvelopeOpening } from "./envelope-opening";
@@ -164,6 +165,7 @@ export function InvitationViewer({
       {!contained && invitation.opening && <EnvelopeOpening variant={invitation.opening} title={invitationMeta(invitation).title} />}
       {invitation.effect && invitation.effectScope !== "cover" && <BgEffectLayer effect={invitation.effect} />}
       <Doc className="iv-doc">
+        {!contained && <GuestGreeting />}
         {invitation.sections.map((s, i) => {
           // Cover with a non-theme layout uses the shared GenericCover; everything else the theme renderer.
           const useGeneric = s.type === "cover" && !!(s.content as CoverContent).layout && (s.content as CoverContent).layout !== "theme";

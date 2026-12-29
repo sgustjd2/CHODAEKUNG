@@ -83,3 +83,10 @@ test("a cover-only effect stays on the cover; the curtain opening clears itself"
   const host = (await page.locator(".iv-fx-host").boundingBox())!;
   expect([Math.round(fx.width), Math.round(fx.height)]).toEqual([Math.round(host.width), Math.round(host.height)]);
 });
+
+test("a per-guest link greets by name; the ordinary link doesn't", async ({ page }) => {
+  await open(page, "jisoo-minjun", {});
+  await expect(page.locator(".iv-greet")).toHaveCount(0);
+  await page.goto("/preview?slug=bg-jisoo-minjun#to=%EA%B9%80%EC%84%9C%EC%97%B0");
+  await expect(page.locator(".iv-greet")).toHaveText("김서연님, 초대합니다");
+});
