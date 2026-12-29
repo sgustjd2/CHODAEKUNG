@@ -132,7 +132,7 @@ export async function upsertInvitation(rec: {
   data: Invitation;
   editToken?: string;
   ownerId?: string;
-}): Promise<{ ok: true; editToken: string } | { ok: false; error: string }> {
+}): Promise<{ ok: true; editToken: string; updatedAt: string } | { ok: false; error: string }> {
   if (!isDbEnabled()) return { ok: false, error: "백엔드가 아직 설정되지 않았어요 (.env.local의 Supabase 키 필요)" };
   const db = getServiceClient();
 
@@ -141,27 +141,27 @@ export async function upsertInvitation(rec: {
     if (!canManage(existing, rec.ownerId, rec.editToken)) return { ok: false, error: "이 초대장을 편집할 권한이 없어요" };
     const patch: Record<string, unknown> = { title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, updated_at: new Date().toISOString() };
     if (rec.ownerId && !existing.owner_id) patch.owner_id = rec.ownerId; // claim ownership on first authed publish
-    const { error } = await db.from("invitations").update(patch).eq("slug", rec.slug);
-    return error ? { ok: false, error: error.message } : { ok: true, editToken: rec.editToken ?? "" };
+    const { data: saved, error } = await db.from("invitations").update(patch).eq("slug", rec.slug).select("updated_at").single();
+    return error || !saved ? { ok: false, error: error?.message ?? "저장 실패" } : { ok: true, editToken: rec.editToken ?? "", updatedAt: saved.updated_at };
   }
 
   const { data: created, error } = await db
     .from("invitations")
     .insert({ slug: rec.slug, title: rec.title, theme: rec.theme, visibility: rec.visibility, data: rec.data, owner_id: rec.ownerId ?? null })
-    .select("edit_token")
+    .select("edit_token, updated_at")
     .single();
-  return error || !created ? { ok: false, error: error?.message ?? "생성 실패" } : { ok: true, editToken: created.edit_token };
+  return error || !created ? { ok: false, error: error?.message ?? "생성 실패" } : { ok: true, editToken: created.edit_token, updatedAt: created.updated_at };
 }
 
 /** Read an invitation the given account owns (for duplicate/manage); null if not found or not owned. */
 export async function getOwnedInvitation(
   slug: string,
   ownerId: string,
-): Promise<{ title: string; theme: ThemeId; visibility: Visibility; data: Invitation } | null> {
+): Promise<{ title: string; theme: ThemeId; visibility: Visibility; data: Invitation; updatedAt: string } | null> {
   if (!isDbEnabled()) return null;
-  const { data } = await getServiceClient().from("invitations").select("title, theme, visibility, data, owner_id").eq("slug", slug).maybeSingle();
+  const { data } = await getServiceClient().from("invitations").select("title, theme, visibility, data, owner_id, updated_at").eq("slug", slug).maybeSingle();
   if (!data || data.owner_id !== ownerId) return null;
-  return { title: data.title, theme: data.theme as ThemeId, visibility: data.visibility as Visibility, data: data.data as Invitation };
+  return { title: data.title, theme: data.theme as ThemeId, visibility: data.visibility as Visibility, data: data.data as Invitation, updatedAt: data.updated_at };
 }
 
 /** Delete an invitation and its RSVP rows (owner-only). */

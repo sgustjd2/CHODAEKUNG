@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath, canManage, dialNumber } from "@/lib/invitation/validate";
+import { LIMITS, THEME_IDS, validateRsvp, validateGuestbook, validatePublish, isOwnMediaPath, canManage, dialNumber, reusesSlug, isStaleCopy } from "@/lib/invitation/validate";
 import { themeRegistry } from "@/components/viewer/section-registry";
 
 /** The public-write boundary (guest RSVP, guestbook, anonymous publish, media delete). These are server
@@ -116,4 +116,18 @@ test.describe("canManage", () => {
     expect(canManage(noAccount, "u2")).toBe(false);
     expect(canManage(noAccount, undefined, "wrong")).toBe(false);
   });
+});
+
+test("republishing keeps the link for its owner or token holder, and never writes to \"new\"", () => {
+  expect(reusesSlug("inv-abc", "tok", false)).toBe(true); // the link token
+  expect(reusesSlug("inv-abc", undefined, true)).toBe(true); // the owner on another device
+  expect(reusesSlug("inv-abc", undefined, false)).toBe(false); // someone else's, or a sample
+  expect(reusesSlug("new", "tok", true)).toBe(false); // the editor's placeholder
+});
+
+test("a device copy is stale once the invitation was published again", () => {
+  const at = "2026-12-29T01:02:03.456000+00:00";
+  expect(isStaleCopy(at, "2026-12-29T01:02:03.456Z")).toBe(false); // same moment, written differently
+  expect(isStaleCopy(at, "2026-12-29T01:05:00+00:00")).toBe(true);
+  expect(isStaleCopy(undefined, at)).toBe(false); // a draft from before this was tracked stays
 });

@@ -17,19 +17,21 @@ import { mergeTextStyle } from "@/lib/invitation/text-style";
 import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { romanticSample } from "@/lib/invitation/sample-romantic";
-import { blankInvitation, exampleSection, getInvitation } from "@/lib/invitation/samples";
+import { blankInvitation, exampleSection, getInvitation, getSampleOrNull } from "@/lib/invitation/samples";
 import { invitationMeta } from "@/lib/invitation/meta";
 import { calendarFor } from "@/lib/invitation/month-grid";
 import { getAtPath, lineToText, setAtPath } from "@/lib/invitation/path";
 import { ownDates, syncEventDate } from "@/lib/invitation/event-date";
 import { getInvitationForEditAction } from "@/lib/invitation/actions";
+import { isStaleCopy } from "@/lib/invitation/validate";
 import type { Invitation, Section, SectionType, TextStyle, ThemeId } from "@/lib/invitation/types";
 
 type Tab = "content" | "style" | "layout" | "anim";
 
 // ponytail: localStorage draft store — swap for a real backend when multi-device/sharing lands
 const STORAGE_KEY = "chodaekung:editor:v1";
-type SavedEditor = { draft?: Invitation; title?: string; hidden?: string[]; accent?: string | null; templateDefaults?: Invitation | null };
+/** `base`: the published copy this draft was taken from (its updatedAt), once there is one. */
+type SavedEditor = { draft?: Invitation; title?: string; hidden?: string[]; accent?: string | null; templateDefaults?: Invitation | null; base?: string };
 const keyFor = (slug: string) => `${STORAGE_KEY}:${slug}`;
 const tokenKeyFor = (slug: string) => `chodaekung:editor:token:${slug}`;
 
@@ -261,6 +263,7 @@ export function EditorClient() {
   const initialRef = useRef<{ draft: Invitation; title: string; hidden: string[]; defaults: Invitation | null } | null>(null);
   const [slug, setSlug] = useState(romanticSample.slug);
   const [editToken, setEditToken] = useState<string | undefined>(undefined);
+  const [base, setBase] = useState<string | undefined>(undefined);
   const [hydrated, setHydrated] = useState(false);
   const dragIndex = useRef<number | null>(null);
   const didInit = useRef(false);
@@ -325,6 +328,7 @@ export function EditorClient() {
     let loadedTitle: string | null = null;
     let loadedHidden: string[] = [];
     let hadLocalDraft = false;
+    let loadedBase: string | undefined;
     if (!freshFromWizard) {
       try {
         const raw = localStorage.getItem(keyFor(s));
@@ -336,6 +340,7 @@ export function EditorClient() {
           // Restore the template baseline so untouched example fields stay gray hints (and drop on
           // publish) after a refresh — without it the hints hardened into permanent solid content.
           if (saved.templateDefaults) defaults = saved.templateDefaults;
+          loadedBase = saved.base;
           // Migrate a legacy top-level saved accent into the draft (new saves keep it in draft.accent).
           if (saved.accent != null && d.accent == null) d.accent = saved.accent;
         }
@@ -349,17 +354,29 @@ export function EditorClient() {
     } catch {
       /* ignore */
     }
-    // Editing an existing invitation with no local draft (another device, or a duplicate)?
-    // Load its real content from the DB (owner-checked). A local WIP draft takes precedence.
-    if (slugParam && !hadLocalDraft) {
-      try {
-        const res = await getInvitationForEditAction(slugParam);
-        if (res.ok) {
+    // Editing an existing invitation: take the published copy (owner-checked) when this device has no draft
+    // (another device, a duplicate). The local WIP draft takes precedence, except that if it was published
+    // elsewhere since the draft was taken, ask — publishing the draft would undo that.
+    if (slugParam && (!hadLocalDraft || loadedBase)) {
+      const res = await getInvitationForEditAction(slugParam).catch(() => null);
+      if (res?.ok) {
+        const takePublished =
+          !hadLocalDraft ||
+          (isStaleCopy(loadedBase, res.updatedAt) &&
+            window.confirm("다른 곳에서 새로 발행한 내용이 있어요. 불러올까요?\n취소하면 이 기기의 내용을 이어서 편집해요. 그대로 발행하면 새 내용을 덮어써요."));
+        if (takePublished) {
           d = res.data;
           loadedTitle = res.title;
+          defaults = null;
+          loadedHidden = [];
+          setHidden(new Set());
         }
-      } catch {
-        /* offline / not owned — keep the sample fallback */
+        loadedBase = res.updatedAt;
+      } else if (!hadLocalDraft && !getSampleOrNull(slugParam)) {
+        // never pass the stand-in sample off as their invitation: publishing would overwrite the real one
+        window.alert("초대장을 불러오지 못했어요. 대시보드에서 다시 열어 주세요.");
+        window.location.replace("/dashboard");
+        return;
       }
     }
     const initTitle = loadedTitle ?? wiz?.title?.trim() ?? (slugParam ? defaultTitleFor(d) : "");
@@ -368,6 +385,7 @@ export function EditorClient() {
     setTitle(initTitle);
     setSlug(s);
     setTemplateDefaults(defaults);
+    setBase(loadedBase);
     initialRef.current = { draft: structuredClone(d), title: initTitle, hidden: loadedHidden, defaults };
     setHydrated(true);
     })();
@@ -377,11 +395,11 @@ export function EditorClient() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults } satisfies SavedEditor));
+      localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults, base } satisfies SavedEditor));
     } catch {
       /* storage unavailable — skip; edits stay in memory */
     }
-  }, [hydrated, slug, draft, title, hidden, accent, templateDefaults]);
+  }, [hydrated, slug, draft, title, hidden, accent, templateDefaults, base]);
 
   // Mobile viewport height: track the visual viewport so the editor shell fits the *visible* area —
   // above the browser chrome, and (on iOS, which ignores interactive-widget) above the on-screen
@@ -601,7 +619,7 @@ export function EditorClient() {
   // Open the full pre-publish preview (new tab) — saves the draft, then reads it back in /preview.
   const openPreview = () => {
     try {
-      localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults } satisfies SavedEditor));
+      localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults, base } satisfies SavedEditor));
     } catch {
       /* storage unavailable — preview may show a stale/empty draft */
     }
@@ -1234,7 +1252,7 @@ export function EditorClient() {
               size="sm"
               onClick={() => {
                 try {
-                  localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults } satisfies SavedEditor));
+                  localStorage.setItem(keyFor(slug), JSON.stringify({ draft, title, hidden: [...hidden], accent, templateDefaults, base } satisfies SavedEditor));
                 } catch {
                   /* storage unavailable */
                 }
@@ -1252,14 +1270,19 @@ export function EditorClient() {
       <PublishDialog
         open={pubOpen}
         onClose={() => setPubOpen(false)}
-        invitation={visibleDraft}
+        // the editor's slug is the identity: the draft inside may still say "new"
+        invitation={{ ...visibleDraft, slug }}
         prepare={checkExamples}
         title={title}
         editToken={editToken}
         onPublished={(r) => {
           setSlug(r.slug);
           setEditToken(r.editToken);
+          setBase(r.updatedAt);
+          // so a refresh reopens this invitation, not the unpublished draft it started as
+          window.history.replaceState(null, "", `/editor?slug=${r.slug}`);
           try {
+            if (slug === "new") localStorage.removeItem(keyFor("new")); // it lives under its own slug now
             localStorage.setItem(tokenKeyFor(r.slug), r.editToken);
           } catch {
             /* ignore */

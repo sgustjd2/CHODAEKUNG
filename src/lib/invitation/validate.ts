@@ -92,6 +92,17 @@ export function canManage(row: { owner_id: string | null; edit_token: string }, 
   return editToken != null && editToken === row.edit_token;
 }
 
+/** Does a publish update the invitation it names? When the caller holds its link token or owns it; anything
+ * else starts a new one. "new" is the editor's name for not-yet-published, never an invitation. */
+export function reusesSlug(slug: string, editToken: string | undefined, owns: boolean): boolean {
+  return slug !== "new" && (!!editToken || owns);
+}
+
+/** Was the invitation published again after this device's copy was taken (`base` = its updatedAt then)? */
+export function isStaleCopy(base: string | undefined, updatedAt: string): boolean {
+  return !!base && Date.parse(base) !== Date.parse(updatedAt);
+}
+
 /** A media path the signed-in user may delete: exactly `u/<their id>/<file>` — no traversal, no subfolder. */
 export function isOwnMediaPath(path: unknown, userId: string): boolean {
   if (typeof path !== "string") return false;

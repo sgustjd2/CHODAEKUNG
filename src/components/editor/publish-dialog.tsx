@@ -55,7 +55,7 @@ export function PublishDialog({
   prepare?: () => ExampleReport;
   title: string;
   editToken?: string;
-  onPublished?: (r: { slug: string; editToken: string; url: string }) => void;
+  onPublished?: (r: { slug: string; editToken: string; url: string; updatedAt: string }) => void;
 }) {
   const [vis, setVis] = useState<"draft" | "unlisted" | "public">("unlisted");
   const [plat, setPlat] = useState<"og" | "kakao" | "qr">("og");
@@ -183,7 +183,7 @@ export function PublishDialog({
     if (res.ok) {
       setPublishedSlug(res.slug);
       setMsg({ ok: true, text: "발행됐어요! 아래 링크를 공유하세요." });
-      onPublished?.({ slug: res.slug, editToken: res.editToken, url: res.url });
+      onPublished?.({ slug: res.slug, editToken: res.editToken, url: res.url, updatedAt: res.updatedAt });
     } else {
       setMsg({ ok: false, text: res.error });
     }

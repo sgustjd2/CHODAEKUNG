@@ -5,7 +5,7 @@ import { listGuestPhotos, deleteGuestPhoto } from "./guest-photos";
 import { getServiceClient, isDbEnabled } from "@/lib/db/client";
 import { getCurrentUser } from "@/lib/db/supabase-server";
 import type { Invitation, ThemeId } from "./types";
-import { isOwnMediaPath, validatePublish } from "./validate";
+import { isOwnMediaPath, reusesSlug, validatePublish } from "./validate";
 
 function randomSlug(): string {
   return "inv-" + Math.random().toString(36).slice(2, 10);
@@ -13,8 +13,9 @@ function randomSlug(): string {
 
 /**
  * Publish (create or update) an invitation.
- * - With an `editToken` → updates that invitation (owner check in the store).
- * - Without one → creates a fresh, unique slug so we never clobber a sample or someone else's row,
+ * - With an `editToken`, or signed in as the owner of `slug` → updates that invitation (the store checks
+ *   the right to), so its owner keeps the same link from any device.
+ * - Otherwise → creates a fresh, unique slug so we never clobber a sample or someone else's row,
  *   and returns the new slug + its secret edit token (the caller stores it as link-based ownership).
  */
 export async function publishInvitationAction(input: {
@@ -24,16 +25,17 @@ export async function publishInvitationAction(input: {
   data: Invitation;
   visibility: Visibility;
   editToken?: string;
-}): Promise<{ ok: true; slug: string; editToken: string; url: string } | { ok: false; error: string }> {
+}): Promise<{ ok: true; slug: string; editToken: string; url: string; updatedAt: string } | { ok: false; error: string }> {
   // No login required to publish, so this is a public write: bound its size, reject unknown enums.
   const v = validatePublish(input);
   if (!v.ok) return v;
   const user = await getCurrentUser();
-  const slug = input.editToken ? input.slug : randomSlug();
+  const owns = !input.editToken && !!user && !!(await getOwnedInvitation(input.slug, user.id));
+  const slug = reusesSlug(input.slug, input.editToken, owns) ? input.slug : randomSlug();
   const data: Invitation = { ...input.data, slug };
   const res = await upsertInvitation({ slug, title: v.value.title, theme: v.value.theme, data, visibility: v.value.visibility, editToken: input.editToken, ownerId: user?.id });
   if (!res.ok) return res;
-  return { ok: true, slug, editToken: res.editToken, url: `/i/${slug}` };
+  return { ok: true, slug, editToken: res.editToken, url: `/i/${slug}`, updatedAt: res.updatedAt };
 }
 
 /** Invitations owned by the signed-in user (dashboard). */
@@ -48,7 +50,7 @@ export async function getInvitationForEditAction(slug: string) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const };
   const inv = await getOwnedInvitation(slug, user.id);
-  return inv ? { ok: true as const, data: inv.data, title: inv.title } : { ok: false as const };
+  return inv ? { ok: true as const, data: inv.data, title: inv.title, updatedAt: inv.updatedAt } : { ok: false as const };
 }
 
 /** Duplicate one of the signed-in user's invitations into a fresh draft copy. */
