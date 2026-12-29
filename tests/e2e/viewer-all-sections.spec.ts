@@ -18,6 +18,8 @@ const THEMES: ThemeId[] = ["romantic", "minimal", "cute", "editorial", "timeline
 const SHARED = new Set(["dday", "attendees", "account", "guestbook"]);
 const shared = sampleInvitations["jisoo-minjun"].sections.filter((s) => SHARED.has(s.type));
 const LAYOUTS = ["photo-bottom", "photo-center", "split", "text"] as const;
+// default, a pale custom accent, a dark page colour and a tinted one (the last two: see viewer-backgrounds)
+const VARIANTS: { accent?: string; bgColor?: string }[] = [{}, { accent: "#F5D896" }, { bgColor: "#1F2A44" }, { bgColor: "#FCE7D5" }];
 
 async function blocking(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
@@ -27,8 +29,9 @@ async function blocking(page: Page) {
 }
 
 for (const theme of THEMES) {
-  for (const accent of [undefined, "#F5D896"]) {
-    test(`${theme}${accent ? ` + accent ${accent}` : ""}: every section (example + blank) and cover layout renders, AA`, async ({ page }) => {
+  for (const variant of VARIANTS) {
+    const label = Object.entries(variant).map(([k, v]) => ` + ${k} ${v}`).join("");
+    test(`${theme}${label}: every section (example + blank) and cover layout renders, AA`, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       const cover = exampleSection("cover", theme);
@@ -39,8 +42,8 @@ for (const theme of THEMES) {
         ...types.flatMap((t) => [exampleSection(t, theme), blankSection(t)]),
         ...shared,
       ];
-      const slug = `all-${theme}-${accent?.slice(1) ?? "default"}`;
-      const draft = { ...blankInvitation(theme), slug, accent, sections };
+      const slug = `all-${theme}-${label.replace(/[^a-z0-9]/gi, "") || "default"}`;
+      const draft = { ...blankInvitation(theme), slug, ...variant, sections };
       await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`chodaekung:editor:v1:${slug}`, JSON.stringify({ draft })]);
       await page.goto(`/preview?slug=${slug}`, { waitUntil: "domcontentloaded" });
 
@@ -50,7 +53,7 @@ for (const theme of THEMES) {
       expect(errors, `${theme}: runtime errors`).toEqual([]);
 
       await page.waitForTimeout(300);
-      expect(await blocking(page), `${theme}${accent ? ` + ${accent}` : ""}`).toEqual([]);
+      expect(await blocking(page), `${theme}${label}`).toEqual([]);
     });
   }
 }

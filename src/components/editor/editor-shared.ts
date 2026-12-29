@@ -1,5 +1,6 @@
 import { coverShowsPhoto } from "@/lib/photo";
-import type { CoverContent, CoverLayout, GalleryLayout, Invitation, Line, RevealAnim, Section, SectionType, ThemeId } from "@/lib/invitation/types";
+import { DARK_THEMES, isDarkSurface } from "@/lib/invitation/contrast";
+import type { BgEffect, BgPattern, CoverContent, CoverLayout, GalleryLayout, Invitation, Line, RevealAnim, Section, SectionType, ThemeId } from "@/lib/invitation/types";
 
 /** Shared editor constants + helpers used by both the desktop and mobile layouts. */
 
@@ -114,8 +115,30 @@ export const ACCENTS = ["#E38B8B", "#C96A6A", "#E29F76", "#D9B96A", "#F5D896", "
 /** Text-color presets for the invitation body (--ink override). Dark, readable inks. */
 export const TEXT_COLORS = ["#2A2A3E", "#1A1A1A", "#3A2E2E", "#2E3A34", "#4A4A5E"];
 
-/** Background-color presets for the invitation page (--iv-bg override). Soft light tints. */
-export const BG_COLORS = ["#FFFFFF", "#FDF8F2", "#FCE0DC", "#F1F5F0", "#EEF4F8", "#F3F0F7"];
+/** Background-color presets for the invitation page (--iv-bg override). Soft light tints, then deep tones
+ * (the viewer switches the inks to suit). A dark theme takes only the deep ones. */
+const BG_LIGHT = ["#FFFFFF", "#FDF8F2", "#FBF4E4", "#FCE7D5", "#FCE0DC", "#F1F5F0", "#EEF4F8", "#F3F0F7", "#EEEBE5"];
+const BG_DEEP = ["#1F2A44", "#3B1F2B", "#1E332B", "#1C1C1E"];
+export const bgColorsFor = (theme: ThemeId) => (DARK_THEMES.has(theme) ? BG_DEEP : [...BG_LIGHT, ...BG_DEEP]);
+
+export const BG_PATTERNS: { id: BgPattern | "none"; label: string }[] = [
+  { id: "none", label: "없음" },
+  { id: "paper", label: "한지" },
+  { id: "flower-s", label: "작은 꽃" },
+  { id: "flower-l", label: "큰 꽃" },
+  { id: "dots", label: "점" },
+  { id: "stripe", label: "줄" },
+  { id: "check", label: "격자" },
+];
+
+export const BG_EFFECTS: { id: BgEffect | "none"; label: string }[] = [
+  { id: "none", label: "없음" },
+  { id: "sakura", label: "벚꽃" },
+  { id: "snow", label: "눈" },
+  { id: "leaves", label: "낙엽" },
+  { id: "forsythia", label: "개나리" },
+  { id: "gypsophila", label: "안개꽃" },
+];
 
 /** One-click color palettes: a harmonious accent + background + text combo applied together,
  * so a non-designer gets a coherent look without hand-picking each. `null` = theme default. */
@@ -128,7 +151,12 @@ export const PALETTES: { id: string; label: string; accent: string | null; bg: s
   { id: "lilac", label: "라일락", accent: "#B097CC", bg: "#F3F0F7", text: "#2E2838" },
   { id: "gold", label: "골드", accent: "#D9B96A", bg: "#FFFDF5", text: "#2A2A3E" },
   { id: "mono", label: "모노", accent: "#2A2A3E", bg: "#F5F3F0", text: "#1A1A1A" },
+  { id: "navy", label: "네이비", accent: "#D9B96A", bg: "#1F2A44", text: null },
+  { id: "burgundy", label: "버건디", accent: "#E29F76", bg: "#3B1F2B", text: null },
+  { id: "forest", label: "포레스트", accent: "#B5CAB2", bg: "#1E332B", text: null },
 ];
+/** Label colour on a palette chip, which is painted with the palette's own background. */
+export const paletteInk = (p: (typeof PALETTES)[number]) => p.text ?? (p.bg && isDarkSurface(p.bg) ? "#FFFFFF" : "var(--ink)");
 
 // Font registry lives in lib (shared with the viewer without pulling editor code into its bundle).
 export { FONTS, fontById, googleFontHref } from "@/lib/invitation/fonts";

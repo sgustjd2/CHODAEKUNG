@@ -351,6 +351,9 @@ export type Section = SectionBody & { style?: SectionStyle };
 
 export type SectionType = SectionBody["type"];
 
+export type BgPattern = "paper" | "flower-s" | "flower-l" | "dots" | "stripe" | "check";
+export type BgEffect = "sakura" | "snow" | "leaves" | "forsythia" | "gypsophila";
+
 /** Section reveal-on-scroll animation for the public viewer (CLAUDE.md §4.4). */
 export type RevealAnim = "none" | "fade" | "fade-up" | "slide" | "zoom" | "blur" | "scale";
 
@@ -389,6 +392,10 @@ export type Invitation = {
   /** User-picked invitation page background color (hex) — overrides the theme's --iv-bg on the
    * card (behind the sections; the cover photo still covers its own area). Absent = theme default. */
   bgColor?: string;
+  /** Pattern drawn on the page behind the sections. Absent = plain. */
+  pattern?: BgPattern;
+  /** Petals / snow / leaves drifting over the invitation. Absent = none. */
+  effect?: BgEffect;
   /** Reveal animation played as each section scrolls into view (public page only). */
   reveal?: RevealAnim;
   /** Opening shown over the invitation when it is first opened. Off unless the creator turns it on. */

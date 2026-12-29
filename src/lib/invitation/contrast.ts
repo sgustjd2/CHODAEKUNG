@@ -123,6 +123,83 @@ export function accentVars(accent: string, pageBg: string): Record<string, strin
   return { "--wax": fill, "--wax-ink": ink, "--wax-hover": hover, "--wax-onpage": onpage, "--wax-deep": deep, "--wax-light": light };
 }
 
+/** Themes that paint their own dark panels. */
+export const DARK_THEMES: ReadonlySet<string> = new Set(["battle", "gaming", "developer"]);
+
+/** Darkest-enough for light text, or light enough for dark text — the two ranges a page colour may sit in. */
+const DARK_SURFACE_LUM = 0.06;
+const LIGHT_SURFACE_LUM = 0.75;
+
+export const isDarkSurface = (hex: string) => {
+  const rgb = parseHex(hex);
+  return !!rgb && lumOf(rgb) <= DARK_SURFACE_LUM;
+};
+
+const mix = (a: RGB, b: RGB, t: number) =>
+  toHex(...round3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t));
+
+/**
+ * The page colour the creator picked, moved into a range text can be read on: a mid tone is pushed to the
+ * nearer end (hue kept). A dark theme paints its own dark panels, so it only takes a dark colour.
+ */
+export function readableBg(hex: string | undefined, darkTheme: boolean): string | undefined {
+  const rgb = hex ? parseHex(hex) : null;
+  if (!rgb) return undefined;
+  const L = lumOf(rgb);
+  if (L <= DARK_SURFACE_LUM) return hex;
+  if (L < DARK_BG_LUM) return darkenUntil(rgb, (l) => l <= DARK_SURFACE_LUM);
+  if (darkTheme) return undefined;
+  return L >= LIGHT_SURFACE_LUM ? hex : lightenUntil(rgb, (l) => l >= LIGHT_SURFACE_LUM);
+}
+
+/**
+ * Every text, card and accent token for a page colour the creator picked on a LIGHT theme (run it through
+ * `readableBg` first). The theme's own values assume its own paper, so a changed paper needs all of them.
+ */
+export function surfaceVars(bg: string, accent?: string): Record<string, string> {
+  const rgb = parseHex(bg);
+  if (!rgb) return {};
+  // :root aliases bake the root values, so they are re-declared next to the tokens they point at
+  const aliases = { "--rose": "var(--wax-onpage)", "--rose-deep": "var(--wax-deep)", "--fg-2": "var(--ink-2)", "--fg-3": "var(--ink-3)" };
+  if (lumOf(rgb) <= DARK_SURFACE_LUM) {
+    const card = mix(rgb, [255, 255, 255], 0.09);
+    const a = accentVars(accent ?? "#E38B8B", card);
+    return {
+      ...a,
+      ...aliases,
+      "--wax-deep": a["--wax-onpage"],
+      "--ink": "#F6F4F1",
+      "--ink-2": "#E4E2EA",
+      "--ink-3": "#C9C7D4",
+      "--ink-4": "#C9C7D4",
+      "--muted": "#C9C7D4",
+      "--paper": bg,
+      "--paper-2": mix(rgb, [255, 255, 255], 0.06),
+      "--card": card,
+      "--wax-tint": card,
+      "--rose-tint": card,
+      "--line": "rgba(255,255,255,0.14)",
+      "--line-strong": "rgba(255,255,255,0.26)",
+    };
+  }
+  const under = mix(rgb, [0, 0, 0], 0.05); // the tinted sections sit a shade below the page
+  const muted = accentOn("#6E6E82", under);
+  return {
+    ...accentVars(accent ?? "#B84F4F", under),
+    ...aliases,
+    "--ink": "#2A2A3E",
+    "--ink-2": "#4A4A5E",
+    "--ink-3": muted,
+    "--ink-4": muted,
+    "--muted": muted,
+    "--paper": "#FFFFFF",
+    "--paper-2": mix(rgb, [0, 0, 0], 0.03),
+    "--card": "#FFFFFF",
+    "--line": "rgba(42,42,62,0.08)",
+    "--line-strong": "rgba(42,42,62,0.14)",
+  };
+}
+
 /** The LIGHTEST the generic "text" cover's overlay can get: rgba(14,14,22,0.74) (viewer.css
  * `.gcover-text .gcover-photo::after`) composited over a pure-white photo region. Accent text drawn there
  * (`--wax-light`) must clear 4.5:1 against it — keep in sync if that overlay changes. */

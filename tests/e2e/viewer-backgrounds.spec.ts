@@ -1,0 +1,63 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { sampleInvitations } from "@/lib/invitation/samples";
+import type { Invitation } from "@/lib/invitation/types";
+
+/**
+ * A background colour is free-form (presets, palettes, a colour picker), so any theme can end up with a
+ * surface its own text colours were not designed for. Every theme must stay readable on both.
+ */
+const LIGHT = ["jisoo-minjun", "appa-60", "cozy-home", "after-hours", "jibdeuli"];
+const DARK = ["jogi-battle", "lol-quick", "dev-meetup"];
+const SHARED = new Set(["dday", "attendees", "account", "guestbook"]);
+const shared = sampleInvitations["jisoo-minjun"].sections.filter((s) => SHARED.has(s.type));
+
+async function open(page: Page, sample: string, patch: Partial<Invitation>) {
+  const base = sampleInvitations[sample];
+  const slug = `bg-${sample}`;
+  const have = new Set(base.sections.map((s) => s.type));
+  const draft = { ...base, ...patch, slug, sections: [...base.sections, ...shared.filter((s) => !have.has(s.type))] };
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [`chodaekung:editor:v1:${slug}`, JSON.stringify({ draft })]);
+  await page.goto(`/preview?slug=${slug}`, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".iv-doc")).toBeVisible();
+}
+
+async function contrastFailures(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  return violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(" ")} :: ${n.any[0]?.message ?? ""}`));
+}
+
+test.describe("background colour stays readable", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  for (const sample of LIGHT) {
+    test(`dark background on ${sample}`, async ({ page }) => {
+      await open(page, sample, { bgColor: "#1F2A44" });
+      expect(await contrastFailures(page)).toEqual([]);
+    });
+  }
+  for (const sample of DARK) {
+    test(`light palette on ${sample}`, async ({ page }) => {
+      await open(page, sample, { accent: "#E38B8B", bgColor: "#FDF8F2", textColor: "#3A2E2E" });
+      expect(await contrastFailures(page)).toEqual([]);
+    });
+  }
+});
+
+test("a falling effect takes no taps and is off for reduced motion", async ({ page }) => {
+  await open(page, "jisoo-minjun", { effect: "snow" });
+  const fx = page.locator(".iv-fx");
+  await expect(fx.locator("i")).toHaveCount(18);
+  await expect(fx).toHaveCSS("pointer-events", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(fx).toBeHidden();
+});
+
+for (const sample of [...LIGHT, ...DARK]) {
+  test(`a pattern on ${sample} keeps the page colour under it`, async ({ page }) => {
+    await open(page, sample, { pattern: "flower-s" });
+    const doc = page.locator(".iv-doc");
+    await expect(doc).toHaveCSS("background-image", /svg/);
+    await expect(doc).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+}

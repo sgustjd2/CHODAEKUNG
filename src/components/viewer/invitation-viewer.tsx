@@ -13,11 +13,12 @@ import { ShareBar } from "./share-bar";
 import { ViewPing } from "./view-ping";
 import { Reveal } from "./reveal";
 import { EditContext, TextStyleContext } from "./editable";
+import { BgEffectLayer } from "./bg-effect";
 import { EnvelopeOpening } from "./envelope-opening";
 import { FontLink } from "./font-link";
 import { LightboxRoot } from "./lightbox";
 import { fontById } from "@/lib/invitation/fonts";
-import { accentVars } from "@/lib/invitation/contrast";
+import { DARK_THEMES, accentOn, accentVars, isDarkSurface, readableBg, surfaceVars } from "@/lib/invitation/contrast";
 import { collectsRsvp } from "@/lib/invitation/rsvp-open";
 import { publicNameMode } from "@/lib/invitation/public-names";
 
@@ -110,7 +111,9 @@ export function InvitationViewer({
   }
   const vars: Record<string, string> = {};
   // A custom page background (bgColor) is what accent text actually sits on; else the theme's surface.
-  const pageBg = invitation.bgColor || THEME_TEXT_BG[invitation.theme] || "#FFFFFF";
+  const darkTheme = DARK_THEMES.has(invitation.theme);
+  const bgColor = readableBg(invitation.bgColor, darkTheme);
+  const pageBg = bgColor || THEME_TEXT_BG[invitation.theme] || "#FFFFFF";
   // Custom accent → ALL accent tokens from one derivation (fill, ink, hover, on-page text, deep, light),
   // each AA for its role. Inline, so it outranks the theme's default-palette remaps in viewer.css.
   if (invitation.accent) Object.assign(vars, accentVars(invitation.accent, pageBg));
@@ -121,11 +124,16 @@ export function InvitationViewer({
     vars["--font-display"] = font.stack;
     vars["--font-body"] = font.stack;
   }
-  if (invitation.textColor) vars["--ink"] = invitation.textColor;
+  // A changed paper needs matching text, cards and accents (dark themes keep their own).
+  if (bgColor && !darkTheme) Object.assign(vars, surfaceVars(bgColor, invitation.accent), { color: "var(--ink)" });
+  // A picked text colour is nudged until it reads on the page; dark themes keep their own inks.
+  if (invitation.textColor && !darkTheme) {
+    Object.assign(vars, { "--ink": accentOn(invitation.textColor, vars["--card"] && isDarkSurface(pageBg) ? vars["--card"] : pageBg), color: "var(--ink)" });
+  }
   if (invitation.fontScale && invitation.fontScale !== 1) vars["--iv-fs"] = String(invitation.fontScale);
   if (invitation.letterSpacing) vars["--iv-ls"] = `${invitation.letterSpacing}em`;
   if (invitation.lineHeight && invitation.lineHeight !== 1) vars["--iv-lh"] = String(invitation.lineHeight);
-  if (invitation.bgColor) vars["--iv-bg"] = invitation.bgColor;
+  if (bgColor) vars["--iv-bg"] = bgColor;
   const base = contained ? undefined : layoutStyle;
   const rootStyle: CSSProperties | undefined =
     base || Object.keys(vars).length ? ({ ...base, ...vars } as CSSProperties) : undefined;
@@ -136,6 +144,8 @@ export function InvitationViewer({
     <div
       className={`iv t-${invitation.theme}${contained ? " iv-contained" : ""}`}
       data-bg={!contained && bg && bg !== "soft" ? bg : undefined}
+      data-pattern={invitation.pattern}
+      data-surface={bgColor && !darkTheme ? (isDarkSurface(bgColor) ? "dark" : "light") : undefined}
       style={rootStyle}
     >
       <FontLink google={font?.google} />
@@ -148,6 +158,7 @@ export function InvitationViewer({
         </noscript>
       )}
       {!contained && invitation.opening === "envelope" && <EnvelopeOpening title={invitationMeta(invitation).title} />}
+      {invitation.effect && <BgEffectLayer effect={invitation.effect} />}
       <Doc className="iv-doc">
         {invitation.sections.map((s, i) => {
           // Cover with a non-theme layout uses the shared GenericCover; everything else the theme renderer.
@@ -181,17 +192,26 @@ export function InvitationViewer({
           // Per-section color overrides (on top of the invitation-wide vars): same CSS vars,
           // scoped to this one section's wrapper.
           const st = s.style;
+          const secBg = readableBg(st?.bg, darkTheme);
           const secVars: CSSProperties | undefined =
-            st && (st.accent || st.bg)
-              ? ({ ...(st.accent ? accentVars(st.accent, st.bg || pageBg) : null), ...(st.bg ? { background: st.bg } : null) } as CSSProperties)
+            st && (st.accent || secBg)
+              ? ({
+                  ...(secBg && !darkTheme
+                    ? { ...surfaceVars(secBg, st.accent ?? invitation.accent), color: "var(--ink)" }
+                    : st.accent
+                      ? accentVars(st.accent, secBg || pageBg)
+                      : null),
+                  ...(secBg ? { background: secBg } : null),
+                } as CSSProperties)
               : undefined;
+          const secSurface = secBg && !darkTheme ? (isDarkSurface(secBg) ? "dark" : "light") : undefined;
           // In the editor preview (contained), wrap each section so the editor can scroll to it
           // (section-list click) and target inline edits. Public viewer DOM stays unchanged
           // unless the section carries a per-section override (then it gets a vars wrapper).
           const textStyles = s.style?.text ?? null;
           if (contained) {
             return (
-              <div key={s.id} data-sec-id={s.id} className={`iv-secwrap${selectedId === s.id ? " selected" : ""}`} style={secVars}>
+              <div key={s.id} data-sec-id={s.id} className={`iv-secwrap${selectedId === s.id ? " selected" : ""}`} data-surface={secSurface} style={secVars}>
                 <TextStyleContext.Provider value={textStyles}>
                   {onEdit ? (
                     <EditContext.Provider
@@ -215,7 +235,7 @@ export function InvitationViewer({
           }
           // Public page: only wrap in a style provider when this section actually carries field styles.
           const styled = textStyles ? <TextStyleContext.Provider value={textStyles}>{node}</TextStyleContext.Provider> : node;
-          const inner = secVars ? <div className="iv-secvars" style={secVars}>{styled}</div> : styled;
+          const inner = secVars ? <div className="iv-secvars" data-surface={secSurface} style={secVars}>{styled}</div> : styled;
           // The cover is on screen from the start: its intro is CSS, not the scroll reveal.
           if (animate && s.type === "cover") return <div key={s.id} className="iv-intro">{inner}</div>;
           return animate ? (

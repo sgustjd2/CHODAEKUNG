@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { waxInk, waxDeep, accentOn, accentVars, TEXT_COVER_OVERLAY_WORST, WAX_INK_LIGHT, WAX_INK_DARK } from "../../src/lib/invitation/contrast";
+import { waxInk, waxDeep, accentOn, accentVars, TEXT_COVER_OVERLAY_WORST, WAX_INK_LIGHT, WAX_INK_DARK, isDarkSurface, readableBg } from "../../src/lib/invitation/contrast";
 
 /**
  * The accent-readability math (contrast.ts) underpins every custom-accent + a11y contrast decision.
@@ -176,4 +176,15 @@ test.describe("app pages (dashboard / rsvp / admin / settings / media) — text 
   for (const [name, fg, bg] of pairs) {
     test(name, () => expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5));
   }
+});
+
+test("a picked page colour is moved into a range text can be read on", () => {
+  expect(readableBg("#FDF8F2", false)).toBe("#FDF8F2"); // light stays
+  expect(readableBg("#1F2A44", false)).toBe("#1F2A44"); // deep stays
+  expect(isDarkSurface(readableBg("#555555", false)!)).toBe(true); // darker mid tone → deep
+  expect(isDarkSurface(readableBg("#B0B0B0", false)!)).toBe(false); // lighter mid tone → light
+  expect(readableBg("#B0B0B0", false)).not.toBe("#B0B0B0");
+  expect(readableBg("#FDF8F2", true)).toBeUndefined(); // a dark theme keeps its own paper
+  expect(readableBg("#1F2A44", true)).toBe("#1F2A44");
+  expect(readableBg("navy", false)).toBeUndefined();
 });

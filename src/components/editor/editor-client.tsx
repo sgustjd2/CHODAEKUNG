@@ -14,7 +14,7 @@ import { MobileEditor, type EditorApi } from "@/components/editor/mobile-editor"
 import { ClosingField, ContentEditors, PhotoUpload } from "@/components/editor/content-editors";
 import { TextStyleControls } from "@/components/editor/text-style-controls";
 import { mergeTextStyle } from "@/lib/invitation/text-style";
-import { ACCENTS, BG_COLORS, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
+import { ACCENTS, BG_EFFECTS, BG_PATTERNS, bgColorsFor, paletteInk, COVER_CROP_ASPECT, FONTS, PALETTES, TEXT_COLORS, coverImagePatch, coverPhotosFor, coverDateLines, syncCoverDate, EVENT_TEMPLATES, OPENINGS, REVEALS, THEME_PRESETS, metaFor, type Mode } from "@/components/editor/editor-shared";
 import { themeRegistry } from "@/components/viewer/section-registry";
 import { romanticSample } from "@/lib/invitation/sample-romantic";
 import { blankInvitation, exampleSection, getInvitation, getSampleOrNull } from "@/lib/invitation/samples";
@@ -194,7 +194,7 @@ export function EditorClient() {
   const paletteActive = (p: (typeof PALETTES)[number]) => (p.accent ?? null) === accent && (p.bg ?? null) === bgColor && (p.text ?? null) === textColor;
   // True when any color/typography customization is set (so the reset button can disable itself).
   const hasCustomDesign =
-    !!(draft.accent || draft.font || draft.textColor || draft.fontScale || draft.letterSpacing || draft.lineHeight || draft.bgColor) ||
+    !!(draft.accent || draft.font || draft.textColor || draft.fontScale || draft.letterSpacing || draft.lineHeight || draft.bgColor || draft.pattern) ||
     draft.sections.some((s) => s.style);
   // Reset color/typography customizations to the theme defaults, keeping content, sections and theme.
   const resetDesign = () =>
@@ -207,6 +207,7 @@ export function EditorClient() {
       letterSpacing: undefined,
       lineHeight: undefined,
       bgColor: undefined,
+      pattern: undefined,
       sections: d.sections.map((s) => {
         if (!s.style) return s;
         const { style: _drop, ...rest } = s;
@@ -944,7 +945,7 @@ export function EditorClient() {
                         key={p.id}
                         type="button"
                         className={`palette-chip${paletteActive(p) ? " active" : ""}`}
-                        style={{ background: p.bg ?? "var(--card)", color: p.text ?? "var(--ink)" }}
+                        style={{ background: p.bg ?? "var(--card)", color: paletteInk(p) }}
                         onClick={() => applyPalette(p)}
                         title={p.label}
                       >
@@ -1069,7 +1070,7 @@ export function EditorClient() {
                       title="테마 기본색"
                       onClick={() => setBgColor(null)}
                     />
-                    {BG_COLORS.map((c) => (
+                    {bgColorsFor(draft.theme).map((c) => (
                       <button
                         key={c}
                         className={`color-swatch${bgColor === c ? " active" : ""}`}
@@ -1078,13 +1079,27 @@ export function EditorClient() {
                         onClick={() => setBgColor(c)}
                       />
                     ))}
-                    <label className="color-swatch color-swatch-custom" title="직접 고르기" style={bgColor && !BG_COLORS.includes(bgColor) ? { background: bgColor } : undefined}>
+                    <label className="color-swatch color-swatch-custom" title="직접 고르기" style={bgColor && !bgColorsFor(draft.theme).includes(bgColor) ? { background: bgColor } : undefined}>
                       <input type="color" value={bgColor ?? "#FFFFFF"} onChange={(e) => setBgColor(e.target.value)} aria-label="직접 배경색 선택" />
                     </label>
                   </div>
                   <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
-                    초대장 페이지 배경색이에요. 커버 사진 영역은 그대로예요.
+                    초대장 페이지 배경색이에요. 진한 색을 고르면 글씨가 밝게 바뀌어요. 커버 사진 영역은 그대로예요.
                   </p>
+                </div>
+                <div className="insp-group">
+                  <h5>배경 무늬</h5>
+                  <div className="radio-group">
+                    {BG_PATTERNS.map((p) => (
+                      <button
+                        key={p.id}
+                        className={`radio-btn${(draft.pattern ?? "none") === p.id ? " active" : ""}`}
+                        onClick={() => setDraft((d) => ({ ...d, pattern: p.id === "none" ? undefined : p.id }))}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 {selSec && (
                   <div className="insp-group">
@@ -1102,10 +1117,10 @@ export function EditorClient() {
                     <div className="insp-label" style={{ margin: "12px 0 6px" }}>배경색</div>
                     <div className="color-row">
                       <button className={`color-swatch color-swatch-none${!selSec.style?.bg ? " active" : ""}`} aria-label="기본" title="기본" onClick={() => setSecStyle("bg", null)} />
-                      {BG_COLORS.map((c) => (
+                      {bgColorsFor(draft.theme).map((c) => (
                         <button key={c} className={`color-swatch${selSec.style?.bg === c ? " active" : ""}`} style={{ background: c, borderColor: "var(--line)" }} aria-label={c} onClick={() => setSecStyle("bg", c)} />
                       ))}
-                      <label className="color-swatch color-swatch-custom" title="직접 고르기" style={selSec.style?.bg && !BG_COLORS.includes(selSec.style.bg) ? { background: selSec.style.bg } : undefined}>
+                      <label className="color-swatch color-swatch-custom" title="직접 고르기" style={selSec.style?.bg && !bgColorsFor(draft.theme).includes(selSec.style.bg) ? { background: selSec.style.bg } : undefined}>
                         <input type="color" value={selSec.style?.bg ?? "#FFFFFF"} onChange={(e) => setSecStyle("bg", e.target.value)} aria-label="직접 배경색 선택" />
                       </label>
                     </div>
@@ -1198,6 +1213,25 @@ export function EditorClient() {
                 </div>
                 <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
                   초대장을 열면 봉투가 열리며 시작해요. 화면을 누르면 바로 넘어가요.
+                </p>
+              </div>
+            )}
+            {tab === "anim" && (
+              <div className="insp-group">
+                <h5>떨어지는 효과</h5>
+                <div className="radio-group">
+                  {BG_EFFECTS.map((e) => (
+                    <button
+                      key={e.id}
+                      className={`radio-btn${(draft.effect ?? "none") === e.id ? " active" : ""}`}
+                      onClick={() => setDraft((d) => ({ ...d, effect: e.id === "none" ? undefined : e.id }))}
+                    >
+                      {e.label}
+                    </button>
+                  ))}
+                </div>
+                <p style={{ fontSize: 11, color: "var(--fg-3)", marginTop: 8, lineHeight: 1.6 }}>
+                  초대장 위로 천천히 내려요. 기기에서 &ldquo;동작 최소화&rdquo;를 켜면 보이지 않아요.
                 </p>
               </div>
             )}

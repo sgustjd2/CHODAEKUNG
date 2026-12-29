@@ -1204,3 +1204,48 @@
 .iv-lb-nav.prev { left: 12px; }
 .iv-lb-nav.next { right: 12px; }
 .iv-lb-count { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.9); font-family: var(--font-en); font-size: 13px; letter-spacing: 0.1em; }
+
+/* A dark page colour picked on a light theme (data-surface, tokens from surfaceVars): the literal inks and
+   white panels that assume paper follow the tokens instead. Tokens only, so a light section inside stays light. */
+[data-surface="dark"] :is(.iv-body, .ivm-body, .iv-cal-day, .iv-cal-day.dim, .acc-note, .gb-note, .att-note, .att-empty, .gb-empty) { color: var(--ink-2) !important; }
+[data-surface="dark"] .iv-cal-day.today { color: var(--wax-ink) !important; }
+[data-surface="dark"] :is(.acc-card, .dday-cell, .gb-input, .gb-textarea, .gb-card, .gb-skel) { background: var(--card) !important; color: var(--ink) !important; }
+[data-surface="dark"] :is(.gb-card-msg, .c-eb.sage, .c-eb.lav) { color: var(--ink-2) !important; }
+/* panels drawn inverted (dark slab, light text) stay a dark slab */
+[data-surface="dark"] :is(.e-ending, .e-rsvp-editorial) { --ink: #14141C; --paper: #FFFFFF; }
+[data-surface="dark"] .share-pill { --paper: #FFFFFF; }
+[data-surface="dark"] .ivm-rsvp-block.selected .lbl { color: var(--paper) !important; }
+[data-surface="dark"] .c-card-tint .c-eb { background: transparent; }
+[data-surface="dark"] .cost-card { background: var(--card) !important; }
+[data-surface="dark"] .route-info .time-t { color: var(--sky-soft) !important; }
+/* any picked page colour: the light grey notes follow the muted token (kept after the dark rules) */
+[data-surface="light"] :is(.att-empty, .gb-empty) { color: var(--muted) !important; }
+
+/* Background pattern (invitation.pattern): a background-image on the page, behind the sections. Low alpha so
+   text on it keeps its contrast; dots / stripes / check follow the accent. */
+.iv[data-pattern] .iv-doc { background-repeat: repeat; background-position: 0 0; }
+.iv.t-cute[data-pattern] .iv-doc { background-color: var(--iv-bg, #FFF8EF); } /* its own page is a gradient image */
+.iv[data-pattern="paper"] .iv-doc { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .3 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.iv[data-pattern="flower-s"] .iv-doc { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23B5838D' opacity='.22'%3E%3Ccircle cx='14' cy='10' r='3'/%3E%3Ccircle cx='18' cy='13' r='3'/%3E%3Ccircle cx='16.5' cy='18' r='3'/%3E%3Ccircle cx='11.5' cy='18' r='3'/%3E%3Ccircle cx='10' cy='13' r='3'/%3E%3Ccircle cx='42' cy='38' r='2'/%3E%3Ccircle cx='45' cy='40' r='2'/%3E%3Ccircle cx='44' cy='43.5' r='2'/%3E%3Ccircle cx='40' cy='43.5' r='2'/%3E%3Ccircle cx='39' cy='40' r='2'/%3E%3C/g%3E%3C/svg%3E"); }
+.iv[data-pattern="flower-l"] .iv-doc { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23B5838D' opacity='.13'%3E%3Cg transform='translate(56 52)'%3E%3Cellipse cy='-19' rx='12' ry='19'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(72)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(144)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(216)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(288)'/%3E%3C/g%3E%3Cg transform='translate(160 162) rotate(36) scale(.65)'%3E%3Cellipse cy='-19' rx='12' ry='19'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(72)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(144)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(216)'/%3E%3Cellipse cy='-19' rx='12' ry='19' transform='rotate(288)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.iv[data-pattern="dots"] .iv-doc { background-image: radial-gradient(color-mix(in srgb, var(--wax) 26%, transparent) 1.6px, transparent 1.8px); background-size: 18px 18px; }
+.iv[data-pattern="stripe"] .iv-doc { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--wax) 8%, transparent) 0 3px, transparent 3px 16px); }
+.iv[data-pattern="check"] .iv-doc { background-image: linear-gradient(color-mix(in srgb, var(--wax) 11%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--wax) 11%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
+
+/* Falling petals / snow / leaves (invitation.effect). Decorative: never takes a tap, off for reduced motion. */
+.iv-fx { position: fixed; top: 0; bottom: 0; left: 50%; width: min(100%, var(--iv-w, 430px)); transform: translateX(-50%); overflow: hidden; pointer-events: none; z-index: 40; container-type: size; }
+.iv[data-bg="none"] .iv-fx { width: 100%; }
+/* editor preview: stick to the top of the phone frame's own scroller, taking no room in the page */
+.iv.iv-contained { display: block; isolation: isolate; } /* isolate: the pieces stay under the editor's sheets */
+.iv.iv-contained .iv-fx { position: sticky; top: 0; left: 0; width: 100%; height: 640px; margin-bottom: -640px; transform: none; }
+.iv-fx i { position: absolute; top: -24px; display: block; animation: iv-fall linear infinite; }
+@keyframes iv-fall { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(var(--drift), calc(100cqh + 48px), 0) rotate(360deg); } }
+.iv-fx.fx-sakura i { background: #F2AFC1; border-radius: 100% 0 100% 0; opacity: 0.85; }
+.iv-fx.fx-snow i { scale: 0.7; background: #D5E2F4; border-radius: 50%; box-shadow: 0 0 4px 2px rgba(150, 175, 212, 0.6); }
+.iv-fx.fx-leaves i { background: #C9793A; border-radius: 0 100% 0 100%; opacity: 0.85; }
+.iv-fx.fx-leaves i:nth-child(3n) { background: #A9531F; }
+.iv-fx.fx-leaves i:nth-child(3n + 1) { background: #D9A441; }
+/* four rounded petals round an orange centre */
+.iv-fx.fx-forsythia i { scale: 1.3; background: radial-gradient(circle, #E08A0B 0 13%, transparent 17%), radial-gradient(ellipse 19% 28% at 50% 26%, #F5C518 94%, transparent), radial-gradient(ellipse 19% 28% at 50% 74%, #F5C518 94%, transparent), radial-gradient(ellipse 28% 19% at 26% 50%, #F5C518 94%, transparent), radial-gradient(ellipse 28% 19% at 74% 50%, #F5C518 94%, transparent); }
+.iv-fx.fx-gypsophila i { scale: 0.55; background: #FFFFFF; border-radius: 50%; box-shadow: 9px 5px 0 -1px #FFFFFF, -3px 12px 0 -2px #FFFFFF, 0 0 4px 2px rgba(96, 110, 140, 0.4); }
+@media (prefers-reduced-motion: reduce) { .iv-fx { display: none; } }
