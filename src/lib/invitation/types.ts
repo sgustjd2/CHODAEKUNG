@@ -309,6 +309,21 @@ export type VideoContent = {
   url: string;
 };
 
+/** "인터뷰" — question and answer pairs. */
+export type InterviewContent = {
+  eyebrow?: string;
+  title?: Line[];
+  items: { q: string; a: string }[];
+};
+
+/** "소개" — the people the invitation is about. `since` (YYYY-MM-DD) shows "함께한 지 N일". */
+export type ProfileContent = {
+  eyebrow?: string;
+  title?: Line[];
+  since?: string;
+  people: { role?: string; name: string; intro?: string; photo?: string }[];
+};
+
 /** Per-text-field style override (on top of the theme). Keyed by the field's Editable `path`.
  * All fields optional; absent = inherit the theme. `size` is a font-size multiplier applied as `em`
  * (theme-relative, so it scales with each theme's base size); `font` is a FONTS registry id. */
@@ -348,6 +363,8 @@ export type SectionBody =
   | { id: string; type: "account"; content: AccountContent }
   | { id: string; type: "contact"; content: ContactContent }
   | { id: string; type: "video"; content: VideoContent }
+  | { id: string; type: "interview"; content: InterviewContent }
+  | { id: string; type: "profile"; content: ProfileContent }
   | { id: string; type: "transport"; content: NoticeContent }
   | { id: string; type: "dday"; content: DdayContent }
   | { id: string; type: "guestbook"; content: GuestbookContent }

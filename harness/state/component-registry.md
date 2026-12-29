@@ -58,6 +58,7 @@ rich text as `Line`/`Run`, never HTML). `section.type` → one renderer via
 | Falling effect layer | `src/components/viewer/bg-effect.tsx` + viewer.css `.iv-fx` | `invitation.effect`: 벚꽃·눈·낙엽·개나리·안개꽃. 장식(aria-hidden, 탭 통과), 동작 최소화면 끔. 편집 프리뷰는 폰 화면 안에서만 |
 | Opening overlay | `src/components/viewer/envelope-opening.tsx` + viewer.css `.iv-open` | `invitation.opening`: 봉투 열기 · 커튼 열기. CSS 애니메이션, 눌러서 건너뜀, 동작 최소화면 숨김. 효과는 `effectScope: "cover"`로 표지에만 둘 수 있음 |
 | Video section | `src/components/viewer/sections/video.tsx` + `lib/invitation/video.ts` | 유튜브(nocookie) 삽입, 가로/쇼츠. 주소가 없으면 공개 화면에서 안 보임 |
+| Interview / Profile sections | `src/components/viewer/sections/interview.tsx`, `profile.tsx` | `.acc-card` 모양 재사용. 소개는 사진(1:1)·함께한 지 N일 선택 |
 | Theme registry | `src/components/viewer/section-registry.ts` | **theme → (type → renderer)**; per-theme renderer sets |
 | Romantic renderers | `src/components/viewer/sections/*.tsx` | cover, message, date(+calendar/countdown), location, gallery, schedule, rsvp (client), ending |
 | Minimal renderers | `src/components/viewer/sections/minimal/*.tsx` | own 8 renderers + numbered `MinimalHead` (structural, not a recolor) |

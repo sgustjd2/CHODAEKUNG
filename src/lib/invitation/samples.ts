@@ -111,6 +111,10 @@ export function blankSection(type: SectionType): Section {
       return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
     case "video":
       return { id, type, content: { eyebrow: "", title: [[""]], url: "" } };
+    case "interview":
+      return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
+    case "profile":
+      return { id, type, content: { eyebrow: "", title: [[""]], people: [] } };
     case "dday":
       return { id, type, content: { eyebrow: "", title: [[""]] } };
     case "guestbook":
@@ -148,6 +152,17 @@ function ownExample(type: SectionType, theme: ThemeId, id: string): Section | un
     return { id, type, content: { eyebrow: "Contact", title: [["연락하기"]], note: "궁금한 점은 편하게 연락해 주세요.", people } };
   }
   if (type === "video") return { id, type, content: { eyebrow: "Film", title: [["우리의 영상"]], url: "" } };
+  if (type === "interview") {
+    const items = [
+      { q: "이 자리를 준비한 마음은?", a: "소중한 분들과 좋은 시간을 함께 나누고 싶었어요." },
+      { q: "오시는 분들께 한마디", a: "편한 마음으로 와서 즐겁게 머물다 가세요." },
+    ];
+    return { id, type, content: { eyebrow: "Interview", title: [["인터뷰"]], items } };
+  }
+  if (type === "profile") {
+    const roles = theme === "romantic" ? ["신랑", "신부"] : ["주인공"];
+    return { id, type, content: { eyebrow: "About", title: [["소개"]], people: roles.map((role) => ({ role, name: "", intro: "" })) } };
+  }
   if (type === "guestPhotos") {
     return { id, type, content: { eyebrow: "Snap", title: [["하객 사진"]], note: "직접 찍은 사진을 보내 주세요. 소중히 간직할게요." } };
   }

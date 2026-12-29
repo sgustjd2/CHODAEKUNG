@@ -20,6 +20,8 @@ import type {
   GuestPhotosContent,
   ContactContent,
   VideoContent,
+  InterviewContent,
+  ProfileContent,
   CostContent,
   CountdownContent,
   CoverContent,
@@ -84,6 +86,8 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   const notice = find("notice");
   const transport = find("transport");
   const video = find("video");
+  const interview = find("interview");
+  const profile = find("profile");
   const contact = find("contact");
   const quote = find("quote");
   const lanes = find("lanes");
@@ -486,6 +490,55 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
             </div>
           ))}
           <button type="button" className="insp-add" onClick={() => patch(details.id, { info: [...details.content.info, { k: "", v: "", u: "" }] })}>+ 항목 추가</button>
+        </div>
+      )}
+      {interview && (
+        <div className="insp-group">
+          <h5>인터뷰</h5>
+          <Field label="Eyebrow" value={interview.content.eyebrow ?? ""} onChange={(v) => patch(interview.id, { eyebrow: v } satisfies Partial<InterviewContent>)} />
+          <Field label="제목" value={plainTitle(interview.content.title ?? [[""]])} onChange={(v) => patch(interview.id, { title: [[v]] } satisfies Partial<InterviewContent>)} />
+          {interview.content.items.map((x, i) => {
+            const set = (change: Partial<typeof x>) => patch(interview.id, { items: interview.content.items.map((y, j) => (j === i ? { ...y, ...change } : y)) });
+            return (
+              <div key={i} className="insp-subitem">
+                <div className="insp-subitem-head">
+                  <span>#{i + 1}</span>
+                  <button type="button" onClick={() => patch(interview.id, { items: interview.content.items.filter((_, j) => j !== i) })}>삭제</button>
+                </div>
+                <Field label="질문" value={x.q} onChange={(q) => set({ q })} />
+                <Field label="답" textarea value={x.a} onChange={(a) => set({ a })} />
+              </div>
+            );
+          })}
+          <button type="button" className="insp-add" onClick={() => patch(interview.id, { items: [...interview.content.items, { q: "", a: "" }] })}>+ 질문 추가</button>
+        </div>
+      )}
+      {profile && (
+        <div className="insp-group">
+          <h5>소개</h5>
+          <Field label="Eyebrow" value={profile.content.eyebrow ?? ""} onChange={(v) => patch(profile.id, { eyebrow: v } satisfies Partial<ProfileContent>)} />
+          <Field label="제목" value={plainTitle(profile.content.title ?? [[""]])} onChange={(v) => patch(profile.id, { title: [[v]] } satisfies Partial<ProfileContent>)} />
+          <label className="insp-field">
+            <span className="insp-label">처음 만난 날 (선택)</span>
+            <input className="insp-input" type="date" value={profile.content.since ?? ""} onChange={(e) => patch(profile.id, { since: e.target.value } satisfies Partial<ProfileContent>)} />
+          </label>
+          {profile.content.people.map((p, i) => {
+            const set = (change: Partial<typeof p>) => patch(profile.id, { people: profile.content.people.map((x, j) => (j === i ? { ...x, ...change } : x)) });
+            return (
+              <div key={i} className="insp-subitem">
+                <div className="insp-subitem-head">
+                  <span>#{i + 1}</span>
+                  <button type="button" onClick={() => patch(profile.id, { people: profile.content.people.filter((_, j) => j !== i) })}>삭제</button>
+                </div>
+                <Field label="구분 (선택)" value={p.role ?? ""} onChange={(role) => set({ role })} />
+                <Field label="이름" value={p.name} onChange={(name) => set({ name })} />
+                <Field label="소개 글" textarea value={p.intro ?? ""} onChange={(intro) => set({ intro })} />
+                <PhotoUpload onUploaded={(photo) => set({ photo })} label={p.photo ? "사진 바꾸기" : "+ 사진 올리기"} cropAspect={1} showLibrary={false} />
+                {p.photo && <button type="button" className="insp-add" onClick={() => set({ photo: undefined })}>사진 빼기</button>}
+              </div>
+            );
+          })}
+          <button type="button" className="insp-add" onClick={() => patch(profile.id, { people: [...profile.content.people, { role: "", name: "", intro: "" }] })}>+ 사람 추가</button>
         </div>
       )}
       {video && (

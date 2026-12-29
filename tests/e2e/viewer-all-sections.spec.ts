@@ -18,6 +18,11 @@ const THEMES: ThemeId[] = ["romantic", "minimal", "cute", "editorial", "timeline
 const SHARED = new Set(["dday", "attendees", "account", "guestbook"]);
 const shared = sampleInvitations["jisoo-minjun"].sections.filter((s) => SHARED.has(s.type));
 const LAYOUTS = ["photo-bottom", "photo-center", "split", "text"] as const;
+// written-in ones: their example and blank forms show nothing to a guest, so contrast needs real content
+const filled: Section[] = [
+  { id: "qa", type: "interview", content: { eyebrow: "Interview", title: [["인터뷰"]], items: [{ q: "질문", a: "답" }] } },
+  { id: "who", type: "profile", content: { eyebrow: "About", title: [["소개"]], since: "2024-01-01", people: [{ role: "주인공", name: "지수", intro: "소개 글" }] } },
+];
 // default, a pale custom accent, a dark page colour and a tinted one (the last two: see viewer-backgrounds)
 const VARIANTS: { accent?: string; bgColor?: string }[] = [{}, { accent: "#F5D896" }, { bgColor: "#1F2A44" }, { bgColor: "#FCE7D5" }];
 
@@ -41,6 +46,7 @@ for (const theme of THEMES) {
         ...LAYOUTS.map((layout, i) => ({ ...structuredClone(cover), id: `gcover-${i}`, content: { ...(cover.content as object), layout } }) as Section),
         ...types.flatMap((t) => [exampleSection(t, theme), blankSection(t)]),
         ...shared,
+        ...filled,
       ];
       const slug = `all-${theme}-${label.replace(/[^a-z0-9]/gi, "") || "default"}`;
       const draft = { ...blankInvitation(theme), slug, ...variant, sections };

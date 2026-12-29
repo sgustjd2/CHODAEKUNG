@@ -77,6 +77,8 @@ import { DevEnding } from "./sections/developer/ending";
 import { AccountSection } from "./sections/account";
 import { ContactSection } from "./sections/contact";
 import { VideoSection } from "./sections/video";
+import { InterviewSection } from "./sections/interview";
+import { ProfileSection } from "./sections/profile";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
@@ -206,6 +208,8 @@ const common: ThemeSet = {
   account: AccountSection,
   contact: ContactSection,
   video: VideoSection,
+  interview: InterviewSection,
+  profile: ProfileSection,
   transport: NoticeModule,
   dday: DdaySection,
   guestbook: GuestbookSection,
