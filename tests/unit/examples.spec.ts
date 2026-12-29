@@ -172,3 +172,39 @@ test("example rows are still recognised after a reload reorders keys, and after 
   list.items = list.items.slice(1).map((row) => Object.fromEntries(Object.entries(row).reverse()));
   expect(splitExamples(mine, trip(), new Map()).removed).toContain("checklist");
 });
+
+const withTimeline = () => structuredClone(Object.values(sampleInvitations).find((i) => i.sections.some((s) => s.type === "timeline"))!);
+type Stop = { time: string; title: string; desc: string };
+const stops = (i: Invitation) => contentOf<{ items: Stop[] }>(i, "timeline").items;
+/** The markers the preview puts on a list's rows. */
+const marked = (i: Invitation, type: string, list: string, rows: number) =>
+  new Map([[i.sections.find((s) => s.type === type)!.id, new Set(Array.from({ length: rows }, (_, n) => ["time", "title", "desc"].map((f) => `${list}.${n}.${f}`)).flat())]]);
+
+test("deleting a row doesn't publish the example rows below it", () => {
+  const mine = withTimeline();
+  stops(mine).splice(0, 1);
+  const r = splitExamples(mine, withTimeline(), marked(mine, "timeline", "items", stops(mine).length));
+  expect(stops(r.data)).toEqual([]);
+});
+
+test("a shifted row that was partly rewritten stays, and its leftover sentence is warned about", () => {
+  const mine = withTimeline();
+  stops(mine).splice(0, 1);
+  const [row] = stops(mine);
+  row.title = "내가 고친 제목";
+  row.time = stops(withTimeline())[3].time; // a short value another example row also has isn't "the example"
+  const r = splitExamples(mine, withTimeline(), marked(mine, "timeline", "items", stops(mine).length));
+  expect(stops(r.data).map((x) => x.title)).toEqual(["내가 고친 제목"]);
+  const warned = r.left.find((x) => x.type === "timeline")!.values;
+  expect(warned).toEqual([row.desc]);
+});
+
+test("a partly rewritten trip-day row is still warned about", () => {
+  const mine = trip();
+  const day = contentOf<{ days: { items: Stop[] }[] }>(mine, "dayPlan").days[0].items;
+  day[1].title = "내가 고친 일정";
+  const r = splitExamples(mine, trip(), marked(mine, "dayPlan", "days.0.items", day.length));
+  const warned = r.left.find((x) => x.type === "dayPlan")!.values;
+  expect(warned).toContain(day[1].desc);
+  expect(warned).not.toContain(day[0].desc); // that row is left out
+});

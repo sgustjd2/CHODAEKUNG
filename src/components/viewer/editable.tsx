@@ -4,7 +4,8 @@ import { createContext, memo, useContext } from "react";
 import type { ReactNode } from "react";
 import type { TextStyle } from "@/lib/invitation/types";
 import { textStyleCss } from "@/lib/invitation/text-style";
-import { getAtPath, flattenText } from "@/lib/invitation/path";
+import { getAtPath } from "@/lib/invitation/path";
+import { isExampleText } from "@/lib/invitation/examples";
 
 /** Renders children once and never re-renders. Inside a contentEditable this stops React from
  * reconciling inner nodes the user has edited (which otherwise throws removeChild) — the DOM is
@@ -82,8 +83,7 @@ export function Editable({
   if (!ctx) return inlineStyle ? <span style={inlineStyle}>{children}</span> : <>{children}</>;
   // "Example" field: on a fresh template start, a field the user/wizard hasn't changed still equals
   // the template default → show it as a gray hint that clears on first focus (so typing replaces it).
-  const defText = ctx.defaultContent != null ? flattenText(getAtPath(ctx.defaultContent, path)) : "";
-  const isExample = defText !== "" && flattenText(getAtPath(ctx.content, path)) === defText;
+  const isExample = ctx.defaultContent != null && isExampleText(ctx.content, ctx.defaultContent, path);
   return (
     <span
       // Keyed on the text so a change from outside (the panel, the date sync, the commit itself) swaps the

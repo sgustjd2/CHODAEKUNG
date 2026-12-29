@@ -29,6 +29,25 @@ const canon = (v: unknown) =>
 /** Is this list row one of the example's, word for word? Wherever it sits: deleting a row shifts the rest. */
 export const exampleRow = (row: object, examples: object[] = []) => examples.some((e) => canon(e) === canon(row));
 
+/** `items.2.title` → list `items`, row 2, field `title`; a trip day's list is `days.0.items`. */
+const LIST_ROW = /^((?:days\.\d+\.)?.+?)\.(\d+)\.(.+)$/;
+
+const listRow = (content: unknown, def: unknown, path: string) => {
+  const m = path.match(LIST_ROW);
+  return m && { row: getAtPath(content, `${m[1]}.${m[2]}`) as object, examples: (getAtPath(def, m[1]) ?? []) as object[], field: m[3] };
+};
+
+/** Is the text at `path` still the example's? The editor's gray hint and publishing both ask this.
+ * Rows shift when one above is deleted, so an untouched row is found wherever it sits now, and so is a
+ * sentence of it. Short values ("18:00", "1명") repeat from row to row, so those only count in place. */
+export function isExampleText(content: unknown, def: unknown, path: string): boolean {
+  const cur = flattenText(getAtPath(content, path));
+  if (!cur) return false;
+  if (flattenText(getAtPath(def, path)) === cur) return true;
+  const at = listRow(content, def, path);
+  return !!at && (exampleRow(at.row, at.examples) || (cur.length >= 8 && at.examples.some((e) => flattenText(getAtPath(e, at.field)) === cur)));
+}
+
 /** A checklist's rows are checkboxes and only one trip day is on screen, so the preview can't mark these
  * two field by field; their rows are compared here instead. Null when there is nothing to leave out. */
 function dropExampleRows(sec: Section, def: Section["content"] | undefined) {
@@ -109,17 +128,19 @@ export function splitExamples(inv: Invitation, defaults: Invitation | null, path
     }
     const byRow = sec.type === "checklist" ? "items." : sec.type === "dayPlan" ? "days." : null; // done above
     // nothing to compare text with in a section the example never had
-    const own = def ? [...(paths.get(sec.id) ?? [])].filter((p) => !byRow || !p.startsWith(byRow)) : [];
-    const isPristine = (p: string) => {
-      const d = flattenText(getAtPath(def, p));
-      return d !== "" && flattenText(getAtPath(sec.content, p)) === d;
+    const own = def ? [...(paths.get(sec.id) ?? [])] : [];
+    const isPristine = (p: string) => isExampleText(sec.content, def, p);
+    // already left out above, so not worth warning about
+    const leftOut = (p: string) => {
+      const at = byRow ? listRow(sec.content, def, p) : null;
+      return !!at && exampleRow(at.row, at.examples);
     };
     const itemOf = (p: string) => p.match(/^([^.]+\.\d+)(?:\.|$)/)?.[1];
-    const items = new Set(own.map(itemOf).filter((k): k is string => !!k));
+    const items = new Set(own.filter((p) => !byRow || !p.startsWith(byRow)).map(itemOf).filter((k): k is string => !!k));
     const gone = new Set([...items].filter((key) => own.filter((p) => itemOf(p) === key).every(isPristine)));
 
     const values = own
-      .filter((p) => !DECORATIVE.test(p) && !gone.has(itemOf(p) ?? "") && isPristine(p))
+      .filter((p) => !DECORATIVE.test(p) && !gone.has(itemOf(p) ?? "") && !leftOut(p) && isPristine(p))
       .map((p) => plain(getAtPath(sec.content, p)).replace(/\s+/g, " ").trim())
       .filter(Boolean);
     // a number was filled in, but the example's bank or account holder stayed next to it
