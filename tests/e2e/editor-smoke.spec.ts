@@ -214,6 +214,12 @@ test.describe("desktop editor (3-column)", () => {
     expect(topGroupHeading).toBe("장소");
   });
 
+  test("every editor group says which section it edits, so the panel can jump to it", async ({ page }) => {
+    await page.goto("/editor?template=jisoo-minjun", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('.inspector-body .insp-group[data-type="family"]')).toBeVisible();
+    await expect(page.locator(".inspector-body .insp-group:not([data-fixed-group]):not([data-type])")).toHaveCount(0);
+  });
+
   test("clicking a preview field selects its section in the list and inspector", async ({ page }) => {
     await page.goto("/editor?template=jisoo-minjun", { waitUntil: "domcontentloaded" });
     await page.waitForSelector('.ed-desktop .phone-scroll [data-sec-id="location"] [data-edit]', { timeout: 30_000 });

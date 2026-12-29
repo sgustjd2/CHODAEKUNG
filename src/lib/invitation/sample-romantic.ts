@@ -39,6 +39,17 @@ export const romanticSample: Invitation = {
       },
     },
     {
+      id: "family",
+      type: "family",
+      content: {
+        // ○○ like the bank accounts below: plainly an example, and dropped on publish if left as is
+        sides: [
+          { father: "김○○", mother: "박○○", relation: "아들", name: "민준" },
+          { father: "이○○", mother: "최○○", relation: "딸", name: "지수" },
+        ],
+      },
+    },
+    {
       id: "date",
       type: "date",
       content: {

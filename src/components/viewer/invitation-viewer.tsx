@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation, VideoContent, InterviewContent, ProfileContent } from "@/lib/invitation/types";
+import type { AttendeesContent, ContactContent, CoverContent, DdayContent, GuestbookContent, GuestPhotosContent, Invitation, VideoContent, InterviewContent, ProfileContent, FamilyContent } from "@/lib/invitation/types";
 import { themeRegistry } from "./section-registry";
 import { GenericCover } from "./sections/generic-cover";
 import { DdaySection } from "./sections/dday";
@@ -18,6 +18,7 @@ import { VideoSection } from "./sections/video";
 import { GuestGreeting } from "./guest-greeting";
 import { InterviewSection } from "./sections/interview";
 import { ProfileSection } from "./sections/profile";
+import { FamilySection } from "./sections/family";
 import { EnvelopeOpening } from "./envelope-opening";
 import { FontLink } from "./font-link";
 import { LightboxRoot } from "./lightbox";
@@ -183,6 +184,8 @@ export function InvitationViewer({
             <GuestbookSection content={s.content as GuestbookContent} slug={invitation.slug} preview={preview || contained} />
           ) : s.type === "contact" ? (
             <ContactSection content={s.content as ContactContent} editing={contained} />
+          ) : s.type === "family" ? (
+            <FamilySection content={s.content as FamilyContent} editing={contained} />
           ) : s.type === "interview" ? (
             <InterviewSection content={s.content as InterviewContent} editing={contained} />
           ) : s.type === "profile" ? (

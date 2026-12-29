@@ -36,15 +36,6 @@ type SavedEditor = { draft?: Invitation; title?: string; hidden?: string[]; acce
 const keyFor = (slug: string) => `${STORAGE_KEY}:${slug}`;
 const tokenKeyFor = (slug: string) => `chodaekung:editor:token:${slug}`;
 
-// The order ContentEditors renders section groups in (mirrors content-editors.tsx JSX order).
-// Lets a section-list click scroll the inspector to that section's editor group.
-// ponytail: keep in sync with content-editors.tsx if its group order changes.
-const INSPECTOR_ORDER: SectionType[] = [
-  "cover", "message", "location", "date", "schedule", "gallery", "rsvp", "versus", "matchInfo", "countdown", "rules",
-  "account", "contact", "dday", "guestbook", "attendees", "guestPhotos", "accept", "timeline", "checklist", "details", "notice", "transport",
-  "quote", "lanes", "gInfo", "tierChart", "champions", "cost", "route", "roster", "menu", "dayPlan", "ending",
-];
-
 /** Basics handed over from the /new wizard (one-shot, via sessionStorage). */
 type WizardSeed = { title?: string; subtitle?: string; date?: string; time?: string; location?: string; cover?: string; sections?: string[]; eventName?: string; theme?: ThemeId; accent?: string; eventStart?: string };
 function readWizardSeed(): WizardSeed | null {
@@ -476,19 +467,12 @@ export function EditorClient() {
     }));
   };
 
-  // Scroll the inspector's 내용 tab to a section's editor group. The 내용 tab stacks every section's
-  // editor; groups render in INSPECTOR_ORDER for the types that exist, so the group index = the
-  // selected type's position among existing types. The leading 문구 스타일 and trailing 캘린더/참여 인원
-  // groups carry data-fixed-group, so they're filtered out (else every jump landed one group short).
+  // Scroll the inspector's 내용 tab to a section's editor group; each group names its section type.
   const scrollInspectorToSection = (sec: Section | undefined) => {
     if (tab !== "content" || !sec) return;
     const body = document.querySelector<HTMLElement>(".inspector-body");
-    if (!body) return;
-    const idx = INSPECTOR_ORDER.filter((t) => draft.sections.some((s) => s.type === t)).indexOf(sec.type);
-    if (idx < 0) return;
-    const groups = [...body.querySelectorAll<HTMLElement>(".insp-group")].filter((g) => !g.dataset.fixedGroup);
-    const group = groups[idx];
-    if (group) body.scrollTop = Math.max(0, body.scrollTop + group.getBoundingClientRect().top - body.getBoundingClientRect().top - 8);
+    const group = body?.querySelector<HTMLElement>(`.insp-group[data-type="${sec.type}"]`);
+    if (body && group) body.scrollTop = Math.max(0, body.scrollTop + group.getBoundingClientRect().top - body.getBoundingClientRect().top - 8);
   };
   const scrollPreviewToSection = (id: string) => {
     const scroller = document.querySelector<HTMLElement>(".phone-scroll");

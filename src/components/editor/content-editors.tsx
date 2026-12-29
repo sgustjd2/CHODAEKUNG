@@ -21,6 +21,7 @@ import type {
   ContactContent,
   VideoContent,
   InterviewContent,
+  FamilyContent,
   ProfileContent,
   CostContent,
   CountdownContent,
@@ -88,6 +89,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   const video = find("video");
   const interview = find("interview");
   const profile = find("profile");
+  const family = find("family");
   const contact = find("contact");
   const quote = find("quote");
   const lanes = find("lanes");
@@ -108,7 +110,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
   return (
     <>
       {cover && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="cover">
           <h5>커버</h5>
           <Field label="Eyebrow" value={cover.content.eyebrow} onChange={(v) => patch(cover.id, { eyebrow: v } satisfies Partial<CoverContent>)} />
           {cover.content.names?.map((n, i) => (
@@ -155,14 +157,37 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {message && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="message">
           <h5>초대 문구</h5>
           <Field label="제목" value={plainTitle(message.content.title)} onChange={(v) => patch(message.id, { title: [[v]] } satisfies Partial<MessageContent>)} />
           <Field label="본문" textarea value={linesToText(message.content.body)} onChange={(v) => patch(message.id, { body: textToLines(v) } satisfies Partial<MessageContent>)} />
         </div>
       )}
+      {family && (
+        <div className="insp-group" data-type="family">
+          <h5>혼주</h5>
+          <p style={{ fontSize: 11, color: "var(--fg-3)", margin: "0 0 8px", lineHeight: 1.6 }}>부모님 성함을 적은 줄만 보여요. 고인은 성함 앞에 故를 붙여 주세요.</p>
+          <Field label="제목 (선택)" value={plainTitle(family.content.title ?? [])} onChange={(v) => patch(family.id, { title: [[v]] } satisfies Partial<FamilyContent>)} />
+          {family.content.sides.map((s, i) => {
+            const set = (change: Partial<typeof s>) => patch(family.id, { sides: family.content.sides.map((x, j) => (j === i ? { ...x, ...change } : x)) });
+            return (
+              <div key={i} className="insp-subitem">
+                <div className="insp-subitem-head">
+                  <span>#{i + 1}</span>
+                  <button type="button" onClick={() => patch(family.id, { sides: family.content.sides.filter((_, j) => j !== i) })}>삭제</button>
+                </div>
+                <Field label="아버지" value={s.father ?? ""} onChange={(father) => set({ father })} />
+                <Field label="어머니" value={s.mother ?? ""} onChange={(mother) => set({ mother })} />
+                <Field label="관계 (아들·딸·장남·차녀)" value={s.relation ?? ""} onChange={(relation) => set({ relation })} />
+                <Field label="이름" value={s.name} onChange={(name) => set({ name })} />
+              </div>
+            );
+          })}
+          <button type="button" className="insp-add" onClick={() => patch(family.id, { sides: [...family.content.sides, { father: "", mother: "", relation: "", name: "" }] })}>+ 줄 추가</button>
+        </div>
+      )}
       {location && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="location">
           <h5>장소</h5>
           <Field label="장소명" value={plainTitle(location.content.title)} onChange={(v) => patch(location.id, { title: [[v]] } satisfies Partial<LocationContent>)} />
           <Field label="주소 · 설명" textarea value={linesToText(location.content.body)} onChange={(v) => patch(location.id, { body: textToLines(v) })} />
@@ -190,7 +215,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {date && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="date">
           <h5>날짜 · 시간</h5>
           <Field label="Eyebrow" value={date.content.eyebrow} onChange={(v) => patch(date.id, { eyebrow: v } satisfies Partial<DateContent>)} />
           <Field label="제목" value={plainTitle(date.content.title)} onChange={(v) => patch(date.id, { title: [[v]] } satisfies Partial<DateContent>)} />
@@ -200,7 +225,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {schedule && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="schedule">
           <h5>일정</h5>
           <Field label="Eyebrow" value={schedule.content.eyebrow} onChange={(v) => patch(schedule.id, { eyebrow: v } satisfies Partial<ScheduleContent>)} />
           <Field label="제목" value={plainTitle(schedule.content.title)} onChange={(v) => patch(schedule.id, { title: [[v]] } satisfies Partial<ScheduleContent>)} />
@@ -221,7 +246,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {gallery && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="gallery">
           <h5>갤러리</h5>
           <Field label="Eyebrow" value={gallery.content.eyebrow} onChange={(v) => patch(gallery.id, { eyebrow: v } satisfies Partial<GalleryContent>)} />
           <Field label="제목" value={plainTitle(gallery.content.title)} onChange={(v) => patch(gallery.id, { title: [[v]] } satisfies Partial<GalleryContent>)} />
@@ -270,7 +295,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {rsvp && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="rsvp">
           <h5>RSVP</h5>
           <Field label="제목" value={plainTitle(rsvp.content.title)} onChange={(v) => patch(rsvp.id, { title: [[v]] } satisfies Partial<RsvpContent>)} />
           <Field label="안내 문구" textarea value={linesToText(rsvp.content.body)} onChange={(v) => patch(rsvp.id, { body: textToLines(v) })} />
@@ -278,7 +303,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {versus && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="versus">
           <h5>Versus · 매치업</h5>
           <Field label="홈팀 이름" value={versus.content.home.name} onChange={(v) => patch(versus.id, { home: { ...versus.content.home, name: v } } satisfies Partial<VersusContent>)} />
           <Field label="홈팀 설명" value={versus.content.home.meta} onChange={(v) => patch(versus.id, { home: { ...versus.content.home, meta: v } })} />
@@ -287,7 +312,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {matchInfo && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="matchInfo">
           <h5>경기 정보</h5>
           <Field label="제목" value={matchInfo.content.title} onChange={(v) => patch(matchInfo.id, { title: v } satisfies Partial<MatchInfoContent>)} />
           {matchInfo.content.cells.map((c, i) => (
@@ -305,7 +330,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {countdown && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="countdown">
           <h5>카운트다운</h5>
           <div style={{ fontSize: 11, color: "var(--fg-3, #8a8a99)", marginBottom: 8, lineHeight: 1.5 }}>
             남은 시간은 “내용” 탭 하단의 <b>행사 일시</b>를 기준으로 자동 계산돼요. 여기선 단위 라벨만 바꿔요.
@@ -321,7 +346,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {rules && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="rules">
           <h5>규칙</h5>
           <Field label="제목" value={rules.content.title} onChange={(v) => patch(rules.id, { title: v } satisfies Partial<RulesContent>)} />
           {rules.content.rules.map((r, i) => (
@@ -338,7 +363,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {account && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="account">
           <h5>마음 전하기</h5>
           <Field label="Eyebrow" value={account.content.eyebrow ?? ""} onChange={(v) => patch(account.id, { eyebrow: v } satisfies Partial<AccountContent>)} />
           <Field label="제목" value={plainTitle(account.content.title ?? [[""]])} onChange={(v) => patch(account.id, { title: [[v]] } satisfies Partial<AccountContent>)} />
@@ -359,7 +384,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {contact && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="contact">
           <h5>연락하기</h5>
           <Field label="Eyebrow" value={contact.content.eyebrow ?? ""} onChange={(v) => patch(contact.id, { eyebrow: v } satisfies Partial<ContactContent>)} />
           <Field label="제목" value={plainTitle(contact.content.title ?? [[""]])} onChange={(v) => patch(contact.id, { title: [[v]] } satisfies Partial<ContactContent>)} />
@@ -385,7 +410,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {dday && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="dday">
           <h5>D-Day 카운트다운</h5>
           <Field label="Eyebrow" value={dday.content.eyebrow ?? ""} onChange={(v) => patch(dday.id, { eyebrow: v } satisfies Partial<DdayContent>)} />
           <Field label="제목" value={plainTitle(dday.content.title ?? [[""]])} onChange={(v) => patch(dday.id, { title: [[v]] } satisfies Partial<DdayContent>)} />
@@ -395,7 +420,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {guestbook && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="guestbook">
           <h5>방명록</h5>
           <Field label="Eyebrow" value={guestbook.content.eyebrow ?? ""} onChange={(v) => patch(guestbook.id, { eyebrow: v } satisfies Partial<GuestbookContent>)} />
           <Field label="제목" value={plainTitle(guestbook.content.title ?? [[""]])} onChange={(v) => patch(guestbook.id, { title: [[v]] } satisfies Partial<GuestbookContent>)} />
@@ -406,7 +431,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {attendees && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="attendees">
           <h5>참석자 명단</h5>
           <Field label="Eyebrow" value={attendees.content.eyebrow ?? ""} onChange={(v) => patch(attendees.id, { eyebrow: v } satisfies Partial<AttendeesContent>)} />
           <Field label="제목" value={plainTitle(attendees.content.title ?? [[""]])} onChange={(v) => patch(attendees.id, { title: [[v]] } satisfies Partial<AttendeesContent>)} />
@@ -417,7 +442,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {guestPhotos && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="guestPhotos">
           <h5>하객 사진</h5>
           <Field label="Eyebrow" value={guestPhotos.content.eyebrow ?? ""} onChange={(v) => patch(guestPhotos.id, { eyebrow: v } satisfies Partial<GuestPhotosContent>)} />
           <Field label="제목" value={plainTitle(guestPhotos.content.title ?? [[""]])} onChange={(v) => patch(guestPhotos.id, { title: [[v]] } satisfies Partial<GuestPhotosContent>)} />
@@ -428,7 +453,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {accept && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="accept">
           <h5>참석 응답 · CTA</h5>
           <Field label="제목" value={plainTitle(accept.content.title)} onChange={(v) => patch(accept.id, { title: [[v]] } satisfies Partial<AcceptContent>)} />
           <Field label="안내" value={accept.content.sub} onChange={(v) => patch(accept.id, { sub: v })} />
@@ -437,7 +462,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {timeline && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="timeline">
           <h5>Timeline · 진행 순서</h5>
           <Field label="Eyebrow" value={timeline.content.eyebrow} onChange={(v) => patch(timeline.id, { eyebrow: v } satisfies Partial<TimelineSectionContent>)} />
           <Field label="제목" value={plainTitle(timeline.content.title)} onChange={(v) => patch(timeline.id, { title: [[v]] } satisfies Partial<TimelineSectionContent>)} />
@@ -456,7 +481,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {checklist && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="checklist">
           <h5>Checklist · 준비물</h5>
           <Field label="Eyebrow" value={checklist.content.eyebrow} onChange={(v) => patch(checklist.id, { eyebrow: v } satisfies Partial<ChecklistContent>)} />
           <Field label="제목" value={plainTitle(checklist.content.title)} onChange={(v) => patch(checklist.id, { title: [[v]] } satisfies Partial<ChecklistContent>)} />
@@ -474,7 +499,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {details && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="details">
           <h5>Details · 정보</h5>
           <Field label="Eyebrow" value={details.content.eyebrow} onChange={(v) => patch(details.id, { eyebrow: v } satisfies Partial<DetailsContent>)} />
           <Field label="제목" value={plainTitle(details.content.title)} onChange={(v) => patch(details.id, { title: [[v]] } satisfies Partial<DetailsContent>)} />
@@ -493,7 +518,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {interview && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="interview">
           <h5>인터뷰</h5>
           <Field label="Eyebrow" value={interview.content.eyebrow ?? ""} onChange={(v) => patch(interview.id, { eyebrow: v } satisfies Partial<InterviewContent>)} />
           <Field label="제목" value={plainTitle(interview.content.title ?? [[""]])} onChange={(v) => patch(interview.id, { title: [[v]] } satisfies Partial<InterviewContent>)} />
@@ -514,7 +539,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {profile && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="profile">
           <h5>소개</h5>
           <Field label="Eyebrow" value={profile.content.eyebrow ?? ""} onChange={(v) => patch(profile.id, { eyebrow: v } satisfies Partial<ProfileContent>)} />
           <Field label="제목" value={plainTitle(profile.content.title ?? [[""]])} onChange={(v) => patch(profile.id, { title: [[v]] } satisfies Partial<ProfileContent>)} />
@@ -542,7 +567,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {video && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="video">
           <h5>영상 · 유튜브</h5>
           <Field label="Eyebrow" value={video.content.eyebrow ?? ""} onChange={(v) => patch(video.id, { eyebrow: v } satisfies Partial<VideoContent>)} />
           <Field label="제목" value={plainTitle(video.content.title ?? [])} onChange={(v) => patch(video.id, { title: [[v]] } satisfies Partial<VideoContent>)} />
@@ -555,7 +580,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {[notice, transport].map((notice) => notice && (
-        <div className="insp-group" key={notice.type}>
+        <div className="insp-group" key={notice.type} data-type={notice.type}>
           <h5>{notice.type === "transport" ? "교통 · 주차 안내" : "Notice · 안내"}</h5>
           <Field label="Eyebrow" value={notice.content.eyebrow} onChange={(v) => patch(notice.id, { eyebrow: v } satisfies Partial<NoticeContent>)} />
           <Field label="제목" value={plainTitle(notice.content.title)} onChange={(v) => patch(notice.id, { title: [[v]] } satisfies Partial<NoticeContent>)} />
@@ -573,13 +598,13 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       ))}
       {quote && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="quote">
           <h5>Quote · 인용</h5>
           <Field label="문구" textarea value={linesToText(quote.content.text)} onChange={(v) => patch(quote.id, { text: textToLines(v) } satisfies Partial<QuoteContent>)} />
         </div>
       )}
       {lanes && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="lanes">
           <h5>Lanes · 라인업</h5>
           <Field label="Eyebrow" value={lanes.content.eyebrow} onChange={(v) => patch(lanes.id, { eyebrow: v } satisfies Partial<LanesContent>)} />
           <Field label="제목" value={plainTitle(lanes.content.title)} onChange={(v) => patch(lanes.id, { title: [[v]] } satisfies Partial<LanesContent>)} />
@@ -596,7 +621,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {gInfo && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="gInfo">
           <h5>매치 정보</h5>
           <Field label="Eyebrow" value={gInfo.content.eyebrow} onChange={(v) => patch(gInfo.id, { eyebrow: v } satisfies Partial<GInfoContent>)} />
           <Field label="제목" value={plainTitle(gInfo.content.title)} onChange={(v) => patch(gInfo.id, { title: [[v]] } satisfies Partial<GInfoContent>)} />
@@ -614,7 +639,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {tierChart && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="tierChart">
           <h5>티어 분포</h5>
           <Field label="Eyebrow" value={tierChart.content.eyebrow} onChange={(v) => patch(tierChart.id, { eyebrow: v } satisfies Partial<TierChartContent>)} />
           <Field label="제목" value={plainTitle(tierChart.content.title)} onChange={(v) => patch(tierChart.id, { title: [[v]] } satisfies Partial<TierChartContent>)} />
@@ -630,7 +655,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {champions && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="champions">
           <h5>챔피언</h5>
           <Field label="Eyebrow" value={champions.content.eyebrow} onChange={(v) => patch(champions.id, { eyebrow: v } satisfies Partial<ChampionsContent>)} />
           <Field label="제목" value={plainTitle(champions.content.title)} onChange={(v) => patch(champions.id, { title: [[v]] } satisfies Partial<ChampionsContent>)} />
@@ -652,7 +677,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {cost && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="cost">
           <h5>Cost · 비용</h5>
           <Field label="Eyebrow" value={cost.content.eyebrow} onChange={(v) => patch(cost.id, { eyebrow: v } satisfies Partial<CostContent>)} />
           <Field label="제목" value={plainTitle(cost.content.title)} onChange={(v) => patch(cost.id, { title: [[v]] } satisfies Partial<CostContent>)} />
@@ -661,7 +686,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {route && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="route">
           <h5>Route · 이동 경로</h5>
           <Field label="Eyebrow" value={route.content.eyebrow} onChange={(v) => patch(route.id, { eyebrow: v } satisfies Partial<RouteContent>)} />
           <Field label="제목" value={plainTitle(route.content.title)} onChange={(v) => patch(route.id, { title: [[v]] } satisfies Partial<RouteContent>)} />
@@ -680,7 +705,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {roster && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="roster">
           <h5>Roster · 명단</h5>
           {roster.content.groups.map((grp, gi) => (
             <div key={gi}>
@@ -705,7 +730,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {menu && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="menu">
           <h5>Menu · 메뉴</h5>
           <Field label="Eyebrow" value={menu.content.eyebrow} onChange={(v) => patch(menu.id, { eyebrow: v } satisfies Partial<MenuContent>)} />
           <Field label="제목" value={plainTitle(menu.content.title)} onChange={(v) => patch(menu.id, { title: [[v]] } satisfies Partial<MenuContent>)} />
@@ -728,7 +753,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {dayPlan && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="dayPlan">
           <h5>Day Plan · 일별 일정</h5>
           <Field label="Eyebrow" value={dayPlan.content.eyebrow} onChange={(v) => patch(dayPlan.id, { eyebrow: v } satisfies Partial<DayPlanContent>)} />
           <Field label="제목" value={plainTitle(dayPlan.content.title)} onChange={(v) => patch(dayPlan.id, { title: [[v]] } satisfies Partial<DayPlanContent>)} />
@@ -753,7 +778,7 @@ export function ContentEditors({ draft, patch, selectedId }: { draft: Invitation
         </div>
       )}
       {ending && (
-        <div className="insp-group">
+        <div className="insp-group" data-type="ending">
           <h5>엔딩</h5>
           <Field label="맺음말" value={ending.content.signature ?? ""} onChange={(v) => patch(ending.id, { signature: v } satisfies Partial<EndingContent>)} />
           <Field label="서명 (이름)" value={ending.content.names ?? ""} onChange={(v) => patch(ending.id, { names: v } satisfies Partial<EndingContent>)} />

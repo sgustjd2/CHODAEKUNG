@@ -316,6 +316,13 @@ export type InterviewContent = {
   items: { q: string; a: string }[];
 };
 
+/** "혼주" — whose son or daughter each person is. A line shows once a parent is written in. */
+export type FamilyContent = {
+  eyebrow?: string;
+  title?: Line[];
+  sides: { father?: string; mother?: string; relation?: string; name: string }[];
+};
+
 /** "소개" — the people the invitation is about. `since` (YYYY-MM-DD) shows "함께한 지 N일". */
 export type ProfileContent = {
   eyebrow?: string;
@@ -365,6 +372,7 @@ export type SectionBody =
   | { id: string; type: "video"; content: VideoContent }
   | { id: string; type: "interview"; content: InterviewContent }
   | { id: string; type: "profile"; content: ProfileContent }
+  | { id: string; type: "family"; content: FamilyContent }
   | { id: string; type: "transport"; content: NoticeContent }
   | { id: string; type: "dday"; content: DdayContent }
   | { id: string; type: "guestbook"; content: GuestbookContent }

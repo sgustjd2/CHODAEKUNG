@@ -1287,6 +1287,10 @@
 /* 인터뷰 · 소개 (shared sections, on the .acc-card look) */
 .acc-card.iv-qa { display: block; }
 .acc-card.iv-qa p { margin: 6px 0 0; color: var(--ink); font-size: calc(14px * var(--iv-fs, 1)); line-height: calc(1.7 * var(--iv-lh, 1)); white-space: pre-line; }
+/* 혼주 — sits right under the greeting, in the page's own ink (dark themes included) */
+.iv-family { padding-top: 8px; padding-bottom: 56px; }
+.iv-family p { margin: 0; font-family: var(--font-serif); font-size: calc(15px * var(--iv-fs, 1)); line-height: calc(2.2 * var(--iv-lh, 1)); color: inherit; word-break: keep-all; overflow-wrap: anywhere; }
+.iv-family strong { margin-left: 4px; font-size: 1.15em; font-weight: 700; }
 .iv-people { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 400px; margin: 0 auto; }
 .acc-card.iv-person { flex: 1 1 140px; flex-direction: column; justify-content: flex-start; text-align: center; gap: 6px; }
 .iv-person img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }

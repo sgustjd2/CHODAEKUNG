@@ -24,3 +24,15 @@ test("a wedding in /new starts from the white look, with rose still on offer", a
   await expect(page).toHaveURL(/\/editor/);
   await expect(page.locator(".gcover-frame:visible")).toBeVisible();
 });
+
+test("혼주: guests read both lines, a template shows them as examples, the panel rewrites them", async ({ page }) => {
+  await page.goto("/i/wedding-white");
+  await expect(page.locator(".iv-family p")).toHaveText(["김○○ · 박○○의 아들 민준", "이○○ · 최○○의 딸 지수"]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/editor?template=wedding-white");
+  const father = page.locator('[data-edit="sides.0.father"]:visible');
+  await expect(father).toHaveClass(/iv-example/); // untouched → left out on publish, like other examples
+  await page.getByLabel("아버지").first().fill("故 김철수");
+  await expect(father).toHaveText("故 김철수");
+  await expect(father).not.toHaveClass(/iv-example/);
+});

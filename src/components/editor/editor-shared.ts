@@ -69,6 +69,7 @@ export const SECTION_META: Partial<Record<SectionType, { label: string; icon: st
   video: { label: "영상", icon: "ic-camera" },
   interview: { label: "인터뷰", icon: "ic-message" },
   profile: { label: "소개", icon: "ic-users" },
+  family: { label: "혼주", icon: "ic-heart" },
   dday: { label: "D-Day 카운트다운", icon: "ic-clock" },
   guestbook: { label: "방명록", icon: "ic-message" },
   attendees: { label: "참석자 명단", icon: "ic-users" },

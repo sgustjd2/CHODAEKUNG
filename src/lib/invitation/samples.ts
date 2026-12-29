@@ -117,6 +117,8 @@ export function blankSection(type: SectionType): Section {
       return { id, type, content: { eyebrow: "", title: [[""]], url: "" } };
     case "interview":
       return { id, type, content: { eyebrow: "", title: [[""]], items: [] } };
+    case "family":
+      return { id, type, content: { eyebrow: "", title: [[""]], sides: [] } };
     case "profile":
       return { id, type, content: { eyebrow: "", title: [[""]], people: [] } };
     case "dday":
@@ -138,6 +140,7 @@ const BORROWABLE: SectionType[] = ["menu", "cost", "notice"];
  * only the first sample left types that another sample demonstrates (timeline cost/route/dayPlan,
  * gaming tierChart/champions) as empty shells when added from the editor. */
 function exampleSource(type: SectionType, theme: ThemeId): Section | undefined {
+  if (type === "family") return undefined; // never copy a sample's parents into someone's invitation
   for (const s of Object.values(sampleInvitations)) {
     if (s.theme !== theme) continue;
     const hit = s.sections.find((x) => x.type === type);
@@ -162,6 +165,10 @@ function ownExample(type: SectionType, theme: ThemeId, id: string): Section | un
       { q: "오시는 분들께 한마디", a: "편한 마음으로 와서 즐겁게 머물다 가세요." },
     ];
     return { id, type, content: { eyebrow: "Interview", title: [["인터뷰"]], items } };
+  }
+  if (type === "family") {
+    const relations = theme === "romantic" ? ["아들", "딸"] : [""];
+    return { id, type, content: { eyebrow: "", title: [[""]], sides: relations.map((relation) => ({ father: "", mother: "", relation, name: "" })) } };
   }
   if (type === "profile") {
     const roles = theme === "romantic" ? ["신랑", "신부"] : ["주인공"];

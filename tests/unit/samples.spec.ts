@@ -94,7 +94,7 @@ test("exampleSection draws from ANY sample of the theme, not just the first", ()
     const seen = new Set<string>();
     for (const sample of samples)
       for (const src of sample.sections) {
-        if (seen.has(src.type)) continue; // the first sample (in registry order) that has the type wins
+        if (seen.has(src.type) || src.type === "family") continue; // first sample wins; parents are never borrowed
         seen.add(src.type);
         const ex = exampleSection(src.type, theme as ThemeId);
         expect(ex.content, `${theme}.${src.type} should use ${sample.slug}'s example`).toEqual(src.content);
@@ -104,4 +104,9 @@ test("exampleSection draws from ANY sample of the theme, not just the first", ()
   expect((exampleSection("dayPlan", "timeline").content as { days: unknown[] }).days.length).toBeGreaterThan(0);
   expect((exampleSection("route", "timeline").content as { stops: unknown[] }).stops.length).toBeGreaterThan(0);
   expect((exampleSection("tierChart", "gaming").content as { cols: unknown[] }).cols.length).toBeGreaterThan(0);
+});
+
+test("an added 혼주 section never carries a sample's parents", () => {
+  const { content } = exampleSection("family", "romantic") as { content: { sides: { father?: string; mother?: string; name: string }[] } };
+  expect(content.sides.map((s) => [s.father, s.mother, s.name])).toEqual([["", "", ""], ["", "", ""]]);
 });

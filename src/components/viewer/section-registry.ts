@@ -79,6 +79,7 @@ import { ContactSection } from "./sections/contact";
 import { VideoSection } from "./sections/video";
 import { InterviewSection } from "./sections/interview";
 import { ProfileSection } from "./sections/profile";
+import { FamilySection } from "./sections/family";
 import { DdaySection } from "./sections/dday";
 import { GuestbookSection } from "./sections/guestbook";
 import { AttendeesSection } from "./sections/attendees";
@@ -205,6 +206,7 @@ const gaming: ThemeSet = {
 // Sections every theme supports (rendered theme-agnostically). Spread last so a theme
 // could still override, and so it appears at the end of each theme's section palette.
 const common: ThemeSet = {
+  family: FamilySection,
   account: AccountSection,
   contact: ContactSection,
   video: VideoSection,

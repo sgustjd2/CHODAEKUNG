@@ -20,6 +20,7 @@ const shared = sampleInvitations["jisoo-minjun"].sections.filter((s) => SHARED.h
 const LAYOUTS = ["photo-bottom", "photo-center", "split", "text", "frame"] as const;
 // written-in ones: their example and blank forms show nothing to a guest, so contrast needs real content
 const filled: Section[] = [
+  { id: "kin", type: "family", content: { eyebrow: "Family", title: [["혼주"]], sides: [{ father: "김○○", mother: "박○○", relation: "아들", name: "민준" }] } },
   { id: "qa", type: "interview", content: { eyebrow: "Interview", title: [["인터뷰"]], items: [{ q: "질문", a: "답" }] } },
   { id: "who", type: "profile", content: { eyebrow: "About", title: [["소개"]], since: "2024-01-01", people: [{ role: "주인공", name: "지수", intro: "소개 글" }] } },
 ];
